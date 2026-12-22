@@ -929,3 +929,29 @@ body:not(.dark) .lbox{color:#07303a}
 body:not(.dark) .lbox .lname{color:#335e6b}
 body:not(.dark) .lbox.sel{color:#ffffff}
 body:not(.dark) .lbox.sel .lname{color:#ffffff}
+
+/* ===== v27 Qaida lesson DAY: ALL text dark (instruction/tiles/labels) =====
+   v26 left pale inline/legacy colours winning on some elements.
+   Day only; night (body.dark) untouched. !important beats inline styles. */
+body:not(.dark) .arch,body:not(.dark) .arch-entry,body:not(.dark) .arch-hero{background:#ffffff!important;background-image:linear-gradient(180deg,#e8f6f7,#ffffff)!important;color:#07303a!important}
+body:not(.dark) .arch *,body:not(.dark) .arch-entry *,body:not(.dark) .arch-hero *{color:#07303a!important;text-shadow:none!important}
+body:not(.dark) .arch .big,body:not(.dark) .arch-entry .big,body:not(.dark) .arch-hero .big{color:#044f53!important}
+body:not(.dark) .arch p,body:not(.dark) .arch .mut,body:not(.dark) .arch-entry .mut,body:not(.dark) .arch-hero p,body:not(.dark) #archM{color:#1d4652!important}
+body:not(.dark) .arch .pill,body:not(.dark) .arch-entry .pill{background:linear-gradient(90deg,#e8ad3c,#d69a36)!important;color:#1d1400!important}
+body:not(.dark) .arch .pill *,body:not(.dark) .arch-entry .pill *{color:#1d1400!important}
+body:not(.dark) .arch-speaker{background:linear-gradient(90deg,#14a8a6,#0b6468)!important;color:#ffffff!important}
+body:not(.dark) .arch-speaker *{color:#ffffff!important}
+body:not(.dark) .introgrid span{background:#ffffff!important;background-image:none!important;border:1.5px solid #7fb8bd!important}
+body:not(.dark) .introgrid b{color:#044f53!important}
+body:not(.dark) .introgrid small{color:#1d4652!important}
+body:not(.dark) .lbox{background:#ffffff!important;background-image:none!important;border:1.5px solid #7fb8bd!important;color:#07303a!important;opacity:1!important}
+body:not(.dark) .lbox .L{color:#044f53!important}
+body:not(.dark) .lbox .lname,body:not(.dark) .lbox .small{color:#1d4652!important}
+body:not(.dark) .lbox.done{background:#e6f4ec!important;border-color:#2e7d4f!important}
+body:not(.dark) .lbox.wrong{background:#fdecec!important;border-color:#c0392b!important}
+body:not(.dark) .lbox.sel{background:linear-gradient(145deg,#0e7c86,#0b6468)!important;border-color:#9a6a12!important;color:#ffffff!important}
+body:not(.dark) .lbox.sel .L,body:not(.dark) .lbox.sel .lname,body:not(.dark) .lbox.sel .small{color:#ffffff!important}
+body:not(.dark) .miccard{background:#ffffff!important;background-image:none!important;color:#07303a!important}
+body:not(.dark) .miccard h3,body:not(.dark) .miccard b{color:#07303a!important}
+body:not(.dark) .miccard .mut,body:not(.dark) .miccard .small{color:#1d4652!important}
+body:not(.dark) .miccard .btn.ghost{color:#044f53!important;background:#ffffff!important}
