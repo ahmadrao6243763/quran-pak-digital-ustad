@@ -43,7 +43,7 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
 star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
 flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2.2-5C10 9.5 11 10.5 12 10.5c-.6-2.6-.4-5 0-7.5z"/>',
 back:'<path d="m14.5 5-7 7 7 7"/>'};
-function icon(n,cls="icon"){return `<span class="${cls}" data-icon="${n}"><svg viewBox="0 0 24 24">${ICONS[n]||ICONS.home}</svg></span>`}
+function icon(n,cls="icon"){return _iconSvg(n,cls)}
 
 function lantern(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-34v14" stroke="#FFE3A3" stroke-width="2.4"/><path d="M-7-20h14l4 7H-11z" fill="#B98A2E"/><path d="M-13-13h26l-4 34H-9z" fill="url(#lamp)" stroke="#FFE3A3" stroke-width="2"/><path d="M-7-9v26M0-11v30M7-9v26" stroke="#8A5A2B" stroke-width="1.6" opacity=".65"/><ellipse cx="0" cy="4" rx="7" ry="12" fill="#FFF3C4" opacity=".9"/><path d="M-9 21h18l-4 8h-10z" fill="#B98A2E"/><circle cx="0" cy="33" r="3" fill="#FFE3A3"/></g>`}
 function mosqueScene(y){return `<g><path d="M0 ${y}v-18h16v-14l7-10 7 10v14h18v-8c0-13 10-18 16-27 6 9 16 14 16 27v8h20v-8c0-13 10-18 16-27 6 9 16 14 16 27v8h18v-14l7-10 7 10v14h16v18z" fill="#041A2A"/><g fill="#FFE3A3"><path d="M58 ${y}v-11a6 6 0 0 1 12 0v11zM108 ${y}v-11a6 6 0 0 1 12 0v11z"/><rect x="20" y="${y-12}" width="5" height="9" rx="2.5"/><rect x="155" y="${y-12}" width="5" height="9" rx="2.5"/></g><path d="M64 ${y-46}v-8M114 ${y-46}v-8" stroke="#FFE3A3" stroke-width="2"/><circle cx="64" cy="${y-56}" r="2.6" fill="#FFE3A3"/><circle cx="114" cy="${y-56}" r="2.6" fill="#FFE3A3"/></g>`}
@@ -114,9 +114,9 @@ function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/he
    buttons (qaida/quran tiles, ibadaat tiles, home/book/play/mic/listen/
    calendar icons). Already-cut icon files in that zip (25-29) are NOT
    used. Pictures are never cropped: CSS object-fit:contain. */
-function btnImg(name){return `<img class="artimg btnimg" src="assets/art/btn/${name}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mosque",qibla:"kaaba",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return `<img class="artimg btnimg" src="assets/art/${m[name]||name}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 function bookOpen(){return btnImg("qaida")}
 function bookClosed(){return btnImg("quran")}
 function artTile(kind){const m={prayer:"prayer",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return m[kind]?btnImg(m[kind]):artImg("teacher")}
 const _iconSvg=function(n,cls="icon"){return `<span class="${cls}" data-icon="${n}"><svg viewBox="0 0 24 24">${ICONS[n]||ICONS.home}</svg></span>`};
-function icon(n,cls="icon"){const m={home:"ic-home",read:"ic-book",play:"ic-play",mic:"ic-mic",speaker:"ic-listen",cal:"ic-cal"};if(m[n])return `<span class="${cls} btnicon" data-icon="${n}"><img src="assets/art/btn/${m[n]}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"></span>`;return _iconSvg(n,cls)}
+function icon(n,cls="icon"){return _iconSvg(n,cls)}
