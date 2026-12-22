@@ -1146,3 +1146,85 @@ body:not(.dark) .verse .pill{background:rgba(255,255,255,.78);color:#7a5410;bord
 .verse-compact{padding:32px 24px 26px}
 .verse-compact .quran{font-size:1.28rem}
 @media(max-width:360px){.verse{padding:32px 20px 26px}.verse .quran{font-size:1.28rem}}
+
+/* v40: day verse fits inside arch; frame shown from 4x sharper image */
+.verse{background-size:100% 100%;overflow:hidden}
+body:not(.dark) .verse{padding:48px 42px 40px}
+body:not(.dark) .verse .quran{font-size:1.12rem;line-height:2;padding:.08em .05em}
+body:not(.dark) .verse p{font-size:.9rem;line-height:1.95;padding:.05em .08em .12em;margin:2px 0}
+body:not(.dark) .verse .pill{font-size:.72rem;padding:2px 9px;margin:1px}
+body:not(.dark) .verse .btn.sm{font-size:.78rem;padding:4px 12px;min-height:30px}
+body:not(.dark) .verse-compact{padding:44px 38px 36px}
+body:not(.dark) .verse-compact .quran{font-size:1.05rem}
+@media(max-width:390px){body:not(.dark) .verse{padding:44px 36px 36px}body:not(.dark) .verse .quran{font-size:1.05rem}body:not(.dark) .verse p{font-size:.86rem}}
+/* ===== v41 VERSE CARD CLEAN PROFESSIONAL DESIGN =====
+   Ali: previous arch-frame design not good. New clean design:
+   no picture background, soft background, clean gold double
+   border, verse writing clear in day and night. Root only. */
+.verse,body.dark .verse,body:not(.dark) .verse{
+  background-image:none;background-size:auto;overflow:visible;
+  border:1.5px solid #c99b3f;border-radius:16px;
+  outline:1px solid rgba(201,155,63,.45);outline-offset:-8px;
+  padding:22px 20px 20px;text-align:center;
+}
+body:not(.dark) .verse{
+  background:radial-gradient(320px 150px at 50% 0,rgba(212,169,78,.20),transparent 70%),linear-gradient(165deg,#fffdf4,#fdf6df 55%,#f7ecd0);
+  color:#07303a;box-shadow:0 10px 26px rgba(120,85,10,.16),inset 0 1px 0 #ffffff;
+}
+body.dark .verse{
+  background:radial-gradient(320px 150px at 50% 0,rgba(212,169,78,.22),transparent 70%),linear-gradient(165deg,#0a3049,#062136 58%,#041826);
+  color:#fff7d6;box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,227,163,.25);
+}
+.verse .corner{display:none}
+.verse .quran{font-size:1.38rem;line-height:2.25;padding:.12em .1em;overflow:visible}
+.verse p{font-size:.96rem;line-height:2.05;padding:.08em .12em .16em;margin:4px 0;overflow:visible}
+body:not(.dark) .verse .quran{color:#044f53}
+body:not(.dark) .verse p{color:#274b54}
+body.dark .verse .quran{color:#fff3d6}
+body.dark .verse p{color:#dcefe9}
+.verse .pill{margin:3px;font-size:.8rem;padding:3px 13px;background:linear-gradient(135deg,#e9ce8c,#c99b3f);color:#2b1d02;border:1px solid rgba(255,240,188,.9)}
+body.dark .verse .pill,body:not(.dark) .verse .pill{background:linear-gradient(135deg,#e9ce8c,#c99b3f);color:#2b1d02;border:1px solid rgba(255,240,188,.9)}
+.verse .btn.sm{font-size:.85rem;padding:6px 16px;min-height:36px}
+body:not(.dark) .verse-compact,body.dark .verse-compact{padding:20px 18px 18px}
+.verse-compact .quran,body:not(.dark) .verse-compact .quran{font-size:1.28rem}
+@media(max-width:390px){
+  .verse,body.dark .verse,body:not(.dark) .verse{padding:20px 16px 18px}
+  .verse .quran,body:not(.dark) .verse .quran{font-size:1.26rem}
+  .verse p,body:not(.dark) .verse p{font-size:.92rem}
+}
+/* ===== v42 VERSE CARD LIKE ALI'S QURAN TILE IMAGE =====
+   Ali: verse card design like his image (gold corner ornaments,
+   gold line border, night deep teal background) WITHOUT the
+   Quran picture/text - design only. Day colour stays as it is. */
+.verse,body.dark .verse,body:not(.dark) .verse{
+  position:relative;background-image:none;overflow:visible;
+  border:1.5px solid #c99b3f;border-radius:18px;
+  outline:1px solid rgba(201,155,63,.5);outline-offset:-7px;
+  padding:26px 24px 22px;text-align:center;
+}
+body:not(.dark) .verse{
+  background:radial-gradient(320px 150px at 50% 0,rgba(212,169,78,.20),transparent 70%),linear-gradient(165deg,#fffdf4,#fdf6df 55%,#f7ecd0);
+  color:#07303a;box-shadow:0 10px 26px rgba(120,85,10,.16),inset 0 1px 0 #ffffff;
+}
+body.dark .verse{
+  background:radial-gradient(460px 240px at 50% 40%,rgba(31,138,150,.55),transparent 72%),radial-gradient(320px 160px at 50% 0,rgba(212,169,78,.16),transparent 70%),linear-gradient(170deg,#0a4552,#052e3c 52%,#03202c);
+  color:#fff7d6;box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,227,163,.22);
+}
+.verse .corner{display:block;width:46px;height:46px;color:#d9a83f;opacity:1;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.verse .corner svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.verse .c-tl{top:4px;left:4px}.verse .c-tr{top:4px;right:4px;transform:scaleX(-1)}
+.verse .c-bl{bottom:4px;left:4px;transform:scaleY(-1)}.verse .c-br{bottom:4px;right:4px;transform:scale(-1)}
+body:not(.dark) .verse .corner{color:#b98a2e;filter:none}
+.verse .quran{font-size:1.38rem;line-height:2.25;padding:.12em .1em;overflow:visible}
+.verse p{font-size:.96rem;line-height:2.05;padding:.08em .12em .16em;margin:4px 0;overflow:visible}
+body:not(.dark) .verse .quran{color:#044f53}
+body:not(.dark) .verse p{color:#274b54}
+body.dark .verse .quran{color:#fff3d6}
+body.dark .verse p{color:#dcefe9}
+body:not(.dark) .verse-compact,body.dark .verse-compact{padding:24px 22px 20px}
+@media(max-width:390px){
+  .verse,body.dark .verse,body:not(.dark) .verse{padding:24px 18px 20px}
+  .verse .corner{width:38px;height:38px}
+  .verse .quran,body:not(.dark) .verse .quran{font-size:1.26rem}
+  .verse p,body:not(.dark) .verse p{font-size:.92rem}
+}
