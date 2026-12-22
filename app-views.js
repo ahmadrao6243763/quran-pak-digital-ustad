@@ -5,12 +5,14 @@ const COLOURS = ["#0E7C86", "#19B8C9", "#0b6e5d", "#c9a227", "#0E7C86", "#12879b
 const colourFor = n => COLOURS[(n - 1) % COLOURS.length];
 function render() {
   applyTheme();
-  document.body.classList.toggle("immersive", route.view === "mushaf" || route.view === "qaidaLesson" || route.view === "ayah");
+  document.body.classList.toggle("immersive", route.view === "mushaf" || route.view === "qaidaLesson" || route.view === "qaidaIntro" || route.view === "ayah");
   $("bottomNav").innerHTML = NAV.map(([id, ic, ur, en]) =>
     `<button class="${route.tab === id ? "on" : ""}" onclick="go('${id}','home')"><span class="ic">${icon(ic,22)}</span>${t(ur, en)}</button>`).join("");
   const views = {
     home: route.tab === "learn" ? homeHtml : route.tab === "read" ? readingListHtml
       : route.tab === "ibadaat" ? ibadaatHtml : route.tab === "progress" ? progressHtml : settingsHtml,
+    qaidaHome: qaidaHomeHtml,
+    qaidaIntro: () => qaidaIntroHtml(QAIDA_LESSONS.find(l => l.id === route.arg)),
     qaidaLesson: () => qaidaLessonHtml(QAIDA_LESSONS.find(l => l.id === route.arg)),
     quranList: quranListHtml, ayah: ayahHtml, mushaf: mushafHtml,
     teachers: teachersHtml, account: accountHtml, admin: adminHtml,
@@ -22,7 +24,7 @@ function render() {
   if (route.view === "prayer") loadPrayer();
   if (route.view === "qibla") initQibla();
   if (route.view === "home" && route.tab === "ibadaat") loadVerse();
-  if (route.view === "home" && route.tab === "learn") loadVerse();
+  if (route.view === "home" && route.tab === "learn") { loadVerse(); loadHomePrayer(); }
 }
 function surahCard(s, buttons) {
   return `<div class="card surah" style="--c:${colourFor(s.num)}">
@@ -33,7 +35,7 @@ function surahCard(s, buttons) {
     <div class="surah-btns">${buttons}</div></div>`;
 }
 function verseCardHtml() {
-  return `<div class="card" style="border:2px solid var(--gold)">
+  return `<div class="card verse-card"><span class="vc vc-tl"></span><span class="vc vc-tr"></span><span class="vc vc-bl"></span><span class="vc vc-br"></span>
     <div class="center"><span class="pill gold">${icon("star",14)} ${t("آیتِ روز", "Verse of the Day")} ${icon("star",14)}</span></div>
     <div id="verseBody" class="center"><p class="muted">${t("لوڈ ہو رہی ہے…", "Loading…")}</p></div></div>`;
 }
@@ -47,17 +49,76 @@ async function loadVerse() {
       <button class="small" onclick="go('learn','ayah',{surah:2,ayah:6})">${t("یہ آیت سیکھیں", "Learn Ayat")}</button>`;
   } catch (e) { el.innerHTML = `<p class="muted">${t("آیت کے لیے انٹرنیٹ آن کریں", "Turn on internet for the verse")}</p>`; }
 }
+
+/* Large original book artwork for home tiles (upper zone, title below):
+   open book on a rehal for Qaida, closed green Quran for Quran Majeed. */
+function bookArt(kind) {
+  if (kind === "open") return `<svg class="book-art" viewBox="0 0 160 110" aria-hidden="true">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF2"/><stop offset="1" stop-color="#F3E3B8"/></linearGradient>
+    <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B07A2E"/><stop offset="1" stop-color="#7A4E16"/></linearGradient></defs>
+    <ellipse cx="80" cy="30" rx="58" ry="24" fill="rgba(239,208,138,.35)"/>
+    <path d="M80 26C64 14 42 11 24 16v52c18-5 40-2 56 10 16-12 38-15 56-10V16c-18-5-40-2-56 10Z" fill="url(#pg)" stroke="#D4A94E" stroke-width="2.5"/>
+    <path d="M80 26v52" stroke="#D4A94E" stroke-width="2"/>
+    <g stroke="#0E7C86" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+      <path d="M34 28c12-3 24-2 36 4M34 40c12-3 24-2 36 4M34 52c12-3 24-2 36 4"/>
+      <path d="M126 28c-12-3-24-2-36 4M126 40c-12-3-24-2-36 4M126 52c-12-3-24-2-36 4"/></g>
+    <path d="M38 104 74 76h12l36 28M122 104 86 76H74L38 104" fill="none" stroke="url(#wd)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30 82h100" stroke="url(#wd)" stroke-width="6" stroke-linecap="round"/></svg>`;
+  return `<svg class="book-art" viewBox="0 0 160 110" aria-hidden="true">
+    <defs><linearGradient id="cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E7C5B"/><stop offset="1" stop-color="#064E3B"/></linearGradient></defs>
+    <ellipse cx="80" cy="34" rx="56" ry="26" fill="rgba(25,184,201,.30)"/>
+    <g transform="rotate(-7 80 55)">
+      <rect x="42" y="12" width="78" height="88" rx="8" fill="#FFF6DC"/>
+      <rect x="36" y="8" width="80" height="90" rx="9" fill="url(#cv)" stroke="#D4A94E" stroke-width="3"/>
+      <rect x="44" y="16" width="64" height="74" rx="6" fill="none" stroke="#EFD08A" stroke-width="1.8"/>
+      <circle cx="76" cy="45" r="17" fill="none" stroke="#EFD08A" stroke-width="2.4"/>
+      <path d="M84 34a13 13 0 1 0 6 16 10.5 10.5 0 1 1-6-16Z" fill="#EFD08A"/>
+      <path d="M58 74h36M64 82h24" stroke="#EFD08A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M104 98v-24l6 6 6-6v24" fill="#C0392B"/></g></svg>`;
+}
+function homeSearch(q) {
+  q = String(q || "").trim().toLowerCase(); if (!q) return;
+  const s = SURAHS.find(x => x.en.toLowerCase().includes(q) || x.name.includes(q) || String(x.num) === q);
+  if (s) go("read", "mushaf", { surah: s.num, ayah: 1 });
+  else toast(t("سورت نہیں ملی", "Surah not found"));
+}
+async function loadHomePrayer() {
+  const el = $("homePrayer"); if (!el) return;
+  try {
+    const j = await fetchJson(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(S.city)}&country=Pakistan&method=1`);
+    const tm = j.data.timings;
+    const rows = [["Fajr","فجر"],["Sunrise","طلوعِ آفتاب"],["Dhuhr","ظہر"],["Asr","عصر"],["Maghrib","مغرب"],["Isha","عشاء"]];
+    const toMin = v => { const [h,m] = String(v).split(":").map(Number); return h*60+m; };
+    const now = new Date(), mins = now.getHours()*60+now.getMinutes();
+    let next = rows[0], nextIn = toMin(tm.Fajr)+1440-mins, prevMin = toMin(tm.Isha)-1440;
+    for (const r of rows) { if (toMin(tm[r[0]]) <= mins) prevMin = toMin(tm[r[0]]); }
+    for (const r of rows) { if (toMin(tm[r[0]]) > mins) { next = r; nextIn = toMin(tm[r[0]])-mins; break; } }
+    const span = Math.max(1, (mins+nextIn)-prevMin), pct = Math.min(100, Math.max(0, Math.round(100*(mins-prevMin)/span)));
+    const hh = Math.floor(nextIn/60), mm = nextIn%60;
+    const left = isUr() ? `${hh?hh+" گھنٹے ":""}${mm} منٹ باقی` : `${hh?hh+"h ":""}${mm}m left`;
+    el.innerHTML = `<span class="np-mosque">${icon("mosque",40)}</span>
+      <span class="np-main"><small>${t("اگلی نماز","Next prayer")}</small><b>${t(next[1],next[0])}</b>
+      <span class="np-left">${esc(left)}</span>
+      <span class="progress np-bar"><i style="width:${pct}%"></i></span></span>
+      <span class="np-time num">${esc(tm[next[0]])}</span>`;
+  } catch (e) { el.innerHTML = `<span class="np-mosque">${icon("mosque",40)}</span>
+    <span class="np-main"><small>${t("اگلی نماز","Next prayer")}</small><b>${t("انٹرنیٹ آن کریں","Turn on internet")}</b></span>`; }
+}
 function homeHtml() {
   const name = me ? me.name : t("مہمان طالب علم", "Guest student");
   const hijri = hijriDate();
   const qaidaPct = Math.round(100 * Object.values(S.qaidaDone).reduce((a, d) => a + Object.keys(d).length, 0) /
     QAIDA_LESSONS.reduce((a, l) => a + l.items.length, 0));
   return `
-  <div class="row"><div class="grow"><h2>${esc(name)}</h2>
+  <div class="home-head"><span class="home-avatar">${icon("teacher",26)}</span>
+    <div class="grow home-name"><h2>${esc(name)}</h2>
     <div class="muted">${esc(gregDate())} · ${esc(hijri)}</div></div>
     <span class="pill gold">${icon("star",14)} <span class="num">${S.points}</span></span>
     <span class="pill flame">${icon("flame",15)} <span class="num">${S.streak}</span></span></div>
-  <div class="hero"><svg class="hero-scene" viewBox="0 0 360 120" aria-hidden="true">
+  <div class="home-search"><input id="homeSearchInput" placeholder="${t("تلاوت، سورت یا سبق تلاش کریں…","Search recitation, surah or lesson…")}"
+    onkeydown="if(event.key==='Enter')homeSearch(this.value)">
+    <button class="small" onclick="homeSearch(document.getElementById('homeSearchInput').value)" aria-label="Search">${icon("compass",16)}</button></div>
+  <div class="hero"><div class="hero-flex"><svg class="hero-scene" viewBox="0 0 360 120" aria-hidden="true">
       <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c877"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs>
       <circle cx="52" cy="26" r="2" fill="#fff" opacity=".8"/><circle cx="310" cy="20" r="2" fill="#fff" opacity=".7"/><circle cx="262" cy="42" r="1.6" fill="#fff" opacity=".6"/><circle cx="104" cy="16" r="1.6" fill="#fff" opacity=".6"/>
       <path d="M196 18a30 30 0 1 0 18 44 24 24 0 1 1-18-44Z" fill="url(#hg)"/>
@@ -67,12 +128,15 @@ function homeHtml() {
       <g fill="#ffd97a"><rect x="116" y="88" width="7" height="12" rx="3"/><rect x="140" y="88" width="7" height="12" rx="3"/><rect x="164" y="88" width="7" height="12" rx="3"/><rect x="48" y="66" width="5" height="9" rx="2"/><rect x="198" y="66" width="5" height="9" rx="2"/></g>
       <path d="M124 46c6-8 14-12 24-12" stroke="url(#hg)" stroke-width="2.4" fill="none"/>
     </svg>
-    <h1>${t("قرآن پاک ڈیجیٹل استاد", "Quran Pak Digital Ustad")}</h1>
-    <div class="tag">${t("سیکھیں • یاد کریں • عبادات کریں", "Learn • Memorise • Worship")}</div></div>
+    <div class="hero-text"><h1>${t("قرآن پاک ڈیجیٹل استاد", "Quran Pak Digital Ustad")}</h1>
+    <div class="tag">${t("سیکھیں • یاد کریں • عبادات کریں", "Learn • Memorise • Worship")}</div></div></div></div>
+  <div class="card next-prayer" id="homePrayer" onclick="go('ibadaat','prayer')">
+    <span class="np-mosque">${icon("mosque",40)}</span>
+    <span class="np-main"><small>${t("اگلی نماز","Next prayer")}</small><b>${t("لوڈ ہو رہی ہے…","Loading…")}</b></span></div>
   <div class="grid2" style="margin-top:12px">
-    <div class="tile" onclick="document.getElementById('qaidaList').scrollIntoView()"><div class="art tile-qaida">${icon("openbook",52)}</div>
+    <div class="tile book-tile" onclick="go('learn','qaidaHome')"><div class="art tile-qaida">${bookArt("open")}</div>
       <b>${t("نورانی قاعدہ", "Noorani Qaida")}</b><small class="muted">${t("حروف اور مخارج", "Letters & makhraj")} · <span class="num">${qaidaPct}%</span></small></div>
-    <div class="tile" onclick="go('learn','quranList')"><div class="art tile-quran">${icon("book",52)}</div>
+    <div class="tile book-tile" onclick="go('learn','quranList')"><div class="art tile-quran">${bookArt("closed")}</div>
       <b>${t("قرآن مجید", "Quran Majeed")}</b><small class="muted">${t("سنیں اور پڑھیں", "Listen & read")}</small></div>
   </div>
   ${S.resume ? `<div class="card row"><div class="grow"><b>${t("جاری رکھیں", "Resume")}</b><br>
@@ -82,15 +146,11 @@ function homeHtml() {
   <div class="card row"><div class="grow"><b>${t("تصدیق شدہ استاد تلاش کریں", "Find a verified teacher")}</b><br>
     <span class="muted">${t("سب کچھ مفت ہے", "Everything is free")}</span></div>
     <button class="small" onclick="go('learn','teachers')">${t("استاد", "Teachers")}</button></div>
-  <h2 id="qaidaList">${t("نورانی قاعدہ", "Noorani Qaida")}</h2>
-  ${QAIDA_LESSONS.map(l => {
-    const done = Object.keys(S.qaidaDone[l.id] || {}).length;
-    return `<div class="card surah lesson-row" style="--c:${colourFor(l.id)}">
-      <div class="badge"><span>${l.id}</span></div>
-      <div class="grow"><b>${t(l.ur, l.en)}</b><br><span class="muted num">${done}/${l.items.length}</span></div>
-      <span class="lesson-mark">${esc(l.mark)}</span>
-      <button class="small" onclick="go('learn','qaidaLesson',${l.id})">${done ? t("جاری", "Continue") : t("شروع", "Start")}</button></div>`;
-  }).join("")}`;
+  <div class="card row"><div class="lesson-medal" style="--c:#0E7C86">ا</div>
+    <div class="grow"><b>${t("نورانی قاعدہ","Noorani Qaida")}</b><br>
+    <span class="muted">${t("مجموعی پیش رفت","Overall progress")} <span class="num">${qaidaPct}%</span> · ${t("غلطیاں","Mistakes")} <span class="num">${qaidaMistakeList().length}</span></span>
+    <div class="progress lesson-bar"><i style="width:${qaidaPct}%"></i></div></div>
+    <button class="small" onclick="go('learn','qaidaHome')">${t("کھولیں","Open")}</button></div>`;
 }
 function quranListHtml() {
   return `<button class="ghost small" onclick="go('learn','home')">← ${t("واپس", "Back")}</button>
@@ -250,7 +310,10 @@ async function loadMushaf() {
           html += `<div class="mushaf" style="${dim}margin-bottom:16px">
             <div class="center"><span class="pill gold">${t("صفحہ", "Page")} <span class="num">${a.page}</span></span></div>
             ${a.juz ? `<div class="banner juz">${t("پارہ", "Juz")} <span class="num">${a.juz}</span></div>` : ""}
-            ${a.n === 1 ? `<div class="banner surahb">${esc(s.name)}</div>` : ""}
+            ${a.n === 1 ? `<div class="banner surahb surah-banner"><span class="sb-dot"></span>
+              <span class="sb-main"><b>${esc(s.name)}</b><small>${s.madani ? t("مدنی","Madani") : t("مکی","Makki")} · <span class="num">${s.ayahs}</span> ${t("آیات","Ayahs")}</small></span>
+              <span class="pill gold">${t("آیت","Ayah")} <span class="num">1</span> ${t("تا","to")} <span class="num">${s.ayahs}</span></span><span class="sb-dot"></span></div>
+              ${num !== 1 && num !== 9 ? `<p class="quran bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>` : ""}` : ""}
             <p class="quran" style="font-size:${1.9 * S.fontSize / 100}rem">`;
           lastPage = a.page;
         }

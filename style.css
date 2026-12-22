@@ -160,3 +160,218 @@ html[data-theme="dark"] .tile-qaida{color:#35d3a5}
 .mic{display:inline-grid;place-items:center;color:#fff}
 .verse-ar{font-size:1.55rem}
 @media(max-width:420px){.surah img.place{width:46px;height:46px}.badge{width:34px;height:34px}.surah-btns button{padding:4px 9px;font-size:.88rem}}
+
+/* === Preview colour identity, verified against Space qran-pkh-ddyjyttl-std ===
+   Day: warm pearl-cream, deep teal #0E7C86, glowing teal #19B8C9,
+   champagne gold #D4A94E, mint glass cards.
+   Night: deep navy #07182B, glowing cyan-teal #19B8C9, golden
+   crescent/lantern #D4A94E, glassy dark-teal cards. No flat/rainbow. */
+:root{--bg:#FBF3DF;--surface:rgba(255,255,255,.86);--surface2:#E4F5F0;--border:#E7D8AE;
+  --card-grad:linear-gradient(150deg,rgba(255,255,255,.94),rgba(228,245,240,.88));
+  --glass-edge:rgba(212,169,78,.55);--glow:0 10px 28px rgba(14,124,134,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="dark"]{--bg:#07182B;--surface:rgba(12,39,64,.82);--surface2:#0A2A42;--border:#1E4A63;
+  --card-grad:linear-gradient(150deg,rgba(16,52,80,.92),rgba(8,32,52,.9));
+  --glass-edge:rgba(25,184,201,.45);--glow:0 12px 32px rgba(0,0,0,.5),0 0 22px rgba(25,184,201,.14),inset 0 1px 0 rgba(255,255,255,.08)}
+body{background:
+  radial-gradient(560px 320px at 88% -60px,rgba(25,184,201,.28),transparent 65%),
+  radial-gradient(520px 300px at -80px 12%,rgba(212,169,78,.30),transparent 65%),
+  linear-gradient(180deg,#FFF9EC,#FBF3DF 45%,#F3EAD2);background-attachment:fixed}
+html[data-theme="dark"] body{background:
+  radial-gradient(560px 340px at 88% -60px,rgba(25,184,201,.30),transparent 65%),
+  radial-gradient(500px 300px at -80px 10%,rgba(212,169,78,.16),transparent 65%),
+  linear-gradient(180deg,#0A2138,#07182B 45%,#051222);background-attachment:fixed}
+.card,.tile,.teacher,.badge-tile{background:var(--card-grad);border:1.5px solid var(--glass-edge);
+  box-shadow:var(--glow);backdrop-filter:blur(8px)}
+.card h2,.card h3{color:var(--teal)}
+html[data-theme="dark"] .card h2,html[data-theme="dark"] .card h3{color:#7FE3F2}
+button{background:linear-gradient(135deg,#0E7C86,#19B8C9);box-shadow:0 6px 18px rgba(25,184,201,.35)}
+button.ghost{background:rgba(255,255,255,.35);box-shadow:none}
+html[data-theme="dark"] button.ghost{background:rgba(25,184,201,.08)}
+.pill{background:var(--card-grad);border-color:var(--glass-edge)}
+.pill.gold{background:linear-gradient(135deg,#D4A94E,#EFD08A);color:#3A2A05;box-shadow:0 5px 14px rgba(212,169,78,.4)}
+.pill.flame,.flame-ic{color:#B8860B}
+#topbar{background:linear-gradient(180deg,var(--card-grad),transparent),var(--nav);
+  border-bottom:1.5px solid var(--glass-edge);backdrop-filter:blur(10px)}
+#bottomNav{background:var(--card-grad);border-top:1.5px solid var(--glass-edge);backdrop-filter:blur(12px)}
+#bottomNav button.on{background:linear-gradient(135deg,#0E7C86,#19B8C9);color:#fff;
+  box-shadow:0 6px 18px rgba(25,184,201,.45)}
+.hero{background:radial-gradient(circle at 82% 8%,rgba(239,208,138,.65),transparent 40%),
+  radial-gradient(circle at 12% 90%,rgba(25,184,201,.45),transparent 45%),
+  linear-gradient(140deg,#07182B,#0B3552 52%,#0E7C86);
+  border:1.5px solid rgba(212,169,78,.65);box-shadow:0 16px 38px rgba(7,24,43,.4),0 0 30px rgba(25,184,201,.25)}
+.tile{position:relative;overflow:hidden;padding-top:18px}
+.tile::before{content:"";position:absolute;inset:0 0 auto;height:64%;pointer-events:none;
+  background:radial-gradient(220px 110px at 50% 0,rgba(25,184,201,.30),transparent 70%)}
+.tile .art{position:relative;filter:drop-shadow(0 8px 14px rgba(14,124,134,.35))}
+.tile-qaida{color:#0B6E5D}html[data-theme="dark"] .tile-qaida{color:#35D3A5}
+.tile-quran{color:#B8860B}html[data-theme="dark"] .tile-quran{color:#EFD08A}
+.tile b{color:var(--teal);font-size:1.05rem}
+html[data-theme="dark"] .tile b{color:#7FE3F2}
+.badge{background:radial-gradient(circle at 35% 30%,rgba(239,208,138,.5),transparent 60%),var(--surface2);
+  border-color:var(--gold);box-shadow:0 4px 12px rgba(212,169,78,.35)}
+.banner.juz{background:linear-gradient(135deg,#0B3552,#0E7C86)}
+.banner.surahb{background:linear-gradient(135deg,#DFF5E6,#FFF3D6);border-color:var(--gold)}
+.teacher .req{background:linear-gradient(135deg,#0E7C86,#19B8C9);box-shadow:0 8px 22px rgba(25,184,201,.45)}
+.teacher .rows div{background:var(--card-grad);border-color:var(--glass-edge)}
+.chips button{background:var(--card-grad);border-color:var(--glass-edge)}
+.chips button.on{background:linear-gradient(135deg,#0E7C86,#19B8C9);color:#fff;border-color:transparent}
+.progress{background:rgba(14,124,134,.15);border:1px solid var(--glass-edge)}
+.progress i{background:linear-gradient(90deg,#0E7C86,#19B8C9 60%,#D4A94E)}
+.ib-tile .art{filter:drop-shadow(0 6px 12px rgba(25,184,201,.35))}
+.verse-card{border:2px solid var(--gold)!important;background:
+  radial-gradient(300px 150px at 90% 0,rgba(212,169,78,.35),transparent 65%),var(--card-grad)}
+input,select,textarea{background:var(--card-grad);border-color:var(--glass-edge)}
+#sheet .box{background:var(--card-grad);border-top:3px solid var(--gold)}
+.mic{background:radial-gradient(circle at 35% 30%,#35D3E6,#0E7C86 70%);
+  box-shadow:0 0 0 10px rgba(25,184,201,.18),0 12px 28px rgba(25,184,201,.45)}
+
+/* --- Qaida, preview system --- */
+.qaida-hero{border-radius:22px;padding:16px;color:#fff;border:1.5px solid rgba(212,169,78,.65);
+  background:radial-gradient(circle at 85% 0,rgba(239,208,138,.55),transparent 42%),
+  linear-gradient(140deg,#07182B,#0B3552 55%,#0E7C86);box-shadow:0 14px 34px rgba(7,24,43,.38)}
+.qaida-hero h2{color:#fff;margin:0}.qaida-hero .muted{color:#BFE9F2}
+.qaida-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.qaida-stat{text-align:center;padding:12px 4px;border-radius:18px;background:var(--card-grad);
+  border:1.5px solid var(--glass-edge);box-shadow:var(--glow)}
+.qaida-stat b{display:block;font-size:1.45rem;font-family:Poppins;color:var(--teal);line-height:1.25}
+html[data-theme="dark"] .qaida-stat b{color:#7FE3F2}
+.qaida-stat small{color:var(--muted)}
+.fixnow{border:2px solid #DC2626!important}
+.lesson-card{display:flex;gap:12px;align-items:center;padding:11px 13px}
+.lesson-medal{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:50%;
+  font-size:1.65rem;line-height:1;color:#fff;border:2px solid rgba(239,208,138,.9);
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),transparent 55%),
+  linear-gradient(145deg,var(--c,#0E7C86),#07182B);box-shadow:0 8px 18px rgba(7,24,43,.3)}
+.lesson-num{font-family:Poppins;font-size:.78rem;color:var(--gold);font-weight:700;letter-spacing:.06em}
+.lesson-card .grow{min-width:0}.lesson-card b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.lesson-bar{height:7px;margin-top:5px}
+.qaida-screen{max-width:560px;margin:0 auto}
+.qaida-top{display:flex;align-items:center;gap:10px}
+.qaida-top .grow{min-width:0}.qaida-top h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.arch{margin:10px auto 4px;width:min(240px,72vw);padding:20px 10px 12px;text-align:center;
+  border-radius:130px 130px 22px 22px;border:2.5px solid var(--gold);position:relative;
+  background:radial-gradient(circle at 50% 0,rgba(239,208,138,.5),transparent 55%),
+  linear-gradient(170deg,var(--surface2),var(--surface));box-shadow:var(--glow),inset 0 0 0 6px rgba(212,169,78,.18)}
+.arch .big{font-size:5.2rem;line-height:1.45;color:var(--teal);text-shadow:0 6px 18px rgba(25,184,201,.35)}
+html[data-theme="dark"] .arch .big{color:#7FE3F2}
+.arch .lname{font-weight:700;color:var(--gold);font-size:1.05rem}
+.makhraj{text-align:center;color:var(--muted);margin:4px 8px 8px;font-size:.95rem}
+.item-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.item-strip button{flex:none;width:52px;height:52px;padding:0;border-radius:16px;font-size:1.45rem;
+  background:var(--card-grad);color:var(--text);border:1.5px solid var(--glass-edge);box-shadow:none}
+.item-strip button.on{background:linear-gradient(145deg,#0E7C86,#19B8C9);color:#fff;border-color:var(--gold);
+  box-shadow:0 6px 16px rgba(25,184,201,.5)}
+.item-strip button.done{border-color:var(--gold)}
+.item-strip button.wrong{border-color:#DC2626;background:rgba(220,38,38,.16)}
+.lettergrid{grid-template-columns:repeat(5,1fr);gap:8px}
+.lettergrid button{padding:9px 2px;font-size:1.5rem;border-radius:15px;background:var(--card-grad);
+  border:1.5px solid var(--glass-edge);box-shadow:var(--glow)}
+.lettergrid button.on{background:linear-gradient(145deg,#0E7C86,#19B8C9);color:#fff;border-color:var(--gold)}
+.lettergrid button.wrong{border-color:#DC2626;background:rgba(220,38,38,.16);color:var(--text)}
+.qaida-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px}
+.qaida-actions .mic{width:72px;height:72px}
+.mark-btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+@media(max-height:700px){.arch{padding-top:12px}.arch .big{font-size:4.2rem}.lettergrid button{padding:6px 2px;font-size:1.3rem}}
+
+/* === Reference pictures round (2026-12-22): home / Qaida / mushaf === */
+.home-head{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.home-avatar{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;
+  color:#fff;background:radial-gradient(circle at 35% 30%,#35D3E6,#0E7C86 72%);
+  border:2.5px solid var(--gold);box-shadow:0 6px 16px rgba(25,184,201,.4)}
+.home-name{min-width:0}.home-name h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;line-height:1.7}
+.home-name .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88rem}
+.home-search{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.home-search input{flex:1;margin:0;border-radius:999px;padding:11px 18px}
+.home-search button{flex:none;width:46px;height:46px;padding:0;border-radius:50%}
+.hero{padding:10px 14px 14px;text-align:start}
+.hero-flex{display:flex;align-items:center;gap:8px}
+.hero-scene{flex:1.15;min-width:0;height:118px;margin:0}
+.hero-text{flex:1;min-width:0;text-align:center}
+.hero-text h1{white-space:nowrap;font-size:clamp(1.05rem,5.4vw,1.55rem);line-height:1.9;color:#fff}
+.hero-text .tag{color:#EFD08A;font-weight:700;font-size:.85rem;letter-spacing:.04em;white-space:nowrap}
+html[data-theme="light"] .hero{background:radial-gradient(circle at 82% 8%,rgba(239,208,138,.7),transparent 42%),
+  linear-gradient(140deg,#0B6E7E,#0E7C86 55%,#19B8C9)}
+.next-prayer{display:flex;align-items:center;gap:14px;cursor:pointer;padding:13px 16px}
+.np-mosque{color:#B8860B;flex:none;filter:drop-shadow(0 5px 10px rgba(212,169,78,.45))}
+html[data-theme="dark"] .np-mosque{color:#EFD08A}
+.np-main{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.45}
+.np-main small{color:var(--muted)}.np-main b{font-size:1.3rem;color:var(--teal)}
+html[data-theme="dark"] .np-main b{color:#fff}
+.np-left{color:var(--muted);font-size:.9rem}
+.np-bar{margin-top:6px;height:8px}
+.np-time{font-size:1.35rem;font-weight:600;color:var(--text);flex:none}
+.book-tile{padding:12px 8px 13px;min-height:178px;display:flex;flex-direction:column;align-items:center}
+.book-tile .art{height:102px;display:grid;place-items:center;width:100%}
+.book-art{width:132px;height:92px;filter:drop-shadow(0 10px 16px rgba(7,24,43,.35))}
+.book-tile b{margin-top:6px;font-size:1.12rem}
+.verse-card{position:relative}
+.verse-card .vc{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.95}
+.vc-tl{top:6px;inset-inline-start:6px;border-top:3px solid var(--gold);border-inline-start:3px solid var(--gold);border-start-start-radius:14px}
+.vc-tr{top:6px;inset-inline-end:6px;border-top:3px solid var(--gold);border-inline-end:3px solid var(--gold);border-start-end-radius:14px}
+.vc-bl{bottom:6px;inset-inline-start:6px;border-bottom:3px solid var(--gold);border-inline-start:3px solid var(--gold);border-end-start-radius:14px}
+.vc-br{bottom:6px;inset-inline-end:6px;border-bottom:3px solid var(--gold);border-inline-end:3px solid var(--gold);border-end-end-radius:14px}
+/* Qaida reference screen */
+.qaida-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}
+.qaida-tabs button{background:var(--card-grad);color:var(--teal);border:1.5px solid var(--glass-edge);box-shadow:none;padding:10px}
+.qaida-tabs button.on{background:linear-gradient(135deg,#0E7C86,#19B8C9);color:#fff;border-color:transparent;
+  box-shadow:0 7px 18px rgba(25,184,201,.45)}
+.arch-wide{width:100%;max-width:560px;padding:22px 14px 16px;border-radius:170px 170px 24px 24px;
+  background:radial-gradient(circle at 50% -10%,rgba(239,208,138,.55),transparent 52%),
+  radial-gradient(240px 130px at 8% 0,rgba(25,184,201,.28),transparent 70%),
+  radial-gradient(240px 130px at 92% 0,rgba(212,169,78,.30),transparent 70%),
+  linear-gradient(170deg,#0B3552,#07182B 70%,#0A2A42);
+  border:3px solid var(--gold);box-shadow:0 16px 36px rgba(7,24,43,.45),inset 0 0 0 7px rgba(212,169,78,.22),inset 0 0 0 9px rgba(25,184,201,.35)}
+html[data-theme="light"] .arch-wide{background:radial-gradient(circle at 50% -10%,rgba(239,208,138,.75),transparent 52%),
+  linear-gradient(170deg,#0E7C86,#0B6E7E 70%,#0B3552)}
+.arch-wide .big{color:#fff;font-size:6rem;text-shadow:0 8px 24px rgba(25,184,201,.55)}
+.arch-wide .lname{color:#EFD08A;display:flex;flex-direction:column;line-height:1.5}
+.arch-wide .lname small{color:#BFE9F2;font-weight:400}
+.arch-speaker{position:absolute;bottom:16px;inset-inline-end:16px;width:54px;height:54px;padding:0;border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#35D3E6,#0E7C86 72%);
+  box-shadow:0 0 0 5px rgba(25,184,201,.22),0 10px 22px rgba(25,184,201,.5)}
+.makhraj-row{margin:10px 0}
+.mini-card{display:flex;gap:10px;align-items:center;margin:0;padding:11px 13px;min-height:74px}
+.mini-ic{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(239,208,138,.65),transparent 65%),var(--surface2);
+  border:1.5px solid var(--gold)}
+.example-txt{font-size:1.05rem}
+.grid-label{display:block;margin:6px 2px 6px;color:var(--teal)}
+html[data-theme="dark"] .grid-label{color:#7FE3F2}
+.lettergrid4{grid-template-columns:repeat(4,1fr);max-height:196px;overflow-y:auto;padding:2px}
+.lettergrid4 button{min-height:58px;font-size:1.65rem}
+.mic-card{margin:12px 0;padding:16px 14px 13px}
+.mic-card .mic{width:78px;height:78px;margin-bottom:6px}
+.mic-card>b{display:block;font-size:1.08rem}
+.mic-card p{margin:4px 0 8px}
+.next-lesson{width:100%;padding:15px;font-size:1.08rem;border-radius:999px;margin:2px 0 10px;
+  background:linear-gradient(135deg,#0E7C86,#19B8C9);box-shadow:0 10px 24px rgba(25,184,201,.45)}
+/* Mushaf: cream page in both themes, ornate frame, page pill, banner */
+.mushaf{position:relative;color:#1C2B1F;border-radius:20px;padding:30px 18px 20px;
+  border:3px solid #C9A227;outline:2px solid rgba(14,124,134,.55);outline-offset:-10px;
+  background:radial-gradient(420px 220px at 50% -40px,rgba(212,169,78,.28),transparent 65%),
+  linear-gradient(180deg,#FFFDF2,#FFF6DC 60%,#FBF0D2);
+  box-shadow:0 14px 34px rgba(122,78,22,.28),inset 0 0 0 6px rgba(255,255,255,.65),inset 0 0 0 8px rgba(212,169,78,.5)}
+html[data-theme="dark"] .mushaf{color:#1C2B1F}
+.mushaf::before,.mushaf::after{content:"";position:absolute;width:44px;height:44px;pointer-events:none;
+  border:3px solid #C9A227;opacity:.9}
+.mushaf::before{top:8px;inset-inline-start:8px;border-inline-end:0;border-bottom:0;border-start-start-radius:16px}
+.mushaf::after{bottom:8px;inset-inline-end:8px;border-inline-start:0;border-top:0;border-end-end-radius:16px}
+.mushaf .pill.gold{position:relative;z-index:1}
+.banner.juz{background:linear-gradient(135deg,#5B4B9E,#7C6BC4);border-radius:999px}
+.surah-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#D8F3E8,#FFF3D6);
+  border:1.5px solid #19B8C9;color:#0B4F57;border-radius:18px;padding:9px 12px}
+.sb-dot{width:30px;height:30px;flex:none;border-radius:50%;background:rgba(25,184,201,.28);border:1.5px solid rgba(14,124,134,.4)}
+.sb-main{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.55}
+.sb-main b{font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-main small{color:#3E6B72}
+.bismillah{text-align:center;font-size:1.7rem;margin:8px 0 2px}
+.mushaf .quran{color:#1C2B1F}
+.quran .ayah.playing{background:rgba(34,197,94,.38);box-shadow:0 0 0 2px rgba(22,163,74,.35)}
+.medallion{border-color:#C9A227;background:radial-gradient(circle at 35% 30%,#FFF3D6,#EFD08A);color:#7A5A10}
+/* Thin player: gold avatar, one-line title, no qari name */
+#player{height:56px;max-height:56px;overflow:hidden}
+#player .player-avatar{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#EFD08A,#C9A227);color:#3A2A05}
+#player .ttl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player button{width:38px;height:38px;min-height:38px;flex:none;display:grid;place-items:center}
+@media(max-width:420px){.hero-scene{height:102px}.book-art{width:118px}.arch-wide .big{font-size:5rem}}

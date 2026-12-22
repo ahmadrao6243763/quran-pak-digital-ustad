@@ -22,7 +22,7 @@ const store = {
 let S = Object.assign({
   lang: "ur", theme: "system", qari: "ar.alafasy", script: "indopak",
   translation: true, fontSize: 100, brightness: 100, city: "Multan",
-  points: 0, streak: 0, lastDay: "", qaidaDone: {}, ayahDone: {},
+  points: 0, streak: 0, lastDay: "", qaidaDone: {}, qaidaMistakes: {}, qaidaLast: null, ayahDone: {},
   tasbih: {}, favourites: [], lastRead: null, resume: null
 }, store.get("state", {}));
 function save() { store.set("state", S); }
@@ -111,7 +111,7 @@ const Player = {
   draw() {
     const el = $("player"); el.hidden = false;
     const s = surahByNum(this.surah);
-    el.innerHTML = `<span class="ttl">${esc(isUr() ? s.name : s.en)} · ${t("آیت", "Ayah")} <span class="num">${this.ayah}</span></span>
+    el.innerHTML = `<span class="player-avatar">${icon("book",18)}</span><span class="ttl">${esc(isUr() ? s.name : s.en)} · ${t("آیت", "Ayah")} <span class="num">${this.ayah}</span></span>
       <button onclick="Player.step(-1)" aria-label="Previous">${icon("prev",18)}</button>
       <button class="main" onclick="Player.toggle()" aria-label="Play/Pause">${icon(this.playing && !this.audio.paused ? "pause" : "play",18)}</button>
       <button onclick="Player.step(1)" aria-label="Next">${icon("next",18)}</button>
