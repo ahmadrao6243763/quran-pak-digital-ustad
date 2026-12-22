@@ -623,3 +623,64 @@ body:not(.dark) .mut{color:#335E6B}
 body.dark .mut{color:#CDEEF3}
 @media(min-width:900px){main{max-width:1100px}nav.bottom{max-width:720px;margin-inline:auto;left:0;right:0;border-radius:20px 20px 0 0}}
 @media(max-width:360px){main{padding-inline:12px}nav.bottom button{font-size:.78rem}.hero .txt{width:74%}}
+
+/* ===== v20 live-fix ===== */
+/* nav: selected never clipped, icon+label inside 76px */
+nav.bottom{height:auto;min-height:calc(76px + env(safe-area-inset-bottom));overflow:visible}
+nav.bottom button{min-height:66px;overflow:visible}
+nav.bottom button.on{background:linear-gradient(145deg,rgba(25,184,201,.28),rgba(212,169,78,.22));border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+nav.bottom .navlabel{padding:.12em .2em .28em;line-height:1.75}
+html[dir=rtl] [data-icon="back"] svg{transform:scaleX(-1)}
+/* joined Urdu: wider word spacing on text/buttons */
+body{word-spacing:.2em}body.en{word-spacing:normal}
+.btn,.chip,.pill,h1,h2,h3,b,p,.mut,.sub,small,.trow .grow{word-spacing:.18em}
+body.en .btn,body.en .chip,body.en h1,body.en h2,body.en h3,body.en p{word-spacing:normal}
+/* hero contrast + joined CTA buttons */
+.hero::after{background:linear-gradient(270deg,rgba(3,16,28,.92),rgba(3,16,28,.62) 55%,rgba(3,16,28,.12) 88%)}
+body:not(.dark) .hero::after{background:linear-gradient(270deg,rgba(3,24,38,.88),rgba(3,24,38,.5) 56%,rgba(3,24,38,.06) 88%)}
+body.en .hero::after{background:linear-gradient(90deg,rgba(3,16,28,.92),rgba(3,16,28,.6) 55%,rgba(3,16,28,.1) 88%)}
+.hero .txt{background:rgba(3,20,34,.42);border-radius:18px;backdrop-filter:blur(2px)}
+.hero .tag{color:#FFE9B0;text-shadow:0 2px 10px #000}
+.herocta{gap:10px}
+.herocta .btn{word-spacing:.22em;padding:.3em 1.15em .48em;min-height:48px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.phero-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;line-height:2;padding:.15em .2em .3em;overflow:visible}
+/* prayer strip sunrise + next + countdown */
+.psrow6{grid-template-columns:repeat(6,1fr);gap:4px}
+.psrow div.next{background:linear-gradient(145deg,#1299A8,#0B6B7A);color:#fff;border-color:#FFE3A3;box-shadow:0 0 0 1.5px var(--gold)}
+.psrow6 b{font-size:.8rem}
+.psnext{text-align:center;color:#FFE9B0;line-height:2;padding:.2em .3em .35em;word-spacing:.16em}
+@media(max-width:390px){.psrow6 b{font-size:.7rem}.psrow span{font-size:.62rem}}
+/* Qaida thumbnails, intro, record */
+.lessonthumb{position:relative;width:72px;height:72px;flex:0 0 72px;border-radius:18px;overflow:hidden;border:2px solid var(--gold)}
+.lessonthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbmed{position:absolute;inset-inline-end:4px;bottom:4px;min-width:34px;height:34px;padding:0 6px;border-radius:50%;display:grid;place-items:center;background:rgba(4,26,42,.88);color:#FFE9B0;border:1.5px solid var(--gold);font-family:"Amiri Quran",serif;font-size:1.05rem;line-height:1}
+.introgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.introgrid span{background:rgba(255,255,255,.12);border:1px solid rgba(212,169,78,.65);border-radius:14px;padding:8px 2px 10px}
+.introgrid b{display:block;font-family:"Amiri Quran",serif;font-size:1.5rem;line-height:1.5;color:#FFF7D6}
+.introgrid small{display:block;color:#CFE8EC;line-height:1.8}
+.arch-entry{min-height:0}
+.qaida-grid{max-height:none;overflow:visible}
+.miccard{margin-top:18px;padding:22px 16px 18px;overflow:visible}
+.miccard .mic{position:static;margin:0 auto 10px;display:grid;place-items:center}
+.miccard h3{margin-top:6px;line-height:2.1}
+/* mushaf player overlap, reciter clip, ayah spacing, translation */
+main.immersive{padding-bottom:270px}
+.player{height:88px;padding:8px 12px 30px;overflow:visible}
+.player .ttl{min-width:0;overflow:hidden}
+.player .ttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.8;padding-bottom:.16em}
+.player .ptime{display:block!important;font-size:.7rem}
+.mushaf .quran{word-spacing:.16em}
+.quran{word-spacing:.12em}
+.translines p{line-height:2.25;word-spacing:.18em;padding:.18em .2em .3em;text-align:start}
+.translines .med{margin-inline-end:6px}
+.recitersheet{max-height:82dvh;overflow-y:auto;padding-bottom:24px}
+.recitersheet .card{min-height:64px;overflow:visible}
+.recitersheet b{line-height:2;padding:.14em .25em .28em;overflow:visible;word-spacing:.16em}
+@media(max-width:390px){.player .avatar{display:none}.player{gap:4px;padding-inline:8px}}
+/* teacher female placeholder */
+.femaleph{width:100%;height:100%;display:block;object-fit:cover}
+/* progress weekday Urdu */
+.weekbars em{font-size:.72rem;line-height:1.85;white-space:nowrap;padding-bottom:.2em}
+/* settings theme ovals -> equal rounded rects, نظام default visible */
+.themechips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible}
+.themechips .chip{border-radius:16px;min-height:54px;justify-content:center;max-width:none;padding:.3em .4em .48em}
