@@ -1068,3 +1068,13 @@ body:not(.dark) .lbox{background:#fff;color:#044f53;border-color:rgba(14,124,134
 body:not(.dark) .favbtn{background:#fff!important}
 button.ring{cursor:pointer}
 .calcell{border-radius:12px}
+
+/* ===== v35 Qaida/Quran tile titles clear below picture =====
+   Picture fixed above; title + subtitle own rows below, never behind
+   the picture and never clipped (Nastaliq needs tall line-height). */
+main.home .tiles .tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;min-height:212px;padding:8px 8px 12px;overflow:hidden}
+main.home .tiles .tile .art{position:relative;z-index:0;flex:0 0 104px;height:104px;width:100%;min-height:0;overflow:hidden;display:block}
+main.home .tiles .tile .art img{position:static;width:100%;height:100%;max-height:104px;object-fit:contain;object-position:center;display:block}
+main.home .tiles .tile h3{position:relative;z-index:1;flex:0 0 auto;width:100%;margin:4px 0 0;padding:.18em .25em .12em;text-align:center;line-height:2;overflow:visible;white-space:normal}
+main.home .tiles .tile .sub{position:relative;z-index:1;flex:0 0 auto;width:100%;margin:0;padding:.1em .25em .22em;text-align:center;line-height:2;overflow:visible;white-space:normal}
+@media(max-width:390px){main.home .tiles .tile{min-height:196px}main.home .tiles .tile .art{flex-basis:92px;height:92px}main.home .tiles .tile .art img{max-height:92px}}
