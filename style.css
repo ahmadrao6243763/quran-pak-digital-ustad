@@ -756,3 +756,36 @@ main.immersive{padding-bottom:350px}
 .tphoto .avatar svg.femaleph,.tphoto .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .teacher .btn.big{width:100%}
 @media(max-width:390px){.thead .tphoto,.thead .avatar{width:92px;height:92px;flex-basis:92px}main.immersive{padding-bottom:360px}}
+
+/* ===== v23 ONLY first-letter clipping (Ali: one point) =====
+   Root cause measured by shaping (HarfBuzz): Jameel ink stays inside its
+   advance (مکی .865em, مدنی .970em, مغرب 1.623em), but the fallback
+   Noto Nastaliq ink overhangs the advance on the first-letter (right,
+   RTL inline-start) side by up to .225em (مکی) and rises 1.63em above
+   baseline. Any ancestor with overflow:hidden, or a box whose inline
+   padding is smaller than that overhang, cuts the first letter.
+   Fix: no text-bearing ancestor clips, inline-start padding >= .55em,
+   taller line boxes. Nothing else changed. */
+.hero,.tile,.ib,.teacher,.surah,.surahhero,.nextprayer,.teacherstrip,.prayerstrip,.arch-hero,.place,.card,.banner,.arch,.verse,.mushaf{overflow:visible}
+.hero .art,.prayerstrip .psbg{overflow:hidden;border-radius:inherit}
+.place img{border-radius:14px}
+.chips{overflow-y:visible}
+.player .ttl,.player .ttl small,.qarichip span,.chips .chip span{overflow:visible;text-overflow:clip;white-space:normal}
+h1,h2,h3,.nast,.surah b,.thead h3,.tile h3,.ib b,.prayerstrip h3{padding-inline-start:.6em;padding-inline-end:.35em;padding-block-start:.42em;line-height:2.4;overflow:visible}
+.pill,.chip,.btn,.prow,.place-word,.place-label,.pagepill{padding-inline-start:1.15em;padding-inline-end:.85em;padding-block-start:.4em;line-height:2.3;overflow:visible;white-space:nowrap;min-width:max-content}
+.place-word,.place-label,.psrow b,nav.bottom .navlabel{word-spacing:0}
+.place{width:68px;height:68px;flex-basis:68px}
+.place-label{inset-inline-start:4px;top:4px;font-size:.78rem;padding-inline-start:.95em;padding-inline-end:.65em}
+.surah .meta{padding-inline-start:.55em;overflow:visible;line-height:2.35}
+.surah .meta>span{white-space:nowrap}
+.psrow{grid-template-columns:repeat(6,minmax(0,1fr))}
+.psrow>div{overflow:visible;min-width:0}
+.psrow b{font-size:.82rem;white-space:nowrap;padding-inline-start:.55em;padding-inline-end:.12em;padding-block-start:.36em;line-height:2.3;overflow:visible}
+.psrow .ps-tag{padding-inline-start:.4em;line-height:2.1;overflow:visible}
+nav.bottom button{overflow:visible}
+nav.bottom .navlabel{padding-inline-start:.55em;padding-inline-end:.3em;padding-block-start:.3em;line-height:2.2;white-space:nowrap;overflow:visible}
+.search input{padding-inline-start:.7em;line-height:2.2;overflow:visible}
+body{word-spacing:.14em}
+.btn,.chip,.pill,h1,h2,h3,b,p,.mut,.sub,small,.trow .grow,.prow{word-spacing:.12em}
+body.en,body.en .btn,body.en .chip,body.en .pill,body.en h1,body.en h2,body.en h3,body.en p{word-spacing:normal}
+@media(max-width:390px){.place{width:62px;height:62px;flex-basis:62px}.psrow b{font-size:.74rem}}
