@@ -106,7 +106,7 @@ function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(pre
 /* v29: BOTH hero pictures in the page; CSS shows hero-night in night
    (body.dark) and hero-day in day, so the picture swaps the moment the
    theme changes — never the day picture in night or vice versa. */
-function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/hero-card-night.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"><img class="artimg hero-day-img" src="assets/art/hero-card-day.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/banner-night.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"><img class="artimg hero-day-img" src="assets/art/banner-day.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 /* v21: icons are inline SVG always — never blank if icon image files are missing */
 
 /* ===== v33 BUTTONS ONLY: Ali separate-assets pictures, whole/full-fit =====

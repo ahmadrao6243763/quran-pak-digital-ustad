@@ -1090,3 +1090,24 @@ main.home .tiles .tile-txt{position:static!important;display:block;width:100%;pa
 main.home .tiles .tile-txt h3{position:static!important;display:block;margin:0;padding:.15em .25em .1em;line-height:2;text-align:center;overflow:visible;white-space:normal}
 main.home .tiles .tile-txt .sub{position:static!important;display:block;margin:0;padding:.1em .25em .2em;line-height:2;text-align:center;overflow:visible;white-space:normal}
 @media(max-width:390px){main.home .tiles .tile{grid-template-rows:92px auto}main.home .tiles .tile-pic{height:92px}main.home .tiles .tile-pic img{max-height:92px}}
+
+/* ===== v37 TOP HERO ONLY: Ali banner pictures whole, full frame =====
+   01_banner_night / 02_banner_day from his separate-assets zip, used
+   whole (no crop, no stretch): card ratio = banner ratio 758/296 and
+   object-fit:contain, so crescent (left, night), lanterns, mosque and
+   both arch edges show complete. Title on the right over a soft scrim.
+   Fonts per his PDF: heading Noto Nastaliq Urdu Bold lh 1.9, Urdu tag
+   Noto Naskh Arabic Bold lh 1.7, English Poppins SemiBold lh 1.2. */
+main.home .hero{aspect-ratio:758/296;min-height:0;padding:0;overflow:hidden;border:1.5px solid #d4a94e;outline:none;border-radius:16px;background:#06283d;box-shadow:0 10px 26px rgba(4,18,26,.38)}
+body:not(.dark) main.home .hero{background:linear-gradient(180deg,#a8dcf2,#dff4fb)}
+main.home .hero .art{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+main.home .hero .art img{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center;transform:none;filter:none}
+main.home .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(270deg,rgba(4,18,26,.78) 0%,rgba(4,18,26,.45) 38%,transparent 66%)}
+body:not(.dark) main.home .hero::after{background:linear-gradient(270deg,rgba(4,60,78,.72) 0%,rgba(6,90,110,.38) 38%,transparent 66%)}
+main.home .hero .txt{position:absolute;z-index:2;top:0;bottom:0;right:0;width:54%;margin:0;padding:6px 16px 8px 4px;display:flex;flex-direction:column;justify-content:center;text-align:right;background:none;backdrop-filter:none;overflow:visible}
+main.home .hero h1{margin:0;padding:0 .18em 0 0;overflow:visible;color:#fff;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(1.25rem,5.8vw,1.55rem);line-height:1.9;letter-spacing:0;word-spacing:.08em;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+main.home .hero h1 span{display:block;white-space:nowrap}
+body.en main.home .hero h1{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;font-size:clamp(1.1rem,5vw,1.35rem);line-height:1.2}
+main.home .hero .tag{margin-top:0;padding:0 .18em 0 0;overflow:visible;color:#ffe3a3;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(.68rem,3vw,.82rem);line-height:1.7;letter-spacing:0;word-spacing:.08em;white-space:normal;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+body.en main.home .hero .tag{font-family:Poppins,sans-serif;font-weight:600;font-size:clamp(.58rem,2.6vw,.7rem);line-height:1.2;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:360px){main.home .hero .txt{width:58%;padding-right:12px}main.home .hero h1{font-size:1.18rem}body.en main.home .hero h1{font-size:1.02rem}}
