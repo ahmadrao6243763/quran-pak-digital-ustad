@@ -1,0 +1,103 @@
+/* قرآن پاک ڈیجیٹل استاد — approved day/night design.
+   Night: deep navy #07182B, glowing teal #19B8C9, gold #D4A94E.
+   Day: warm pearl-cream, deep teal #0E7C86, champagne gold.
+   Fonts per Ali's specification: headings Noto Nastaliq Urdu, Urdu body
+   Noto Naskh Arabic, Quran Uthmani/Indo-Pak, English/numbers Poppins. */
+:root{
+  --bg:#FFF9EC;--surface:#ffffff;--surface2:#eefaf7;--text:#12303a;--muted:#5d7a80;
+  --teal:#0E7C86;--teal2:#19B8C9;--gold:#c9a227;--gold2:#D4A94E;--border:#e4d9bd;
+  --good:#16a34a;--mid:#f59e0b;--bad:#dc2626;--skip:#8b5cf6;--nav:#ffffff;
+  --shadow:0 8px 24px rgba(14,124,134,.14);
+}
+html[data-theme="dark"]{
+  --bg:#07182B;--surface:#0c2740;--surface2:#0a2036;--text:#f4fbff;--muted:#a9c6d4;
+  --teal:#19B8C9;--teal2:#35d3e6;--gold:#D4A94E;--gold2:#e8c877;--border:#1d435f;
+  --nav:#081c30;--shadow:0 8px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Naskh Arabic",serif;line-height:1.7;padding-bottom:86px}
+html[lang="en"] body{font-family:Poppins,"Noto Naskh Arabic",sans-serif;line-height:1.5}
+h1,h2,h3,.nastaliq{font-family:"Noto Nastaliq Urdu",serif;line-height:1.9;margin:.2em 0}
+.num,.en{font-family:Poppins,sans-serif;direction:ltr;unicode-bidi:isolate}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:8px 16px;background:var(--teal);color:#fff;font-weight:700;min-height:40px}
+button.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+button.small{padding:5px 14px;min-height:36px;font-size:.92rem}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);margin:4px 0 10px}
+label{font-weight:700;font-size:.95rem}
+#topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--nav);border-bottom:1px solid var(--border)}
+#topbar .logo{width:44px;height:44px;border-radius:12px;object-fit:cover}
+#topbar b{display:block;font-family:"Noto Nastaliq Urdu",serif;line-height:1.6}
+#topbar small{color:var(--muted)}
+.grow{flex:1}.iconbtn{width:42px;height:42px;padding:0;background:var(--surface2);color:var(--teal);border:1px solid var(--border)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.hero{border-radius:24px;padding:22px 18px;color:#fff;background:radial-gradient(circle at 85% 15%,rgba(212,169,78,.55),transparent 42%),linear-gradient(135deg,#07182B,#0b3552 55%,#0E7C86);box-shadow:var(--shadow);text-align:center}
+.hero h1{color:#fff;font-size:1.7rem}.hero .tag{color:var(--gold2);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:14px;text-align:center;box-shadow:var(--shadow);cursor:pointer}
+.tile .art{font-size:2.6rem;line-height:1.2}.tile b{display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:0 1 auto}.row .grow{flex:1}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:.88rem}
+.pill.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#231a02;border:0;font-weight:700}
+.muted{color:var(--muted)}.center{text-align:center}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:var(--nav);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#bottomNav button{background:transparent;color:var(--muted);border-radius:16px;padding:6px 2px;font-size:.82rem;line-height:1.35;min-height:52px}
+#bottomNav button .ic{display:block;font-size:1.25rem}
+#bottomNav button.on{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+body.immersive{padding-bottom:76px}body.immersive #bottomNav{display:none}
+.surah{display:flex;gap:12px;align-items:center}
+.surah img.place{width:58px;height:58px;border-radius:16px;object-fit:cover;border:2px solid var(--gold)}
+.badge{width:44px;height:44px;transform:rotate(45deg);border:2px solid var(--c,var(--teal));border-radius:12px;display:grid;place-items:center;flex:none}
+.badge span{transform:rotate(-45deg);font-weight:700;color:var(--c,var(--teal));font-family:Poppins}
+.mushaf{background:#fffdf4;color:#1c2b1f;border:14px solid transparent;border-radius:18px;padding:16px 14px;box-shadow:var(--shadow);
+  background-image:linear-gradient(#fffdf4,#fffdf4),
+    repeating-linear-gradient(45deg,var(--teal) 0 7px,var(--gold) 7px 14px,#0b3552 14px 21px,var(--gold2) 21px 28px);
+  background-origin:border-box;background-clip:padding-box,border-box}
+html[data-theme="dark"] .mushaf{color:#f4fbff;background-image:linear-gradient(#0a2036,#0a2036),
+    repeating-linear-gradient(45deg,var(--teal2) 0 7px,var(--gold) 7px 14px,#07182B 14px 21px,var(--gold2) 21px 28px)}
+.quran{font-size:1.9rem;line-height:2.3;text-align:justify}
+.quran .ayah{cursor:pointer;border-radius:10px;padding:0 2px}
+.quran .ayah.playing{background:rgba(34,197,94,.28)}
+.medallion{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:2px solid var(--gold);border-radius:50%;font-size:.55em;vertical-align:middle;color:#8a6d1f;background:#fff8df;font-family:Poppins}
+.banner{text-align:center;border-radius:14px;padding:6px 10px;margin:10px 0;font-weight:700}
+.banner.juz{background:#5b4b9e;color:#fff}.banner.surahb{background:#dff5e6;color:#14532d;border:1px solid #9fd8ae}
+html[data-theme="dark"] .banner.surahb{background:#0d3b2e;color:#c9f5d8}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.chips button{flex:none;background:var(--surface);color:var(--teal);border:1.5px solid var(--teal)}
+.chips button.on{background:var(--teal);color:#fff}
+#player{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;height:56px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:linear-gradient(135deg,#0b3552,#0E7C86);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#player[hidden]{display:none}
+#player .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#player button{background:rgba(255,255,255,.16);color:#fff;width:40px;height:40px;padding:0;min-height:40px}
+#player button.main{background:#fff;color:#0E7C86;font-size:1.1rem}
+.teacher{border:2px solid var(--gold);border-radius:22px;padding:14px;background:var(--surface);box-shadow:var(--shadow);margin:12px 0}
+.teacher .head{display:flex;gap:14px;align-items:center}
+.teacher .photo{position:relative;flex:none}
+.teacher .photo img,.teacher .photo .ph{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:grid;place-items:center;font-size:2.4rem;background:var(--surface2)}
+.teacher .tick{position:absolute;bottom:2px;inset-inline-end:2px;background:var(--good);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;border:2px solid #fff}
+.teacher .rows{flex:1;display:grid;gap:6px}
+.teacher .rows div{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teacher .req{width:100%;margin-top:12px;background:linear-gradient(135deg,#16a34a,#22c55e);font-size:1.05rem;padding:12px}
+.word{display:inline-block;padding:2px 8px;margin:2px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer}
+.word.good{background:rgba(34,197,94,.25);border-color:var(--good)}
+.word.mid{background:rgba(245,158,11,.28);border-color:var(--mid)}
+.word.bad{background:rgba(220,38,38,.22);border-color:var(--bad)}
+.word.skip{background:rgba(139,92,246,.25);border-color:var(--skip)}
+.mic{width:84px;height:84px;border-radius:50%;font-size:2rem;background:linear-gradient(135deg,var(--teal),var(--teal2));box-shadow:0 0 0 10px rgba(25,184,201,.18)}
+.qaida-letter{font-size:5rem;text-align:center;line-height:1.5}
+.lettergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lettergrid button{background:var(--surface);color:var(--text);border:1.5px solid var(--border);font-size:1.7rem;padding:12px 4px;border-radius:16px}
+.lettergrid button.on{border-color:var(--gold);background:var(--surface2)}
+.ring{width:190px;height:190px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p,0)*1%),var(--surface2) 0)}
+.ring>div{width:158px;height:158px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center}
+.ring b{font-size:2.4rem;font-family:Poppins;line-height:1.1}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(3,16,28,.55);display:flex;align-items:flex-end}
+#sheet[hidden]{display:none}
+#sheet .box{background:var(--surface);color:var(--text);width:100%;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;border-top:3px solid var(--gold)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:70;background:#12303a;color:#fff;padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast[hidden]{display:none}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:start}
+.progress{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+@media(max-width:420px){.quran{font-size:1.65rem}.hero h1{font-size:1.4rem}}
