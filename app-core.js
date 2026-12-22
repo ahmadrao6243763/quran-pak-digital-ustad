@@ -6,8 +6,9 @@ const QARIS=[["ar.alafasy","مشاری راشد العفاسی","Mishary Alafasy
 const T={
 ur:{learn:"سیکھیں",read:"پڑھیں",ibadaat:"عبادات",progress:"پیش رفت",settings:"ترتیبات",guest:"مہمان طالب علم",search:"سورت یا سبق تلاش کریں…",title:"قرآن پاک ڈیجیٹل استاد",tag:"سیکھیں • یاد کریں • عبادات کریں",nextPrayer:"اگلی نماز",remaining:"باقی",qaida:"نورانی قاعدہ",qaidaSub:"تلاوت، مخرج اور قواعد",quran:"قرآن مجید",quranSub:"تلاوت اور ترجمہ",verse:"آج کی آیت",learnAyat:"آیت سیکھیں",points:"پوائنٹس",streak:"دن کا سلسلہ",resume:"وہیں سے شروع کریں",teachers:"تصدیق شدہ استاد تلاش کریں",free:"سب کچھ مفت ہے",makki:"مکی",madani:"مدنی",ayahs:"آیات",play:"سنیں",readBtn:"پڑھیں",back:"واپس",loading:"لوڈ ہو رہا ہے…",offline:"انٹرنیٹ درکار ہے، دوبارہ کوشش کریں"},
 en:{learn:"Learning",read:"Reading",ibadaat:"Ibadaat",progress:"Progress",settings:"Settings",guest:"Guest student",search:"Search surah or lesson…",title:"Quran Pak Digital Ustad",tag:"Learn • Memorise • Worship",nextPrayer:"Next prayer",remaining:"Remaining",qaida:"Noorani Qaida",qaidaSub:"Letters & makhraj",quran:"Quran Majeed",quranSub:"Listen & read",verse:"Verse of the Day",learnAyat:"Learn Ayat",points:"points",streak:"day streak",resume:"Resume Learning",teachers:"Find a verified teacher",free:"Everything is free",makki:"Makki",madani:"Madani",ayahs:"Ayahs",play:"Play",readBtn:"Read",back:"Back",loading:"Loading…",offline:"Internet needed, try again"}};
-const DEF={lang:"ur",theme:"system",points:0,streak:0,lastDay:"",history:{},qaidaDone:{},qaidaWrong:{},qaidaLast:null,quranDone:{},quranWrong:{},quranLast:null,readLast:null,favs:[],script:"indopak",qari:0,font:100,tasbih:{},tasbihDay:{},city:"Multan",user:null,child:null,notif:{daily:true,prayer:true,streak:true},reminder:"07:00"};
+const DEF={lang:"ur",theme:"system",points:0,streak:0,lastDay:"",history:{},qaidaDone:{},qaidaWrong:{},qaidaLast:null,quranDone:{},quranWrong:{},quranLast:null,readLast:null,favs:[],script:"indopak",qari:0,font:100,tasbih:{},tasbihDay:{},tasbihTarget:33,city:"Multan",lat:null,lon:null,prayerMethod:1,user:null,child:null,notif:{daily:true,prayer:true,streak:true},reminder:"07:00"};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem("qpdu-v7")||"{}")}}catch(e){S={...DEF}}
+S.tasbih=(S.tasbih&&typeof S.tasbih==="object")?S.tasbih:{};Object.keys(S.tasbih).forEach(k=>{const v=Math.floor(Number(S.tasbih[k]));S.tasbih[k]=Number.isFinite(v)&&v>0?v:0});if(![33,100,500,1000].includes(+S.tasbihTarget))S.tasbihTarget=33;S.prayerMethod=[1,2,3,4,5].includes(+S.prayerMethod)?+S.prayerMethod:1;
 function save(){localStorage.setItem("qpdu-v7",JSON.stringify(S))}
 function t(k){return (T[S.lang]||T.ur)[k]||k}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -22,7 +23,7 @@ mosque:'<path d="M12 3c2 2.5 5 3.5 5 7H7c0-3.5 3-4.5 5-7z"/><path d="M5 21v-8M19
 chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
 gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
-bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>', location:'<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>', bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>',
 play:'<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
 pause:'<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor" stroke="none"/>',
@@ -63,17 +64,20 @@ async function prayerTimes(){const r=await fetch(`https://api.aladhan.com/v1/tim
 const Player={audio:new Audio(),surah:0,ayah:1,playing:false,
 show(n,a=1){this.surah=n;this.ayah=a;this.render()},
 url(n,a){return `https://cdn.islamic.network/quran/audio/128/${QARIS[S.qari][0]}/${globalAyah(n,a)}.mp3`},
-play(n,a){this.surah=n;this.ayah=a;this.audio.src=this.url(n,a);this.audio.play().then(()=>{this.playing=true;this.render()}).catch(()=>toast(t("offline")));this.render()},
+play(n,a){this.surah=n;this.ayah=a;this.audio.src=this.url(n,a);this.audio.play().then(()=>{this.playing=true;this.render()}).catch(()=>toast(t("offline")));this.render();if(window.onAyah)onAyah(n,a)},
 toggle(){if(!this.surah)return;if(this.audio.paused){if(!this.audio.src)this.audio.src=this.url(this.surah,this.ayah);this.audio.play();this.playing=true}else{this.audio.pause();this.playing=false}this.render()},
 step(d){const s=SURAHS[this.surah-1];let a=this.ayah+d;if(a<1)a=1;if(a>s[3])a=s[3];this.play(this.surah,a);if(window.onAyah)onAyah(this.surah,a)},
 close(){this.audio.pause();this.playing=false;this.surah=0;document.getElementById("player").innerHTML=""},
-render(){if(!this.surah)return;const s=SURAHS[this.surah-1];document.getElementById("player").innerHTML=`<div class="player"><span class="avatar" style="width:38px;height:38px">${icon("read")}</span><span class="ttl">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} · ${S.lang==="ur"?"آیت":"Ayah"} <span class="num">${this.ayah}</span></span><button onclick="Player.step(-1)" aria-label="prev">${icon("prev")}</button><button class="play" onclick="Player.toggle()" aria-label="play">${icon(this.playing?"pause":"play")}</button><button onclick="Player.step(1)" aria-label="next">${icon("next")}</button><button onclick="Player.close()" aria-label="close">${icon("x")}</button></div>`}};
-Player.audio.addEventListener("ended",()=>{const s=SURAHS[Player.surah-1];if(Player.ayah<s[3]){Player.play(Player.surah,Player.ayah+1);if(window.onAyah)onAyah(Player.surah,Player.ayah)}else{Player.playing=false;Player.render()}});
+fmt(s){if(!isFinite(s)||s<0)s=0;return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")},
+seek(v){if(isFinite(this.audio.duration)&&this.audio.duration)this.audio.currentTime=this.audio.duration*v/1000},
+sync(){const bar=document.getElementById("pProg"),tm=document.getElementById("pTime");if(bar&&isFinite(this.audio.duration)&&this.audio.duration)bar.value=Math.round(this.audio.currentTime/this.audio.duration*1000);if(tm)tm.textContent=this.fmt(this.audio.currentTime)+" / "+this.fmt(this.audio.duration)},
+render(){if(!this.surah)return;const s=SURAHS[this.surah-1];document.getElementById("player").innerHTML=`<div class="player"><span class="avatar" style="width:38px;height:38px">${icon("read")}</span><span class="ttl">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} · ${S.lang==="ur"?"آیت":"Ayah"} <span class="num">${this.ayah}</span></span><button onclick="Player.step(-1)" aria-label="prev">${icon("prev")}</button><button class="play" onclick="Player.toggle()" aria-label="play">${icon(this.playing?"pause":"play")}</button><button onclick="Player.step(1)" aria-label="next">${icon("next")}</button><button onclick="Player.close()" aria-label="close">${icon("x")}</button><span class="ptime num" id="pTime" dir="ltr">0:00 / 0:00</span><input class="pprog" id="pProg" type="range" min="0" max="1000" value="0" aria-label="seek" oninput="Player.seek(this.value)"></div>`;this.sync()}};
+Player.audio.addEventListener("timeupdate",()=>Player.sync());Player.audio.addEventListener("loadedmetadata",()=>Player.sync());Player.audio.addEventListener("ended",()=>{const s=SURAHS[Player.surah-1];if(Player.ayah<s[3]){Player.play(Player.surah,Player.ayah+1);if(window.onAyah)onAyah(Player.surah,Player.ayah)}else{Player.playing=false;Player.render()}});
 function globalAyah(n,a){let g=0;for(let i=0;i<n-1;i++)g+=SURAHS[i][3];return g+a}
 let route={tab:"learn",view:"home",arg:null};
 function go(tab,view="home",arg=null){route={tab,view,arg};render();window.scrollTo(0,0)}
 function applyTheme(){const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",dark);document.body.classList.toggle("en",S.lang==="en");document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";document.title=t("title")}
-function nav(){const items=[["learn","learn"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""}" onclick="go('${k}')">${icon(i)}${t(k)}</button>`).join("")}</nav>`}
+function nav(){const items=[["learn","learn"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""} nav-${k}" aria-label="${t(k)}" onclick="go('${k}')">${icon(i)}${t(k)}</button>`).join("")}</nav>`}
 function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah"].includes(route.view);let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
 const App={init(){render()}};
 
@@ -87,3 +91,10 @@ function artTile(kind){
  let b="";for(let i=0;i<18;i++){const a=i/18*Math.PI*2-Math.PI/2,x=70+Math.cos(a)*34,y=48+Math.sin(a)*34;b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="#19B8C9" stroke="#FFE3A3" stroke-width="1.6"/><circle cx="${(x-2.5).toFixed(1)}" cy="${(y-2.5).toFixed(1)}" r="2.4" fill="#DFFBFF"/>`}
  return `<svg viewBox="0 0 140 104" class="artsvg">${sky("T")}<ellipse cx="70" cy="50" rx="58" ry="44" fill="url(#glowT)"/>${b}<path d="M70 82v8M62 98l8-8 8 8" stroke="url(#gldT)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="70" cy="48" r="13" fill="#06283D" stroke="url(#gldT)" stroke-width="3"/><path d="M76 39a11 11 0 1 0 5 15A12 12 0 0 1 76 39z" fill="#FFE3A3"/></svg>`;
 }
+
+/* ===== v13 original premium photographic artwork (reference board) ===== */
+function artImg(name){return `<img class="artimg" src="assets/art/${name}.webp" alt="" loading="lazy" onerror="this.remove()">`}
+function heroArt(){return artImg("hero")}
+function bookOpen(){return artImg("qaida-book")}
+function bookClosed(){return artImg("quran-book")}
+function artTile(kind){const m={prayer:"mosque",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar",teacher:"teacher"};return artImg(m[kind]||"mosque")}

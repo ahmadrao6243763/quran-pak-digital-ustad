@@ -210,3 +210,99 @@ body.dark .miniring>div{background:#0A2E44}
 .weekbars em{font-style:normal;font-size:.78rem;color:var(--mut);line-height:1.6}
 .surah b{line-height:2.15;display:block;padding:.1em 0}
 @media(max-width:390px){.hero .art{flex-basis:31%}.ibart{height:100px}.duashero .ibart,.calhero .ibart{flex-basis:40%;height:94px}.ring{width:228px;height:228px}}
+
+/* ===== v12 live-fix: Nastaleeq sizing, Qibla SVG, player progress, calendar ===== */
+body{line-height:2.15}
+h1,h2,h3,.nast{line-height:2.5;padding:.38em .34em .46em;overflow:visible}
+p,li,label,.mut,.small,.sub,.meta,.verse p{line-height:2.2;overflow:visible}
+.btn,.chip,.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:2.05;min-height:48px;padding:.34em 1em .42em;overflow:visible;white-space:normal;text-align:center}
+.btn.sm,.chip{min-height:46px}.btn.big{min-height:56px}
+.pill{min-height:40px;border-radius:999px}
+.chips{overflow-x:auto;overflow-y:visible;padding:8px 6px 14px;scroll-snap-type:x proximity}
+.chips .chip{scroll-snap-align:start}
+.wrapchips{flex-wrap:wrap;overflow:visible}
+.qarichip{max-width:min(62vw,300px)}.qarichip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.bottom button{line-height:2;padding:6px 6px 8px;min-height:64px;overflow:visible}
+nav.bottom button .icon{width:29px;height:29px}
+body.dark nav.bottom button{color:#CDEEF3}
+body.dark nav.bottom button .icon{color:#FFE3A3;filter:drop-shadow(0 0 6px rgba(212,169,78,.65))}
+body.dark nav.bottom button.on{color:#fff}
+body.dark nav.bottom button.on .icon{color:#fff}
+.avatar,.medal,.med,.tick,.badge .medal{line-height:1;overflow:visible}
+.medal{width:62px;height:62px;flex:0 0 62px;padding:6px}
+.medal>span{display:block;line-height:1.55;padding:.08em 0 .14em;overflow:visible}
+.lesson-medal{font-size:1.45rem}
+.med{width:34px;height:34px;min-width:34px;line-height:1}
+.homedate{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;line-height:2.05}
+.homedate bdi{white-space:nowrap}
+.installBtn .icon{width:24px;height:24px}
+.installsheet .installsteps{text-align:start;line-height:2.2;padding-inline-start:1.4em;margin:10px 4px 16px}
+.ib-wide{grid-column:1/-1;flex-direction:row;text-align:start;align-items:center;gap:14px;padding:12px 14px}
+.ib-wide .ibart{flex:0 0 42%;height:96px;margin:0}
+.ib-wide b{flex:1}.ib-wide .sub{flex:0 0 auto}
+.arch-entry{min-height:250px;padding:34px 18px 26px;overflow:visible}
+.arch-entry .big{line-height:1.75;padding:.14em .08em .2em}
+.arch-entry h2,.arch-entry p{line-height:2.35;overflow:visible}
+.arch-speaker{position:absolute;inset-inline-end:14px;bottom:14px;border-radius:50%;width:54px;height:54px;min-height:54px;padding:0}
+.qaida-grid{max-height:286px;overflow-y:auto;overflow-x:hidden;padding:6px 3px 10px}
+.lbox{min-height:92px;padding:12px 3px 10px;overflow:visible}
+.lbox .L{line-height:1.75;padding:.06em 0}
+.lbox .lname{line-height:2.05;padding:.12em 1px .18em;overflow:visible;overflow-wrap:anywhere}
+main.immersive{padding-bottom:196px}
+.mushaf{scroll-margin-bottom:180px}
+.ayah{scroll-margin-top:96px;scroll-margin-bottom:170px;padding:.08em 4px .16em}
+.ayah.cur{background:#A9DFB4;box-shadow:0 0 0 2.5px #4FA968,0 4px 14px rgba(79,169,104,.35)}
+.player{height:68px;padding:6px 10px 18px;gap:5px}
+.player button{width:37px;height:37px;min-height:37px;padding:0}
+.player .ttl{line-height:1.9;padding:.1em 0}
+.player .ptime{font-size:.72rem;white-space:nowrap;color:#FFE3A3}
+.player .pprog{position:absolute;left:16px;right:16px;bottom:5px;width:calc(100% - 32px);height:14px;min-height:14px;padding:0;margin:0;accent-color:#D4A94E;cursor:pointer}
+.dial{width:min(310px,90vw);overflow:visible}
+.dialsvg{display:block;width:100%;height:auto;overflow:visible}
+.dialtick{stroke:rgba(14,124,134,.55);stroke-width:1.6}.dialtick.major{stroke:#B98A2E;stroke-width:2.6}
+body.dark .dialtick{stroke:rgba(127,231,242,.6)}
+.cardinal-svg{font-family:Poppins,sans-serif;font-size:17px;font-weight:700;fill:#0A5E6E}
+.deg-svg{font-family:Poppins,sans-serif;font-size:11px;fill:#5B7A80}
+body.dark .cardinal-svg{fill:#FFE9B0}body.dark .deg-svg{fill:#A9CBD2}
+.needle-head{fill:#D4A94E;stroke:#8A5A2B;stroke-width:1.6;filter:drop-shadow(0 3px 5px rgba(185,138,46,.6))}
+.needle-tail{fill:rgba(25,184,201,.75);stroke:#0E7C86;stroke-width:1.2}
+.kaaba-box{fill:#111;stroke:#D4A94E;stroke-width:2.5}
+.kaaba-txt{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif;font-size:13px;fill:#FFE3A3}
+.dialhub-svg{fill:#07334A;stroke:#D4A94E;stroke-width:3}
+.dialhub-txt{font-family:Poppins,sans-serif;font-size:13px;font-weight:700;fill:#FFE3A3}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.calhead{text-align:center;font-size:.8rem;color:var(--mut);line-height:1.9;padding:.15em 0}
+.calcell{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:13px;background:rgba(25,184,201,.07);font-size:1rem}
+.calcell.empty{border:0;background:transparent}
+.calcell.today{background:linear-gradient(145deg,#19B8C9,#0E7C86);color:#fff;border-color:var(--gold);box-shadow:0 6px 16px rgba(25,184,201,.45)}
+.calcell.event i{position:absolute;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.weekbars{direction:ltr}
+.weekbars span.today i{background:linear-gradient(180deg,#FFE3A3,#D4A94E)}
+.weekbars em{line-height:1.9;padding:.1em 0}
+.prayerset label{line-height:2.1}
+.prayerset .btn{margin:8px 0}
+.teacher .top{align-items:flex-start}
+.prow{white-space:normal;overflow:visible;text-overflow:clip;line-height:2.1;min-height:46px;display:flex;align-items:center;padding:.28em 14px .36em;border-radius:18px}
+.prow span,.prow b{overflow-wrap:anywhere}
+@media(max-width:390px){.tphoto{width:86px;height:86px}.tphoto .avatar{width:86px;height:86px;flex-basis:86px}.player .ptime{display:none}.ib-wide .ibart{flex-basis:38%;height:86px}.qaida-grid{max-height:262px}}
+
+/* ===== v13 photographic artwork ===== */
+.artimg{width:100%;height:100%;object-fit:cover;display:block}
+.hero{min-height:158px;padding:18px 16px}
+.hero .art{position:absolute;inset:0;flex:none;max-width:none;filter:none}
+.hero .art .artimg{object-position:28% 42%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,36,.08),rgba(4,20,36,.34) 58%,rgba(4,20,36,.72));pointer-events:none}
+body:not(.dark) .hero::after{background:linear-gradient(90deg,rgba(4,32,48,.02),rgba(4,32,48,.22) 58%,rgba(4,32,48,.58))}
+.hero .txt{position:relative;z-index:1;margin-inline-start:auto;width:58%;text-align:start}
+[dir="rtl"] .hero .txt{text-align:right}
+.hero h1{text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.tile{padding:8px 8px 12px}
+.tile .art{height:118px;overflow:hidden;border-radius:16px;border:1.5px solid rgba(212,169,78,.7);box-shadow:0 12px 26px rgba(4,26,42,.35)}
+.ibart{height:118px;padding:0}
+.iconchip{width:74px;height:56px;flex-basis:74px;padding:0}
+.tasbihart{width:170px;height:110px}
+.duashero .ibart,.calhero .ibart{height:112px}
+.ib-wide .ibart{height:104px}
+.tphoto .avatar{overflow:hidden;background:#07182B}
+.tphoto .avatar img{object-fit:cover;object-position:50% 28%}
+@media(max-width:390px){.hero{min-height:146px}.tile .art{height:104px}.ibart{height:104px}.iconchip{width:64px;flex-basis:64px}}
