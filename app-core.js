@@ -1,187 +1,68 @@
-/* app-core.js — state, saved arrangement, language/appearance, data, audio.
-   Design: preview day/night exactly. Config placeholders only:
-   put Ali's own Supabase URL + publishable/anon key here when deploying.
-   NEVER put a service-role key or any password in this file. */
-const CONFIG = {
-  SUPABASE_URL: "https://teredmyazlvxozjuiwuo.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_CihbJ_koKXTbxJJ5iwYhnQ_XT2_BksD",
-  ADMIN_CODE_HASH: "" // optional: sha256 hex of admin code; empty = admin panel asks to set it locally
-};
-let SB = null;
-try {
-  if (window.supabase && !CONFIG.SUPABASE_URL.startsWith("PASTE_"))
-    SB = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-} catch (e) { SB = null; }
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store = {
-  get(k, d) { try { const v = localStorage.getItem("qpdu_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("qpdu_" + k, JSON.stringify(v)); } catch {} }
-};
-let S = Object.assign({
-  lang: "ur", theme: "system", qari: "ar.alafasy", script: "indopak",
-  translation: true, fontSize: 100, brightness: 100, city: "Multan",
-  points: 0, streak: 0, lastDay: "", qaidaDone: {}, qaidaMistakes: {}, qaidaLast: null, ayahDone: {},
-  tasbih: {}, favourites: [], lastRead: null, resume: null
-}, store.get("state", {}));
-function save() { store.set("state", S); }
-const isUr = () => S.lang === "ur";
-const t = (ur, en) => isUr() ? ur : en;
-function toast(msg) { const el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast._h); toast._h = setTimeout(() => el.hidden = true, 3400); }
-function sheet(html) { const el = $("sheet"); el.innerHTML = `<div class="box">${html}</div>`; el.hidden = false; el.onclick = e => { if (e.target === el) closeSheet(); }; }
-function closeSheet() { $("sheet").hidden = true; $("sheet").innerHTML = ""; }
-function applyTheme() {
-  const dark = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.documentElement.lang = S.lang;
-  document.documentElement.dir = isUr() ? "rtl" : "ltr";
-  $("appTitle").textContent = t("قرآن پاک ڈیجیٹل استاد", "Quran Pak Digital Ustad");
-  $("appTag").textContent = t("سیکھیں • یاد کریں • عبادات کریں", "Learn • Memorise • Worship");
-  $("themeBtn").innerHTML = icon(dark ? "sun" : "moon", 20);
-}
-$("themeBtn").onclick = () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); render(); };
-
-const MADANI = new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
-const SURAHS = [[1, "سُورَةُ ٱلْفَاتِحَةِ", "Al-Faatiha", 7], [2, "سُورَةُ البَقَرَةِ", "Al-Baqara", 286], [3, "سُورَةُ آلِ عِمۡرَانَ", "Aal-i-Imraan", 200], [4, "سُورَةُ النِّسَاءِ", "An-Nisaa", 176], [5, "سُورَةُ المَائـِدَةِ", "Al-Maaida", 120], [6, "سُورَةُ الأَنۡعَامِ", "Al-An'aam", 165], [7, "سُورَةُ الأَعۡرَافِ", "Al-A'raaf", 206], [8, "سُورَةُ الأَنفَالِ", "Al-Anfaal", 75], [9, "سُورَةُ التَّوۡبَةِ", "At-Tawba", 129], [10, "سُورَةُ يُونُسَ", "Yunus", 109], [11, "سُورَةُ هُودٍ", "Hud", 123], [12, "سُورَةُ يُوسُفَ", "Yusuf", 111], [13, "سُورَةُ الرَّعۡدِ", "Ar-Ra'd", 43], [14, "سُورَةُ إِبۡرَاهِيمَ", "Ibrahim", 52], [15, "سُورَةُ الحِجۡرِ", "Al-Hijr", 99], [16, "سُورَةُ النَّحۡلِ", "An-Nahl", 128], [17, "سُورَةُ الإِسۡرَاءِ", "Al-Israa", 111], [18, "سُورَةُ الكَهۡفِ", "Al-Kahf", 110], [19, "سُورَةُ مَرۡيَمَ", "Maryam", 98], [20, "سُورَةُ طه", "Taa-Haa", 135], [21, "سُورَةُ الأَنبِيَاءِ", "Al-Anbiyaa", 112], [22, "سُورَةُ الحَجِّ", "Al-Hajj", 78], [23, "سُورَةُ المُؤۡمِنُونَ", "Al-Muminoon", 118], [24, "سُورَةُ النُّورِ", "An-Noor", 64], [25, "سُورَةُ الفُرۡقَانِ", "Al-Furqaan", 77], [26, "سُورَةُ الشُّعَرَاءِ", "Ash-Shu'araa", 227], [27, "سُورَةُ النَّمۡلِ", "An-Naml", 93], [28, "سُورَةُ القَصَصِ", "Al-Qasas", 88], [29, "سُورَةُ العَنكَبُوتِ", "Al-Ankaboot", 69], [30, "سُورَةُ الرُّومِ", "Ar-Room", 60], [31, "سُورَةُ لُقۡمَانَ", "Luqman", 34], [32, "سُورَةُ السَّجۡدَةِ", "As-Sajda", 30], [33, "سُورَةُ الأَحۡزَابِ", "Al-Ahzaab", 73], [34, "سُورَةُ سَبَإٍ", "Saba", 54], [35, "سُورَةُ فَاطِرٍ", "Faatir", 45], [36, "سُورَةُ يسٓ", "Yaseen", 83], [37, "سُورَةُ الصَّافَّاتِ", "As-Saaffaat", 182], [38, "سُورَةُ صٓ", "Saad", 88], [39, "سُورَةُ الزُّمَرِ", "Az-Zumar", 75], [40, "سُورَةُ غَافِرٍ", "Ghafir", 85], [41, "سُورَةُ فُصِّلَتۡ", "Fussilat", 54], [42, "سُورَةُ الشُّورَىٰ", "Ash-Shura", 53], [43, "سُورَةُ الزُّخۡرُفِ", "Az-Zukhruf", 89], [44, "سُورَةُ الدُّخَانِ", "Ad-Dukhaan", 59], [45, "سُورَةُ الجَاثِيَةِ", "Al-Jaathiya", 37], [46, "سُورَةُ الأَحۡقَافِ", "Al-Ahqaf", 35], [47, "سُورَةُ مُحَمَّدٍ", "Muhammad", 38], [48, "سُورَةُ الفَتۡحِ", "Al-Fath", 29], [49, "سُورَةُ الحُجُرَاتِ", "Al-Hujuraat", 18], [50, "سُورَةُ قٓ", "Qaaf", 45], [51, "سُورَةُ الذَّارِيَاتِ", "Adh-Dhaariyat", 60], [52, "سُورَةُ الطُّورِ", "At-Tur", 49], [53, "سُورَةُ النَّجۡمِ", "An-Najm", 62], [54, "سُورَةُ القَمَرِ", "Al-Qamar", 55], [55, "سُورَةُ الرَّحۡمَٰن", "Ar-Rahmaan", 78], [56, "سُورَةُ الوَاقِعَةِ", "Al-Waaqia", 96], [57, "سُورَةُ الحَدِيدِ", "Al-Hadid", 29], [58, "سُورَةُ المُجَادلَةِ", "Al-Mujaadila", 22], [59, "سُورَةُ الحَشۡرِ", "Al-Hashr", 24], [60, "سُورَةُ المُمۡتَحنَةِ", "Al-Mumtahana", 13], [61, "سُورَةُ الصَّفِّ", "As-Saff", 14], [62, "سُورَةُ الجُمُعَةِ", "Al-Jumu'a", 11], [63, "سُورَةُ المُنَافِقُونَ", "Al-Munaafiqoon", 11], [64, "سُورَةُ التَّغَابُنِ", "At-Taghaabun", 18], [65, "سُورَةُ الطَّلَاقِ", "At-Talaaq", 12], [66, "سُورَةُ التَّحۡرِيمِ", "At-Tahrim", 12], [67, "سُورَةُ المُلۡكِ", "Al-Mulk", 30], [68, "سُورَةُ القَلَمِ", "Al-Qalam", 52], [69, "سُورَةُ الحَاقَّةِ", "Al-Haaqqa", 52], [70, "سُورَةُ المَعَارِجِ", "Al-Ma'aarij", 44], [71, "سُورَةُ نُوحٍ", "Nooh", 28], [72, "سُورَةُ الجِنِّ", "Al-Jinn", 28], [73, "سُورَةُ المُزَّمِّلِ", "Al-Muzzammil", 20], [74, "سُورَةُ المُدَّثِّرِ", "Al-Muddaththir", 56], [75, "سُورَةُ القِيَامَةِ", "Al-Qiyaama", 40], [76, "سُورَةُ الإِنسَانِ", "Al-Insaan", 31], [77, "سُورَةُ المُرۡسَلَاتِ", "Al-Mursalaat", 50], [78, "سُورَةُ النَّبَإِ", "An-Naba", 40], [79, "سُورَةُ النَّازِعَاتِ", "An-Naazi'aat", 46], [80, "سُورَةُ عَبَسَ", "Abasa", 42], [81, "سُورَةُ التَّكۡوِيرِ", "At-Takwir", 29], [82, "سُورَةُ الانفِطَارِ", "Al-Infitaar", 19], [83, "سُورَةُ المُطَفِّفِينَ", "Al-Mutaffifin", 36], [84, "سُورَةُ الانشِقَاقِ", "Al-Inshiqaaq", 25], [85, "سُورَةُ البُرُوجِ", "Al-Burooj", 22], [86, "سُورَةُ الطَّارِقِ", "At-Taariq", 17], [87, "سُورَةُ الأَعۡلَىٰ", "Al-A'laa", 19], [88, "سُورَةُ الغَاشِيَةِ", "Al-Ghaashiya", 26], [89, "سُورَةُ الفَجۡرِ", "Al-Fajr", 30], [90, "سُورَةُ البَلَدِ", "Al-Balad", 20], [91, "سُورَةُ الشَّمۡسِ", "Ash-Shams", 15], [92, "سُورَةُ اللَّيۡلِ", "Al-Lail", 21], [93, "سُورَةُ الضُّحَىٰ", "Ad-Dhuhaa", 11], [94, "سُورَةُ الشَّرۡحِ", "Ash-Sharh", 8], [95, "سُورَةُ التِّينِ", "At-Tin", 8], [96, "سُورَةُ العَلَقِ", "Al-Alaq", 19], [97, "سُورَةُ القَدۡرِ", "Al-Qadr", 5], [98, "سُورَةُ البَيِّنَةِ", "Al-Bayyina", 8], [99, "سُورَةُ الزَّلۡزَلَةِ", "Az-Zalzala", 8], [100, "سُورَةُ العَادِيَاتِ", "Al-Aadiyaat", 11], [101, "سُورَةُ القَارِعَةِ", "Al-Qaari'a", 11], [102, "سُورَةُ التَّكَاثُرِ", "At-Takaathur", 8], [103, "سُورَةُ العَصۡرِ", "Al-Asr", 3], [104, "سُورَةُ الهُمَزَةِ", "Al-Humaza", 9], [105, "سُورَةُ الفِيلِ", "Al-Fil", 5], [106, "سُورَةُ قُرَيۡشٍ", "Quraish", 4], [107, "سُورَةُ المَاعُونِ", "Al-Maa'un", 7], [108, "سُورَةُ الكَوۡثَرِ", "Al-Kawthar", 3], [109, "سُورَةُ الكَافِرُونَ", "Al-Kaafiroon", 6], [110, "سُورَةُ النَّصۡرِ", "An-Nasr", 3], [111, "سُورَةُ المَسَدِ", "Al-Masad", 5], [112, "سُورَةُ الإِخۡلَاصِ", "Al-Ikhlaas", 4], [113, "سُورَةُ الفَلَقِ", "Al-Falaq", 5], [114, "سُورَةُ النَّاسِ", "An-Naas", 6]].map(a => ({ num: a[0], name: a[1], en: a[2], ayahs: a[3], madani: MADANI.has(a[0]) }));
-const surahByNum = n => SURAHS[n - 1];
-const QARIS = [
-  ["ar.alafasy","مشاری راشد العفاسی","Mishary Rashid Alafasy",128],
-  ["ar.abdulbasitmurattal","عبد الباسط عبد الصمد","Abdul Basit Abdul Samad",64],
-  ["ar.husary","محمود خلیل الحصری","Mahmoud Khalil Al-Husary",128],
-  ["ar.minshawi","محمد صدیق المنشاوی","Mohamed Siddiq El-Minshawi",128],
-  ["ar.abdurrahmaansudais","عبد الرحمن السدیس","Abdurrahman As-Sudais",64],
-  ["ar.saoodshuraym","سعود الشریم","Saud Ash-Shuraim",64],
-  ["ar.ahmedajamy","احمد بن علی العجمی","Ahmed ibn Ali Al-Ajamy",128],
-  ["ar.hudhaify","علی الحذیفی","Ali Al-Hudhaify",128],
-  ["ar.mahermuaiqly","ماہر المعیقلی","Maher Al-Muaiqly",128],
-  ["ar.shaatree","ابو بکر الشاطری","Abu Bakr Ash-Shatri",128]
-].map(a => ({ id: a[0], name: a[1], en: a[2], bitrate: a[3] }));
-const qari = () => QARIS.find(q => q.id === S.qari) || QARIS[0];
-function globalAyah(surah, ayah) { let g = ayah; for (const s of SURAHS) { if (s.num === surah) break; g += s.ayahs; } return g; }
-const ayahAudio = (surah, ayah) => `https://cdn.islamic.network/quran/audio/${qari().bitrate}/${qari().id}/${globalAyah(surah, ayah)}.mp3`;
-
-/* Quran text editions (verified sources used in preview):
-   Indo-Pak: api.quran.com text_indopak_nastaleeq; Uthmani: text_uthmani;
-   Tajweedi: AlQuran Cloud quran-tajweed. Urdu translation:
-   آسان ترجمۂ قرآن — مفتی محمد تقی عثمانی (urd-muhammadtaqiusm edition). */
-const cache = {};
-async function fetchJson(url) {
-  if (cache[url]) return cache[url];
-  const r = await fetch(url); if (!r.ok) throw new Error("network " + r.status);
-  const j = await r.json(); cache[url] = j; return j;
-}
-async function surahText(num, script) {
-  if (script === "tajweed") {
-    const j = await fetchJson(`https://api.alquran.cloud/v1/surah/${num}/quran-tajweed`);
-    return j.data.ayahs.map(a => ({ n: a.numberInSurah, text: a.text, page: a.page, juz: a.juz }));
-  }
-  const field = script === "uthmani" ? "text_uthmani" : "text_indopak";
-  const j = await fetchJson(`https://api.quran.com/api/v4/verses/by_chapter/${num}?per_page=300&fields=text_uthmani,text_indopak`);
-  return j.verses.map(v => ({ n: v.verse_number, text: v[field] || v.text_uthmani || v.text_indopak || "", page: v.page_number, juz: v.juz_number, ruku: v.ruku_number }));
-}
-async function surahTranslation(num) {
-  const j = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/urd-muhammadtaqiusm/${num}.json`);
-  const arr = j.chapter || j.verses || [];
-  return arr.map(v => v.text || v.translation || "");
-}
-function tajweedHtml(text) {
-  // AlQuran Cloud tajweed markup: [h:..[ [n[ etc. Colour the rule letters.
-  const colours = { h: "#2563eb", n: "#ea580c", q: "#dc2626", p: "#9333ea", m: "#16a34a", l: "#0d9488", s: "#64748b" };
-  return esc(text).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g, (m, r, inner) =>
-    `<span style="color:${colours[r] || "inherit"};font-weight:700">${inner}</span>`);
-}
-
-/* Thin player strip (56px), no qari name, as approved. */
-const Player = {
-  audio: new Audio(), surah: 1, ayah: 1, playing: false, onAyah: null,
-  play(surah, ayah) {
-    this.surah = surah; this.ayah = ayah;
-    this.audio.src = ayahAudio(surah, ayah);
-    this.audio.play().then(() => { this.playing = true; this.draw(); }).catch(() => toast(t("آواز کے لیے انٹرنیٹ آن کریں", "Turn on internet for audio")));
-    this.draw();
-    S.lastRead = { surah, ayah }; save();
-    if (this.onAyah) this.onAyah(surah, ayah);
-  },
-  toggle() { if (this.audio.paused) { this.audio.play().catch(()=>{}); this.playing = true; } else { this.audio.pause(); this.playing = false; } this.draw(); },
-  step(d) { let a = this.ayah + d, s = this.surah;
-    if (a < 1) { s = Math.max(1, s - 1); a = surahByNum(s).ayahs; }
-    if (a > surahByNum(s).ayahs) { s = Math.min(114, s + 1); a = 1; }
-    this.play(s, a); },
-  draw() {
-    const el = $("player"); el.hidden = false;
-    const s = surahByNum(this.surah);
-    el.innerHTML = `<span class="player-avatar">${icon("book",18)}</span><span class="ttl">${esc(isUr() ? s.name : s.en)} · ${t("آیت", "Ayah")} <span class="num">${this.ayah}</span></span>
-      <button onclick="Player.step(-1)" aria-label="Previous">${icon("prev",18)}</button>
-      <button class="main" onclick="Player.toggle()" aria-label="Play/Pause">${icon(this.playing && !this.audio.paused ? "pause" : "play",18)}</button>
-      <button onclick="Player.step(1)" aria-label="Next">${icon("next",18)}</button>
-      <button onclick="Player.close()" aria-label="Close">${icon("close",16)}</button>`;
-  },
-  close() { this.audio.pause(); this.playing = false; $("player").hidden = true; }
-};
-Player.audio.addEventListener("ended", () => Player.step(1));
-Player.audio.addEventListener("pause", () => { Player.playing = false; if (!$("player").hidden) Player.draw(); });
-Player.audio.addEventListener("play", () => { Player.playing = true; Player.draw(); });
-
-function addPoints(n) {
-  S.history = S.history || {}; const hk = new Date().toISOString().slice(0,10); S.history[hk] = (S.history[hk]||0) + n;
-  S.points += n;
-  const today = new Date().toDateString();
-  if (S.lastDay !== today) { S.streak = (S.lastDay === new Date(Date.now() - 864e5).toDateString()) ? S.streak + 1 : 1; S.lastDay = today; }
-  save();
-}
-
-/* Original SVG icons (no emoji) + Hijri date (Umm al-Qura, Urdu months). */
-const ICON_PATHS = {
-  learn:'<path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
-  read:'<path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14"/>',
-  mosque:'<path d="M12 3c2.5 2 4 3.6 4 6H8c0-2.4 1.5-4 4-6Z"/><path d="M5 21v-8h14v8"/><path d="M3 21h18"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M5 13V7M19 13V7"/>',
-  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
-  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
-  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
-  tasbih:'<circle cx="12" cy="12" r="7.5" stroke-dasharray="0.1 4.6" stroke-width="3.4"/><path d="M12 19.5V22"/>',
-  dua:'<path d="M7 21c-1.8-3.4-2-7.5-.5-11 .4-1 1.8-.8 2.1.2l.8 2.6c.6-2.4 1.4-4.6 2.6-6.3.5-.8 1.7-.4 1.7.6V21"/><path d="M17 21c1.8-3.4 2-7.5.5-11-.4-1-1.8-.8-2.1.2l-.8 2.6c-.6-2.4-1.4-4.6-2.6-6.3-.5-.8-1.7-.4-1.7.6"/>',
-  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15.5 13.2a3.4 3.4 0 1 0 1.6 4.6 4.2 4.2 0 0 1-1.6-4.6Z"/>',
-  teacher:'<circle cx="12" cy="8" r="3.6"/><path d="M5 21c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',
-  book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/><path d="M4 18a2 2 0 0 1 2-2h13"/><path d="M12 7l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 9.3 11 9l1-2Z"/>',
-  openbook:'<path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14M7 8.5c1.2-.1 2.3.1 3.2.6M7 12c1.2-.1 2.3.1 3.2.6M17 8.5c-1.2-.1-2.3.1-3.2.6M17 12c-1.2-.1-2.3.1-3.2.6"/>',
-  play:'<path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor" stroke="none"/>',
-  pause:'<path d="M7 4h3.4v16H7zM13.6 4H17v16h-3.4z" fill="currentColor" stroke="none"/>',
-  prev:'<path d="M6 5v14M19 5l-9 7 9 7V5Z" fill="currentColor" stroke="none"/>',
-  next:'<path d="M18 5v14M5 5l9 7-9 7V5Z" fill="currentColor" stroke="none"/>',
-  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
-  heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z"/>',
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
-  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
-  flame:'<path d="M12 3c.6 3.2-.8 4.8-2.1 6.3C8.6 10.8 8 12 8 13.6A4.4 4.4 0 0 0 12.4 18 4.6 4.6 0 0 0 17 13.4c0-1.6-.7-3-1.6-4.2-.4 1-1 1.7-1.9 2.2.3-2.8-.3-5.7-1.5-8.4Z"/>',
-  star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3Z"/>',
-  check:'<path d="m4.5 12.5 5 5L19.5 7"/>',
-  close:'<path d="M6 6l12 12M18 6 6 18"/>',
-  kaaba:'<path d="M4 8 12 4l8 4v11H4V8Z"/><path d="M4 8l8 4 8-4M12 12v11"/><path d="M4 12.5l8 4 8-4" stroke-width="3"/>'
-};
-const icon = (name, size) => `<svg class="ic-svg" width="${size||22}" height="${size||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
-const HIJRI_MONTHS_UR = ["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"];
-const HIJRI_MONTHS_EN = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qa'dah","Dhu al-Hijjah"];
-function hijriParts(date) {
-  try {
-    const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric",month:"numeric",year:"numeric"}).formatToParts(date||new Date());
-    const g = k => +(p.find(x=>x.type===k)||{}).value;
-    return {day:g("day"), month:g("month"), year:g("year")};
-  } catch(e) { return null; }
-}
-function hijriDate(date) {
-  const h = hijriParts(date); if (!h) return "";
-  return isUr() ? `${h.day} ${HIJRI_MONTHS_UR[h.month-1]} ${h.year}ھ`
-                : `${h.day} ${HIJRI_MONTHS_EN[h.month-1]} ${h.year} AH`;
-}
-function gregDate(date) {
-  return (date||new Date()).toLocaleDateString(isUr()?"ur-PK":"en-GB",{day:"numeric",month:"long",year:"numeric"});
-}
-const NAV = [
-  ["learn", "learn", "سیکھیں", "Learning"], ["read", "read", "پڑھیں", "Reading"],
-  ["ibadaat", "mosque", "عبادات", "Ibadaat"], ["progress", "chart", "پیش رفت", "Progress"],
-  ["settings", "gear", "ترتیبات", "Settings"]
-];
-let route = { tab: "learn", view: "home", arg: null };
-function go(tab, view, arg) { route = { tab, view: view || "home", arg: arg ?? null }; render(); scrollTo(0, 0); }
-function boot() { applyTheme(); render(); }
+/* قرآن پاک ڈیجیٹل استاد — نئی فائل، پری ویو کی ہو بہو نقل */
+const CONFIG={SUPABASE_URL:"https://teredmyazlvxozjuiwuo.supabase.co",SUPABASE_ANON_KEY:"sb_publishable_CihbJ_koKXTbxJJ5iwYhnQ_XT2_BksD"};
+let SB=null;try{if(window.supabase)SB=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY)}catch(e){}
+const SURAHS=[[1, "Al-Fatihah", "الفاتحة", 7, 1, 1], [2, "Al-Baqarah", "البقرة", 286, 0, 2], [3, "Ali 'Imran", "آل عمران", 200, 0, 50], [4, "An-Nisa", "النساء", 176, 0, 77], [5, "Al-Ma'idah", "المائدة", 120, 0, 106], [6, "Al-An'am", "الأنعام", 165, 1, 128], [7, "Al-A'raf", "الأعراف", 206, 1, 151], [8, "Al-Anfal", "الأنفال", 75, 0, 177], [9, "At-Tawbah", "التوبة", 129, 0, 187], [10, "Yunus", "يونس", 109, 1, 208], [11, "Hud", "هود", 123, 1, 221], [12, "Yusuf", "يوسف", 111, 1, 235], [13, "Ar-Ra'd", "الرعد", 43, 0, 249], [14, "Ibrahim", "ابراهيم", 52, 1, 255], [15, "Al-Hijr", "الحجر", 99, 1, 262], [16, "An-Nahl", "النحل", 128, 1, 267], [17, "Al-Isra", "الإسراء", 111, 1, 282], [18, "Al-Kahf", "الكهف", 110, 1, 293], [19, "Maryam", "مريم", 98, 1, 305], [20, "Taha", "طه", 135, 1, 312], [21, "Al-Anbya", "الأنبياء", 112, 1, 322], [22, "Al-Hajj", "الحج", 78, 0, 332], [23, "Al-Mu'minun", "المؤمنون", 118, 1, 342], [24, "An-Nur", "النور", 64, 0, 350], [25, "Al-Furqan", "الفرقان", 77, 1, 359], [26, "Ash-Shu'ara", "الشعراء", 227, 1, 367], [27, "An-Naml", "النمل", 93, 1, 377], [28, "Al-Qasas", "القصص", 88, 1, 385], [29, "Al-'Ankabut", "العنكبوت", 69, 1, 396], [30, "Ar-Rum", "الروم", 60, 1, 404], [31, "Luqman", "لقمان", 34, 1, 411], [32, "As-Sajdah", "السجدة", 30, 1, 415], [33, "Al-Ahzab", "الأحزاب", 73, 0, 418], [34, "Saba", "سبإ", 54, 1, 428], [35, "Fatir", "فاطر", 45, 1, 434], [36, "Ya-Sin", "يس", 83, 1, 440], [37, "As-Saffat", "الصافات", 182, 1, 446], [38, "Sad", "ص", 88, 1, 453], [39, "Az-Zumar", "الزمر", 75, 1, 458], [40, "Ghafir", "غافر", 85, 1, 467], [41, "Fussilat", "فصلت", 54, 1, 477], [42, "Ash-Shuraa", "الشورى", 53, 1, 483], [43, "Az-Zukhruf", "الزخرف", 89, 1, 489], [44, "Ad-Dukhan", "الدخان", 59, 1, 496], [45, "Al-Jathiyah", "الجاثية", 37, 1, 499], [46, "Al-Ahqaf", "الأحقاف", 35, 1, 502], [47, "Muhammad", "محمد", 38, 0, 507], [48, "Al-Fath", "الفتح", 29, 0, 511], [49, "Al-Hujurat", "الحجرات", 18, 0, 515], [50, "Qaf", "ق", 45, 1, 518], [51, "Adh-Dhariyat", "الذاريات", 60, 1, 520], [52, "At-Tur", "الطور", 49, 1, 523], [53, "An-Najm", "النجم", 62, 1, 526], [54, "Al-Qamar", "القمر", 55, 1, 528], [55, "Ar-Rahman", "الرحمن", 78, 0, 531], [56, "Al-Waqi'ah", "الواقعة", 96, 1, 534], [57, "Al-Hadid", "الحديد", 29, 0, 537], [58, "Al-Mujadila", "المجادلة", 22, 0, 542], [59, "Al-Hashr", "الحشر", 24, 0, 545], [60, "Al-Mumtahanah", "الممتحنة", 13, 0, 549], [61, "As-Saf", "الصف", 14, 0, 551], [62, "Al-Jumu'ah", "الجمعة", 11, 0, 553], [63, "Al-Munafiqun", "المنافقون", 11, 0, 554], [64, "At-Taghabun", "التغابن", 18, 0, 556], [65, "At-Talaq", "الطلاق", 12, 0, 558], [66, "At-Tahrim", "التحريم", 12, 0, 560], [67, "Al-Mulk", "الملك", 30, 1, 562], [68, "Al-Qalam", "القلم", 52, 1, 564], [69, "Al-Haqqah", "الحاقة", 52, 1, 566], [70, "Al-Ma'arij", "المعارج", 44, 1, 568], [71, "Nuh", "نوح", 28, 1, 570], [72, "Al-Jinn", "الجن", 28, 1, 572], [73, "Al-Muzzammil", "المزمل", 20, 1, 574], [74, "Al-Muddaththir", "المدثر", 56, 1, 575], [75, "Al-Qiyamah", "القيامة", 40, 1, 577], [76, "Al-Insan", "الانسان", 31, 0, 578], [77, "Al-Mursalat", "المرسلات", 50, 1, 580], [78, "An-Naba", "النبإ", 40, 1, 582], [79, "An-Nazi'at", "النازعات", 46, 1, 583], [80, "'Abasa", "عبس", 42, 1, 585], [81, "At-Takwir", "التكوير", 29, 1, 586], [82, "Al-Infitar", "الإنفطار", 19, 1, 587], [83, "Al-Mutaffifin", "المطففين", 36, 1, 587], [84, "Al-Inshiqaq", "الإنشقاق", 25, 1, 589], [85, "Al-Buruj", "البروج", 22, 1, 590], [86, "At-Tariq", "الطارق", 17, 1, 591], [87, "Al-A'la", "الأعلى", 19, 1, 591], [88, "Al-Ghashiyah", "الغاشية", 26, 1, 592], [89, "Al-Fajr", "الفجر", 30, 1, 593], [90, "Al-Balad", "البلد", 20, 1, 594], [91, "Ash-Shams", "الشمس", 15, 1, 595], [92, "Al-Layl", "الليل", 21, 1, 595], [93, "Ad-Duhaa", "الضحى", 11, 1, 596], [94, "Ash-Sharh", "الشرح", 8, 1, 596], [95, "At-Tin", "التين", 8, 1, 597], [96, "Al-'Alaq", "العلق", 19, 1, 597], [97, "Al-Qadr", "القدر", 5, 1, 598], [98, "Al-Bayyinah", "البينة", 8, 0, 598], [99, "Az-Zalzalah", "الزلزلة", 8, 0, 599], [100, "Al-'Adiyat", "العاديات", 11, 1, 599], [101, "Al-Qari'ah", "القارعة", 11, 1, 600], [102, "At-Takathur", "التكاثر", 8, 1, 600], [103, "Al-'Asr", "العصر", 3, 1, 601], [104, "Al-Humazah", "الهمزة", 9, 1, 601], [105, "Al-Fil", "الفيل", 5, 1, 601], [106, "Quraysh", "قريش", 4, 1, 602], [107, "Al-Ma'un", "الماعون", 7, 1, 602], [108, "Al-Kawthar", "الكوثر", 3, 1, 602], [109, "Al-Kafirun", "الكافرون", 6, 1, 603], [110, "An-Nasr", "النصر", 3, 0, 603], [111, "Al-Masad", "المسد", 5, 1, 603], [112, "Al-Ikhlas", "الإخلاص", 4, 1, 604], [113, "Al-Falaq", "الفلق", 5, 1, 604], [114, "An-Nas", "الناس", 6, 1, 604]];
+const QARIS=[["ar.alafasy","مشاری راشد العفاسی","Mishary Alafasy"],["ar.abdulbasitmurattal","عبد الباسط عبد الصمد","Abdul Basit"],["ar.husary","محمود خلیل الحصری","Al-Husary"],["ar.minshawi","محمد صدیق المنشاوی","El-Minshawi"],["ar.ahmedajamy","احمد بن علی العجمی","Ahmed Ajamy"],["ar.hanirifai","ہانی الرفاعی","Hani Ar-Rifai"],["ar.ibrahimakhbar","ابراہیم الاخضر","Ibrahim Akhdar"],["ar.mahermuaiqly","ماہر المعیقلی","Maher Al-Muaiqly"],["ar.parhizgar","شہریار پرہیزگار","Parhizgar"],["ar.saoodshuraym","سعود الشریم","Saood Ash-Shuraym"]];
+const T={
+ur:{learn:"سیکھیں",read:"پڑھیں",ibadaat:"عبادات",progress:"پیش رفت",settings:"ترتیبات",guest:"مہمان طالب علم",search:"سورت یا سبق تلاش کریں…",title:"قرآن پاک ڈیجیٹل استاد",tag:"سیکھیں • یاد کریں • عبادات کریں",nextPrayer:"اگلی نماز",remaining:"باقی",qaida:"نورانی قاعدہ",qaidaSub:"تلاوت، مخرج اور قواعد",quran:"قرآن مجید",quranSub:"تلاوت اور ترجمہ",verse:"آج کی آیت",learnAyat:"آیت سیکھیں",points:"پوائنٹس",streak:"دن کا سلسلہ",resume:"وہیں سے شروع کریں",teachers:"تصدیق شدہ استاد تلاش کریں",free:"سب کچھ مفت ہے",makki:"مکی",madani:"مدنی",ayahs:"آیات",play:"سنیں",readBtn:"پڑھیں",back:"واپس",loading:"لوڈ ہو رہا ہے…",offline:"انٹرنیٹ درکار ہے، دوبارہ کوشش کریں"},
+en:{learn:"Learning",read:"Reading",ibadaat:"Ibadaat",progress:"Progress",settings:"Settings",guest:"Guest student",search:"Search surah or lesson…",title:"Quran Pak Digital Ustad",tag:"Learn • Memorise • Worship",nextPrayer:"Next prayer",remaining:"Remaining",qaida:"Noorani Qaida",qaidaSub:"Letters & makhraj",quran:"Quran Majeed",quranSub:"Listen & read",verse:"Verse of the Day",learnAyat:"Learn Ayat",points:"points",streak:"day streak",resume:"Resume Learning",teachers:"Find a verified teacher",free:"Everything is free",makki:"Makki",madani:"Madani",ayahs:"Ayahs",play:"Play",readBtn:"Read",back:"Back",loading:"Loading…",offline:"Internet needed, try again"}};
+const DEF={lang:"ur",theme:"system",points:0,streak:0,lastDay:"",history:{},qaidaDone:{},qaidaWrong:{},qaidaLast:null,quranDone:{},quranWrong:{},quranLast:null,readLast:null,favs:[],script:"indopak",qari:0,font:100,tasbih:{},tasbihDay:{},city:"Multan",user:null,child:null,notif:{daily:true,prayer:true,streak:true},reminder:"07:00"};
+let S;try{S={...DEF,...JSON.parse(localStorage.getItem("qpdu-v7")||"{}")}}catch(e){S={...DEF}}
+function save(){localStorage.setItem("qpdu-v7",JSON.stringify(S))}
+function t(k){return (T[S.lang]||T.ur)[k]||k}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("show"),2600)}
+function addPoints(n){S.points+=n;const d=new Date().toISOString().slice(0,10);S.history[d]=(S.history[d]||0)+n;if(S.lastDay!==d){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.lastDay===y?S.streak+1:1;S.lastDay=d}save()}
+const HIJRI_MONTHS=["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"];
+function hijri(d=new Date()){try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d);const g=n=>+p.find(x=>x.type===n).value;return S.lang==="ur"?`${g("day")} ${HIJRI_MONTHS[g("month")-1]} ${g("year")}ھ`:`${g("day")} ${["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"][g("month")-1]} ${g("year")} AH`}catch(e){return ""}}
+const ICONS={
+learn:'<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+read:'<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2z"/><path d="M12 6v14"/>',
+mosque:'<path d="M12 3c2 2.5 5 3.5 5 7H7c0-3.5 3-4.5 5-7z"/><path d="M5 21v-8M19 21v-8M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>',
+play:'<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
+pause:'<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor" stroke="none"/>',
+prev:'<path d="M6 5v14M19 5L9 12l10 7z" fill="currentColor" stroke="none"/>',
+next:'<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="none"/>',
+x:'<path d="M5 5l14 14M19 5L5 19"/>',
+heart:'<path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.1 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 18.9 5 21 6.8 21 9.6c0 3.7-3 6.9-9 10.9z"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+speaker:'<path d="M4 9v6h4l6 5V4L8 9z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
+check:'<path d="m4 12.5 5 5L20 6.5"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+beads:'<circle cx="12" cy="5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><circle cx="18" cy="16" r="2.2"/><circle cx="12" cy="20" r="2.2"/><circle cx="6" cy="16" r="2.2"/><circle cx="6" cy="9" r="2.2"/>',
+hands:'<path d="M7 21v-8a2 2 0 0 1 4 0v-2M13 21v-10a2 2 0 0 1 4 0v8"/><path d="M7 21h10"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2.2-5C10 9.5 11 10.5 12 10.5c-.6-2.6-.4-5 0-7.5z"/>',
+back:'<path d="m14.5 5-7 7 7 7"/>'};
+function icon(n,cls="icon"){return `<span class="${cls}"><svg viewBox="0 0 24 24">${ICONS[n]||""}</svg></span>`}
+function heroArt(){return `<svg viewBox="0 0 160 110" width="100%" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9B0"/><stop offset="1" stop-color="#D4A94E"/></linearGradient></defs><path d="M62 12a42 42 0 1 0 34 62A50 50 0 0 1 62 12z" fill="url(#hg)"/><g stroke="#FFE3A3" stroke-width="2"><path d="M112 8v18M132 14v14"/></g><g fill="#FFD98A"><rect x="104" y="26" width="16" height="22" rx="5"/><rect x="125" y="28" width="14" height="19" rx="5"/></g><g fill="#06283D" opacity=".88"><path d="M8 110V84h18V70l10-12 10 12v14h22V78l12-16 12 16v6h20V70l10-12 10 12v14h20v26z"/></g><g fill="#FFE3A3"><rect x="30" y="90" width="6" height="10" rx="3"/><rect x="74" y="90" width="6" height="10" rx="3"/><rect x="116" y="90" width="6" height="10" rx="3"/></g><g fill="#fff"><circle cx="128" cy="18" r="2"/><circle cx="146" cy="42" r="1.6"/><circle cx="96" cy="10" r="1.6"/></g></svg>`}
+function bookOpen(){return `<svg viewBox="0 0 140 104" width="128" aria-hidden="true"><path d="M22 84 70 58l48 26-8 8L70 70 30 92z" fill="#8A5A2B"/><path d="M70 66 34 92M70 66l36 26" stroke="#6E451F" stroke-width="5"/><path d="M70 24C56 12 36 10 18 16v56c18-6 38-4 52 8 14-12 34-14 52-8V16c-18-6-38-4-52 8z" fill="#FFF7DE" stroke="#D4A94E" stroke-width="3"/><path d="M70 24v56" stroke="#D4A94E" stroke-width="3"/><g stroke="#0E7C86" stroke-width="3" stroke-linecap="round"><path d="M30 30c10-3 20-2 30 3M30 44c10-3 20-2 30 3M30 58c10-3 20-2 30 3M80 33c10-5 20-6 30-3M80 47c10-5 20-6 30-3M80 61c10-5 20-6 30-3"/></g></svg>`}
+function bookClosed(){return `<svg viewBox="0 0 140 104" width="118" aria-hidden="true"><path d="M34 12h74a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H34z" fill="#0B6B4F" stroke="#D4A94E" stroke-width="4"/><path d="M34 12v82" stroke="#D4A94E" stroke-width="5"/><rect x="48" y="24" width="54" height="58" rx="8" fill="none" stroke="#D4A94E" stroke-width="2.5"/><circle cx="75" cy="53" r="17" fill="none" stroke="#FFE3A3" stroke-width="3"/><path d="M82 40a15 15 0 1 0 7 20A17 17 0 0 1 82 40z" fill="#FFE3A3"/><path d="M98 82v16l7-6 7 6V82" fill="#C0392B"/></svg>`}
+function corner(cls){return `<span class="corner ${cls}"><svg viewBox="0 0 40 40"><path d="M3 37V14Q3 3 14 3h23M3 30V16Q3 10 10 10h20"/><circle cx="13" cy="13" r="3"/></svg></span>`}
+const cache={};
+async function surahText(n){if(cache["s"+n])return cache["s"+n];const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?fields=text_uthmani,text_indopak&per_page=300`);if(!r.ok)throw 0;const d=await r.json();cache["s"+n]=d.verses;return d.verses}
+async function translation(n){if(cache["t"+n])return cache["t"+n];const r=await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/urd-muhammadtaqiusm/${n}.json`);if(!r.ok)throw 0;const d=await r.json();cache["t"+n]=d.chapter;return d.chapter}
+async function prayerTimes(){const r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(S.city)}&country=Pakistan&method=1`);if(!r.ok)throw 0;const d=await r.json();return d.data.timings}
+const Player={audio:new Audio(),surah:0,ayah:1,playing:false,
+show(n,a=1){this.surah=n;this.ayah=a;this.render()},
+url(n,a){return `https://cdn.islamic.network/quran/audio/128/${QARIS[S.qari][0]}/${globalAyah(n,a)}.mp3`},
+play(n,a){this.surah=n;this.ayah=a;this.audio.src=this.url(n,a);this.audio.play().then(()=>{this.playing=true;this.render()}).catch(()=>toast(t("offline")));this.render()},
+toggle(){if(!this.surah)return;if(this.audio.paused){if(!this.audio.src)this.audio.src=this.url(this.surah,this.ayah);this.audio.play();this.playing=true}else{this.audio.pause();this.playing=false}this.render()},
+step(d){const s=SURAHS[this.surah-1];let a=this.ayah+d;if(a<1)a=1;if(a>s[3])a=s[3];this.play(this.surah,a);if(window.onAyah)onAyah(this.surah,a)},
+close(){this.audio.pause();this.playing=false;this.surah=0;document.getElementById("player").innerHTML=""},
+render(){if(!this.surah)return;const s=SURAHS[this.surah-1];document.getElementById("player").innerHTML=`<div class="player"><span class="avatar" style="width:38px;height:38px">${icon("read")}</span><span class="ttl">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} · ${S.lang==="ur"?"آیت":"Ayah"} <span class="num">${this.ayah}</span></span><button onclick="Player.step(-1)" aria-label="prev">${icon("prev")}</button><button class="play" onclick="Player.toggle()" aria-label="play">${icon(this.playing?"pause":"play")}</button><button onclick="Player.step(1)" aria-label="next">${icon("next")}</button><button onclick="Player.close()" aria-label="close">${icon("x")}</button></div>`}};
+Player.audio.addEventListener("ended",()=>{const s=SURAHS[Player.surah-1];if(Player.ayah<s[3]){Player.play(Player.surah,Player.ayah+1);if(window.onAyah)onAyah(Player.surah,Player.ayah)}else{Player.playing=false;Player.render()}});
+function globalAyah(n,a){let g=0;for(let i=0;i<n-1;i++)g+=SURAHS[i][3];return g+a}
+let route={tab:"learn",view:"home",arg:null};
+function go(tab,view="home",arg=null){route={tab,view,arg};render();window.scrollTo(0,0)}
+function applyTheme(){const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",dark);document.body.classList.toggle("en",S.lang==="en");document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";document.title=t("title")}
+function nav(){const items=[["learn","learn"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""}" onclick="go('${k}')">${icon(i)}${t(k)}</button>`).join("")}</nav>`}
+function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah"].includes(route.view);let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
+const App={init(){render()}};
