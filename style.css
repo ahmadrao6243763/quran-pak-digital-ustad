@@ -990,3 +990,81 @@ body.en main.home .hero h1{font-family:Poppins,"Noto Naskh Arabic",sans-serif;fo
 main.home .hero .tag{margin-top:2px;padding:0 .18em 0 0;overflow:visible;color:#f0bc4a;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(.76rem,3.4vw,.9rem);line-height:1.7;letter-spacing:0;word-spacing:.1em;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.72)}
 body.en main.home .hero .tag{font-family:Poppins,sans-serif;font-weight:600;font-size:clamp(.62rem,2.8vw,.74rem);line-height:1.2;letter-spacing:.08em;word-spacing:normal;text-transform:uppercase}
 @media(max-width:360px){main.home .hero .txt{width:57%;padding-right:14px}main.home .hero h1{font-size:1.24rem}body.en main.home .hero h1{font-size:1.08rem}}
+
+/* ===== v31 hero picture made exactly card size (1024x370) =====
+   New images hero-card-night.webp / hero-card-day.webp are composed at
+   the card's exact aspect-ratio (1024/370): crescent+lanterns+mosque at
+   the left, clear sky at the right for the title. The picture fills the
+   whole frame with object-fit:contain — since image and card share the
+   same ratio, nothing is cropped, stretched or offset. */
+main.home .hero .art img{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center;transform:none}
+main.home .hero .art .hero-night-img{content:normal;left:0;top:0;width:100%;height:100%;transform:none}
+main.home .hero .art .hero-day-img{left:0;top:0;width:100%;height:100%;transform:none}
+main.home .hero::after{background:linear-gradient(270deg,rgba(4,18,26,.45) 0%,rgba(4,18,26,.18) 42%,transparent 70%)}
+body:not(.dark) main.home .hero::after{background:linear-gradient(270deg,rgba(6,90,110,.42) 0%,rgba(14,124,134,.16) 42%,transparent 70%)}
+
+/* ===== v32 Ali exact hero picture, full frame =====
+   hero-card-night.webp is Ali's own picture (crescent, lanterns,
+   mosque, gold frame, arrow) with only the baked wrong text cleaned
+   from the right sky; hero-card-day.webp is the same composition
+   colour-graded for day. Image and card share 1024/370, so the
+   picture fills the whole frame — nothing cropped or stretched.
+   No extra card border/outline: the picture carries its own frame.
+   Correct title overlays the right sky, clear of the arrow. */
+main.home .hero{border:none;outline:none;background:#04121a}
+main.home .hero .art img{object-fit:cover;object-position:center}
+main.home .hero::after{background:linear-gradient(270deg,rgba(4,18,26,.30) 0%,rgba(4,18,26,.10) 42%,transparent 68%)}
+body:not(.dark) main.home .hero::after{background:linear-gradient(270deg,rgba(6,80,96,.34) 0%,rgba(6,80,96,.12) 42%,transparent 68%)}
+main.home .hero .txt{justify-content:flex-start;padding-top:7px}
+
+/* ===== v33 BUTTONS ONLY: every button original like Ali board =====
+   Board: deep navy/teal glass, gold edge, teal primary (rounded
+   rectangle, not plain pill), selected = teal box with gold border,
+   gold icons, book/ibadaat tiles with whole picture above label.
+   Pictures full-fit: object-fit:contain everywhere in buttons,
+   never cover/cropped. Day = same shapes, light surfaces. */
+button{-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px) scale(.99)}
+.btn{background:linear-gradient(160deg,#17c3cf,#0e8f9c 55%,#0a6b7a);color:#fff;border:1.5px solid rgba(255,227,163,.9);border-radius:14px;box-shadow:0 8px 22px rgba(14,143,156,.45),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(4,18,26,.25);font-weight:800}
+.btn.big{border-radius:16px;min-height:56px}
+.btn.gold{background:linear-gradient(160deg,#ffe9b0,#d4a94e 58%,#a97a24);color:#231803;border-color:#fff0bc}
+.btn.ghost{background:linear-gradient(160deg,rgba(10,61,82,.92),rgba(6,40,61,.96));color:#ffe9b0;border:1.5px solid rgba(212,169,78,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body:not(.dark) .btn.ghost{background:linear-gradient(160deg,#ffffff,#e3f4f4);color:#065a5e;border-color:rgba(185,138,46,.8)}
+.btn.sm{border-radius:12px}
+.chip{background:linear-gradient(160deg,rgba(10,61,82,.92),rgba(6,40,61,.96));color:#e8f6f7;border:1.5px solid rgba(212,169,78,.55);border-radius:999px;font-weight:700}
+body:not(.dark) .chip{background:#fff;color:#07303a;border-color:rgba(14,124,134,.45)}
+.chip.on{background:linear-gradient(160deg,#17c3cf,#0e8f9c);color:#fff;border-color:#ffe3a3;box-shadow:0 6px 18px rgba(14,143,156,.5)}
+/* picture buttons: whole picture, full fit, no cut */
+.tile,.ib{background:linear-gradient(165deg,#0a3d52,#06283d 70%);border:1.5px solid rgba(212,169,78,.85);border-radius:18px;box-shadow:0 12px 28px rgba(4,18,26,.4),inset 0 1px 0 rgba(255,255,255,.16);color:#fff3d6;overflow:visible}
+body:not(.dark) .tile,body:not(.dark) .ib{background:linear-gradient(165deg,#ffffff,#dff3f3);color:#07303a}
+.tile .art,.ibart{width:100%;height:118px;overflow:visible;background:none;border:none;box-shadow:none;display:grid;place-items:center}
+.tile .art img,.ibart img,img.btnimg{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:14px}
+.ib-wide .ibart{height:104px}
+.tile h3,.ib b{color:#fff3d6}body:not(.dark) .tile h3,body:not(.dark) .ib b{color:#07303a}
+.tile .sub,.ib .sub{color:#bfe3e8}body:not(.dark) .tile .sub,body:not(.dark) .ib .sub{color:#335e6b}
+/* bottom nav buttons like board: selected teal box, gold icon+label */
+nav.bottom button{border:1.5px solid transparent;border-radius:16px;color:#cdeef3;background:none}
+body:not(.dark) nav.bottom button{color:#335e6b}
+nav.bottom button.on{background:linear-gradient(160deg,#17c3cf,#0e7c86);border-color:#ffe3a3;color:#fff;box-shadow:0 8px 22px rgba(14,143,156,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+nav.bottom button .icon{width:30px;height:30px;color:#ffe3a3}
+body:not(.dark) nav.bottom button .icon{color:#0e7c86}
+nav.bottom button.on .icon{color:#fff}
+.btnicon{display:inline-grid;place-items:center;overflow:visible}
+.btnicon img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+/* mic / speaker / play round buttons: teal circle, gold ring, whole icon */
+.mic{background:radial-gradient(circle at 35% 30%,#17c3cf,#0e7c86 70%);border:2px solid #ffe3a3;box-shadow:0 0 0 7px rgba(23,195,207,.18),0 12px 30px rgba(14,143,156,.55);color:#fff}
+.mic .icon{width:52px;height:52px}
+.arch-speaker{border-radius:50%!important;width:56px;height:56px;padding:0!important}
+.arch-speaker .icon{width:40px;height:40px}
+.player button{background:rgba(6,40,61,.85);border:1.5px solid rgba(212,169,78,.7);color:#ffe3a3;border-radius:50%}
+.player button.play{background:linear-gradient(160deg,#17c3cf,#0e7c86);color:#fff;border-color:#ffe3a3;width:46px;height:46px}
+.player button .icon{width:26px;height:26px}
+/* letter boxes + search + fav + ring */
+.lbox{background:linear-gradient(165deg,#0a3d52,#06283d);border:1.5px solid rgba(25,184,201,.6);border-radius:16px;color:#fff3d6}
+body:not(.dark) .lbox{background:#fff;color:#044f53;border-color:rgba(14,124,134,.5)}
+.lbox.sel{background:linear-gradient(160deg,#17c3cf,#0e7c86);color:#fff;border-color:#ffe3a3;box-shadow:0 8px 20px rgba(14,143,156,.5)}
+.search .btn{border-radius:999px}
+.favbtn{background:linear-gradient(160deg,rgba(10,61,82,.92),rgba(6,40,61,.96))!important;border:1.5px solid rgba(212,169,78,.7)!important}
+body:not(.dark) .favbtn{background:#fff!important}
+button.ring{cursor:pointer}
+.calcell{border-radius:12px}

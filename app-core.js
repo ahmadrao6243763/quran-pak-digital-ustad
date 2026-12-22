@@ -106,5 +106,17 @@ function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(pre
 /* v29: BOTH hero pictures in the page; CSS shows hero-night in night
    (body.dark) and hero-day in day, so the picture swaps the moment the
    theme changes — never the day picture in night or vice versa. */
-function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/hero-night.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"><img class="artimg hero-day-img" src="assets/art/hero-day.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/hero-card-night.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"><img class="artimg hero-day-img" src="assets/art/hero-card-day.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 /* v21: icons are inline SVG always — never blank if icon image files are missing */
+
+/* ===== v33 BUTTONS ONLY: Ali separate-assets pictures, whole/full-fit =====
+   Only whole pictures from Quran_Homepage_Separate_Assets are used in
+   buttons (qaida/quran tiles, ibadaat tiles, home/book/play/mic/listen/
+   calendar icons). Already-cut icon files in that zip (25-29) are NOT
+   used. Pictures are never cropped: CSS object-fit:contain. */
+function btnImg(name){return `<img class="artimg btnimg" src="assets/art/btn/${name}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function bookOpen(){return btnImg("qaida")}
+function bookClosed(){return btnImg("quran")}
+function artTile(kind){const m={prayer:"prayer",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return m[kind]?btnImg(m[kind]):artImg("teacher")}
+const _iconSvg=function(n,cls="icon"){return `<span class="${cls}" data-icon="${n}"><svg viewBox="0 0 24 24">${ICONS[n]||ICONS.home}</svg></span>`};
+function icon(n,cls="icon"){const m={home:"ic-home",read:"ic-book",play:"ic-play",mic:"ic-mic",speaker:"ic-listen",cal:"ic-cal"};if(m[n])return `<span class="${cls} btnicon" data-icon="${n}"><img src="assets/art/btn/${m[n]}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"></span>`;return _iconSvg(n,cls)}
