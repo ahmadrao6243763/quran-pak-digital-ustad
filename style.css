@@ -365,3 +365,20 @@ body.en .installsheet{direction:ltr}
 body.en .installsteps li{padding:.28em .4em .38em 2.5em}
 .installsteps li::before{content:counter(step);position:absolute;inset-inline-start:0;top:.32em;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#D4A94E,#A97A24);color:#231803;font-family:Poppins,sans-serif;font-weight:700;line-height:1;direction:ltr}
 @media(max-width:390px){.place{width:62px;height:62px}.arch-hero-art{height:92px}main.immersive{padding-bottom:228px}}
+
+/* ===== v15 Ali design sheets: artwork, teal/gold buttons, font spec ===== */
+.articon{display:inline-grid;place-items:center;width:34px;height:34px;flex:none}
+.articon img{width:100%;height:100%;object-fit:cover;border-radius:24%;box-shadow:0 4px 12px rgba(4,30,44,.35),0 0 0 1.5px rgba(212,169,78,.65)}
+nav.bottom .articon{width:36px;height:36px}
+nav.bottom button.on .articon img{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(25,184,201,.75)}
+.hero .art img{object-fit:cover}
+.tile .art img,.ibart img{object-fit:cover;border-radius:16px}
+.arch{background-image:linear-gradient(rgba(4,32,48,.18),rgba(4,32,48,.42)),url("assets/art/arch.webp");background-size:cover;background-position:center top}
+.verse{background-image:linear-gradient(rgba(255,251,238,.88),rgba(255,251,238,.94)),url("assets/art/frame.webp");background-size:cover;background-position:center}
+body.dark .verse{background-image:linear-gradient(rgba(6,34,52,.9),rgba(6,34,52,.94)),url("assets/art/frame.webp")}
+.btn{background:linear-gradient(120deg,#0B6B7A,#1299A8 55%,#0E7C86);border:1.5px solid rgba(212,169,78,.75);border-radius:999px;box-shadow:0 8px 20px rgba(14,124,134,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.gold,.installbtn{background:linear-gradient(120deg,#E9CE8C,#D4A94E 55%,#B98A2E);color:#2A1D04;border-color:#FFE3A3}
+.chip.on{background:linear-gradient(120deg,#0B6B7A,#1299A8);border-color:var(--gold);color:#fff}
+/* Font spec PDF + Ali Jameel rule: headings/body Jameel, Quran Amiri/Scheherazade, English/numbers Poppins */
+.quran{line-height:2.3}
+body.en .num,body .num{font-family:Poppins,sans-serif;direction:ltr;unicode-bidi:isolate}

@@ -98,3 +98,10 @@ function heroArt(){return artImg("hero")}
 function bookOpen(){return artImg("qaida-book")}
 function bookClosed(){return artImg("quran-book")}
 function artTile(kind){const m={prayer:"mosque",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar",teacher:"teacher"};return artImg(m[kind]||"mosque")}
+
+/* ===== v15 Ali design sheets artwork (cropped from his sheets) ===== */
+function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function heroArt(){return artImg(isDark()?"hero-night":"hero-day")}
+const ART_ICONS={learn:"rehal",read:"book",mosque:"mosque-ic",gear:"gear",search:"search",bell:"bell",mic:"mic",play:"play",user:"person",cal:"calendar-ic",compass:"kaaba-ic",beads:"crescent-ic"};
+const _iconSvg=icon;
+icon=function(n,cls="icon"){const a=ART_ICONS[n];return a?`<span class="${cls} articon"><img src="assets/art/icons/${a}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`:_iconSvg(n,cls)};
