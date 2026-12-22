@@ -684,3 +684,30 @@ main.immersive{padding-bottom:270px}
 /* settings theme ovals -> equal rounded rects, نظام default visible */
 .themechips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible}
 .themechips .chip{border-radius:16px;min-height:54px;justify-content:center;max-width:none;padding:.3em .4em .48em}
+
+/* ===== v21 live fixes ===== */
+body{word-spacing:.24em}body.en{word-spacing:normal}
+.btn,.chip,.pill,h1,h2,h3,b,p,.mut,.sub,small,.trow .grow,.prow,nav.bottom button{word-spacing:.22em;letter-spacing:0}
+body.en .btn,body.en .chip,body.en .pill,body.en h1,body.en h2,body.en h3,body.en p{word-spacing:normal}
+.pill,.chip,.place-label,.pagepill{overflow:visible;padding-inline:1.1em;line-height:2.15}
+.place-label{padding:.22em .8em .34em}
+.psrow b,.psrow span{overflow:visible;line-height:2.1;padding:.18em .3em .3em;word-spacing:.2em}
+nav.bottom button .icon{width:32px;height:32px;flex:0 0 32px;color:var(--teal);background:linear-gradient(145deg,rgba(25,184,201,.16),rgba(212,169,78,.18));border:1.5px solid rgba(212,169,78,.65);border-radius:12px}
+nav.bottom button .icon svg{width:24px;height:24px;stroke-width:2}
+body.dark nav.bottom button .icon{color:#FFE3A3}
+nav.bottom button.on .icon{background:linear-gradient(145deg,var(--teal),#0A5E6E);color:#fff;box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(25,184,201,.5)}
+.hero{min-height:210px;background:linear-gradient(120deg,#06283D,#0A3D52 55%,#0E7C86)}
+.hero .art{background:linear-gradient(120deg,#06283D,#0E7C86)}
+.hero .txt{width:min(72%,320px)}
+.herocta .btn{flex:1 1 118px;white-space:normal;line-height:2;padding:.34em .8em .5em}
+.verse,.verse p,.verse .quran{overflow:visible;max-height:none;-webkit-line-clamp:unset}
+.verse-home{min-height:0}
+.lessonart{display:grid;place-items:center}
+.lessonmed{font-family:"Amiri Quran",serif;font-size:2.1rem;color:#FFE9B0;line-height:1.6;padding:.15em .2em;text-shadow:0 3px 10px rgba(0,0,0,.5)}
+.bar i{min-width:0}
+main.immersive{padding-bottom:290px}
+.player{height:auto;min-height:88px;border-radius:24px;padding:8px 12px 14px;flex-wrap:wrap;overflow:visible}
+.player .pprog{flex:1 1 100%;order:9;height:22px;margin:0}
+.player .ptime{font-size:.85rem}
+.weekbars em{font-size:.7rem;white-space:normal;text-align:center;line-height:1.8}
+.tphoto .avatar svg.femaleph{width:100%;height:100%}
