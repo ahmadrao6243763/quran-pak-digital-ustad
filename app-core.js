@@ -93,7 +93,7 @@ function artTile(kind){
 }
 
 /* ===== v13 original premium photographic artwork (reference board) ===== */
-function artImg(name){return `<img class="artimg" src="assets/art/${name}.webp" alt="" loading="lazy" onerror="this.remove()">`}
+function artImg(name){return `<img class="artimg" src="assets/art/${name}.webp" alt="" loading="lazy" onerror="this.classList.add('artfallback');this.removeAttribute('src')">`}
 function heroArt(){return artImg("hero")}
 function bookOpen(){return artImg("qaida-book")}
 function bookClosed(){return artImg("quran-book")}
@@ -104,4 +104,4 @@ function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(pre
 function heroArt(){return artImg(isDark()?"hero-night":"hero-day")}
 const ART_ICONS={home:"home",learn:"rehal",read:"book",mosque:"mosque-ic",chart:"crescent-ic",gear:"gear",search:"search",bell:"bell",mic:"mic",user:"person",cal:"calendar-ic",compass:"kaaba-ic",beads:"crescent-ic"};
 const _iconSvg=icon;
-icon=function(n,cls="icon"){const a=ART_ICONS[n];return a?`<span class="${cls} articon"><img src="assets/art/icons/${a}.webp" alt="" loading="lazy" onerror="this.style.display='none'"></span>`:_iconSvg(n,cls)};
+icon=function(n,cls="icon"){const a=ART_ICONS[n];if(!a||!ICONS[n])return _iconSvg(n,cls);const fb=encodeURIComponent(_iconSvg(n,cls));return `<span class="${cls} articon"><img src="assets/art/icons/${a}.webp" alt="" loading="lazy" onerror="this.parentNode.innerHTML=decodeURIComponent('${fb}')"></span>`};
