@@ -133,3 +133,80 @@ nav.bottom button .icon{width:27px;height:27px}nav.bottom button.on{background:l
 .dial{background:radial-gradient(circle at 50% 42%,rgba(255,243,205,.95),rgba(214,244,242,.9) 55%,rgba(25,184,201,.32));border:4px solid #D4A94E;box-shadow:0 20px 44px rgba(7,40,60,.35),inset 0 0 34px rgba(185,138,46,.3)}
 body.dark .dial{background:radial-gradient(circle at 50% 42%,rgba(18,72,98,.98),rgba(8,38,58,.96) 58%,rgba(4,18,32,.98))}
 @media(max-width:390px){.ibart{height:92px}.tile .art{height:100px}.hero .art{flex-basis:38%}}
+
+/* ===== v10 Jameel Noori Nastaleeq Urdu (Ali) ===== */
+@font-face{font-family:"Jameel Noori Nastaleeq";src:url("https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2") format("woff2"),url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+body{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-size:1.08rem;line-height:2.05;font-variant-ligatures:normal;font-feature-settings:normal}
+body.en{font-family:Poppins,"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",sans-serif;line-height:1.55}
+h1,h2,h3,.nast{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-weight:400;line-height:2.25;padding:.22em .28em .3em;overflow:visible}
+body.en h1,body.en h2,body.en h3{font-family:Poppins,"Jameel Noori Nastaleeq",sans-serif;font-weight:600;line-height:1.45;padding:.12em .18em}
+p,li,label,.mut,.small,.sub,.meta,.prow,.verse p{line-height:2.1;overflow:visible}
+.btn,.chip,.pill{font-family:inherit;line-height:1.9;padding-top:.32em;padding-bottom:.38em;min-height:46px;overflow:visible}
+.btn.sm{min-height:42px}.chip{min-height:42px}
+nav.bottom button{line-height:1.85;padding-top:7px;padding-bottom:7px;font-size:.92rem}
+input,select,textarea{font-family:inherit;line-height:1.95;padding:12px 14px;min-height:52px}
+.search input{min-height:44px;padding-top:9px;padding-bottom:11px}
+.card{padding:16px 15px}.tile h3{line-height:2.1;padding:.16em .2em .22em}.ib b{line-height:2.05;padding:.14em .2em}
+.hero h1{line-height:2.2}.hero .tag{line-height:1.95;padding-bottom:.18em}
+.sheet{line-height:2.05}.prow{padding:7px 14px 9px}
+.quran,.arch .big,.lbox .L,.medal{font-family:"Amiri Quran","Noto Naskh Arabic",serif}
+.num,.pagepill,.med{font-family:Poppins,sans-serif}
+@media(max-width:390px){body{font-size:1.04rem}h1,h2,h3{padding:.2em .24em .28em}.card{padding:14px 12px}}
+
+/* ===== v11 live-fix: Jameel spacing, premium frames, no clipping ===== */
+main{overflow:visible}
+h1,h2,h3,.nast{line-height:2.45;padding:.34em .3em .42em;overflow:visible;text-wrap:balance}
+body.en h1,body.en h2,body.en h3{line-height:1.5;padding:.14em .2em}
+.row>h2,.row>h3{min-height:2.2em;display:flex;align-items:center}
+.card{overflow:visible}.ib,.tile,.teacher{overflow:hidden}
+.hero{gap:10px;padding:14px}.hero .art{flex:0 0 33%;max-width:132px}.hero .txt{flex:1 1 0;min-width:0}
+.hero h1{font-size:clamp(1.02rem,4.9vw,1.5rem);line-height:2.35;text-wrap:balance}
+body.en .hero h1{font-size:clamp(1rem,4.6vw,1.35rem);line-height:1.35}
+.hero .tag{white-space:nowrap;font-size:clamp(.82rem,3.8vw,1rem);line-height:2}
+.iconchip{width:62px;height:50px;flex:0 0 62px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(212,169,78,.7);box-shadow:0 8px 20px rgba(7,40,60,.28)}
+.iconchip .artsvg{width:100%;height:100%}
+.arch{background:radial-gradient(360px 240px at 50% 0,rgba(255,217,138,.5),transparent 62%),linear-gradient(180deg,#0B4A5E,#06283D 62%,#041A2A);overflow:visible;padding:30px 16px 22px}
+.arch .big{line-height:1.65;padding:.12em .1em .18em;color:#FFF7D6;overflow:visible;max-width:100%;overflow-wrap:anywhere}
+.arch h2{color:#FFE9B0}
+.lbox{overflow:visible;padding:12px 2px 8px}.lbox .L{line-height:1.7;display:block;overflow:visible}
+.ibart{height:112px}.ib b{line-height:2.2;padding:.18em .2em .1em}
+.banner{position:relative;background:radial-gradient(300px 120px at 50% 0,rgba(255,217,138,.65),transparent),linear-gradient(120deg,#0E7C86,#19B8C9 55%,#0A5E6E);border:2px solid #D4A94E;color:#fff;box-shadow:0 12px 28px rgba(14,124,134,.35),inset 0 1px 0 rgba(255,255,255,.6);padding:10px 44px 14px}
+.banner h3{color:#FFF7D6;font-family:"Amiri Quran",serif;font-size:1.7rem;line-height:1.9}
+.banner-med{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE9B0,#B98A2E);color:#4A3503;border:2px solid #FFE9B0}
+.banner-med:first-child{inset-inline-start:8px}.banner-med:last-child{inset-inline-end:8px}
+main.immersive{padding-bottom:168px}.mushaf{scroll-margin-bottom:150px}
+.dial{overflow:visible;margin-top:20px;margin-bottom:20px}
+.cardinal{position:absolute;font-family:Poppins;font-weight:700;color:#0A5E6E;z-index:2}
+body.dark .cardinal{color:#FFE9B0}
+.cardinal.n{top:10px;left:50%;transform:translateX(-50%)}.cardinal.s{bottom:10px;left:50%;transform:translateX(-50%)}
+.cardinal.w{left:12px;top:50%;transform:translateY(-50%)}.cardinal.e{right:12px;top:50%;transform:translateY(-50%)}
+.degnum{position:absolute;transform:translate(-50%,-50%);font-family:Poppins;font-size:.72rem;color:var(--mut);z-index:1}
+.needle{width:6px;left:calc(50% - 3px);height:40%;z-index:3;filter:drop-shadow(0 4px 8px rgba(185,138,46,.6))}
+.needle::before{content:"";position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top:16px solid rgba(25,184,201,.85);border-bottom:0}
+.kaaba-mark{margin:-21px;width:42px;height:42px;transform:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.dialhub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2AD4E6,#07334A);color:#FFE9B0;display:grid;place-items:center;border:3px solid var(--gold);z-index:4}
+.dialhub .icon{width:28px;height:28px}
+.tasbihcard{background:radial-gradient(340px 240px at 50% 0,rgba(255,217,138,.35),transparent),linear-gradient(160deg,rgba(255,255,255,.97),rgba(224,246,244,.94))}
+body.dark .tasbihcard{background:radial-gradient(340px 240px at 50% 0,rgba(255,217,138,.25),transparent),linear-gradient(160deg,rgba(16,58,82,.97),rgba(6,28,46,.97))}
+.tasbihart{width:150px;height:96px;border-radius:18px;overflow:hidden;border:1.5px solid rgba(212,169,78,.7);margin:0 auto 8px}
+.ring{position:relative;width:244px;height:244px;max-width:88vw;aspect-ratio:1}
+.ring>div{width:198px;height:198px;max-width:72vw;aspect-ratio:1;position:relative;z-index:2;background:radial-gradient(circle at 50% 35%,#FFFDF4,#F7ECD2)}
+body.dark .ring>div{background:radial-gradient(circle at 50% 35%,#0E3D54,#06283D);color:#F4FBFC}
+.beads{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);z-index:1;pointer-events:none}
+.bead{fill:rgba(25,184,201,.35);stroke:rgba(212,169,78,.75);stroke-width:1.4}
+.bead.on{fill:#19B8C9;stroke:#FFE9B0;filter:drop-shadow(0 2px 5px rgba(25,184,201,.8))}
+.duashero,.calhero{display:flex;gap:12px;align-items:center}
+.duashero .ibart,.calhero .ibart{flex:0 0 42%;height:104px;margin:0}
+.duacard{position:relative;padding:20px 18px}.duamedal{width:44px;height:44px;font-size:1rem}
+.eventcard{border-inline-start:5px solid var(--gold)}
+.sechead{margin-top:16px}
+.progresshero{display:flex;gap:14px;align-items:center}
+.miniring{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#D4A94E calc(var(--p)*1%),rgba(212,169,78,.2) 0);box-shadow:0 0 28px rgba(212,169,78,.45)}
+.miniring>div{width:82px;height:82px;border-radius:50%;background:var(--cream);display:grid;place-items:center;text-align:center;align-content:center}
+body.dark .miniring>div{background:#0A2E44}
+.weekbars{display:flex;gap:7px;align-items:flex-end;height:86px;margin-top:6px}
+.weekbars span{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.weekbars i{display:block;width:100%;max-width:26px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#2AD4E6,#0E7C86);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.weekbars em{font-style:normal;font-size:.78rem;color:var(--mut);line-height:1.6}
+.surah b{line-height:2.15;display:block;padding:.1em 0}
+@media(max-width:390px){.hero .art{flex-basis:31%}.ibart{height:100px}.duashero .ibart,.calhero .ibart{flex-basis:40%;height:94px}.ring{width:228px;height:228px}}
