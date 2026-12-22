@@ -911,3 +911,21 @@ nav.bottom button.on .navlabel,body:not(.dark) nav.bottom button.on .navlabel,bo
 .sheet{max-width:390px;border-radius:16px 16px 0 0;border-top:1px solid var(--gold);background:var(--card)}
 .player{max-width:366px;margin:auto;border-radius:12px;background:#071c26;border:1px solid var(--line);box-shadow:none}
 @media(max-width:360px){main,main.home{padding-inline:10px}.hero .txt,main.home .hero .txt{width:62%}}
+
+/* ===== v26 Qaida lesson day contrast only =====
+   Day: arch/mic cards are light, so pale-yellow/white text was unreadable.
+   Night (body.dark) untouched. */
+body:not(.dark) .arch,body:not(.dark) .arch-entry,body:not(.dark) .arch-hero{background:linear-gradient(180deg,#e8f6f7,#ffffff);background-image:linear-gradient(180deg,#e8f6f7,#ffffff);color:#07303a;border-color:#9a6a12;height:auto;min-height:0}
+body:not(.dark) .arch .big,body:not(.dark) .arch-entry .big,body:not(.dark) .arch-hero .big{color:#065a5e;text-shadow:none}
+body:not(.dark) .arch h2,body:not(.dark) .arch-entry h2,body:not(.dark) .arch-hero h2{color:#07303a}
+body:not(.dark) .arch p,body:not(.dark) .arch-entry p,body:not(.dark) .arch-hero p,body:not(.dark) .arch .mut,body:not(.dark) .arch-entry .mut{color:#335e6b!important}
+body:not(.dark) .introgrid span{background:#ffffff;border-color:#bfdde0}
+body:not(.dark) .introgrid b{color:#065a5e}
+body:not(.dark) .introgrid small{color:#335e6b}
+body:not(.dark) .miccard{background:#ffffff;background-image:none;color:#07303a}
+body:not(.dark) .miccard h3{color:#07303a}
+body:not(.dark) .miccard .mut{color:#335e6b}
+body:not(.dark) .lbox{color:#07303a}
+body:not(.dark) .lbox .lname{color:#335e6b}
+body:not(.dark) .lbox.sel{color:#ffffff}
+body:not(.dark) .lbox.sel .lname{color:#ffffff}
