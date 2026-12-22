@@ -487,3 +487,99 @@ body.dark .teacher{background-image:linear-gradient(rgba(6,34,52,.92),rgba(6,34,
 .lesson .medal{background-image:url("assets/art/medallion.webp")!important;background-size:cover;background-position:center;color:#FFF7D6;text-shadow:0 2px 8px #000}
 .arch-entry{background-image:linear-gradient(rgba(4,32,48,.1),rgba(4,32,48,.34)),url("assets/art/arch.webp")}
 .card.verse .pill{margin-bottom:6px}
+
+/* ===== v18 live-fix ===== */
+/* Urdu word spacing: Jameel spaces collapse; letter-spacing breaks joins, never on Urdu */
+body{word-spacing:.16em;letter-spacing:0}
+body.en{word-spacing:normal}
+h1,h2,h3,.nast{word-spacing:.1em;letter-spacing:0}
+.btn,.chip,.pill,.prow,.trow .grow,nav.bottom button{word-spacing:.12em;letter-spacing:0}
+.quran{word-spacing:.05em;letter-spacing:0}
+.hero .tag{font-family:inherit;letter-spacing:0;word-spacing:.14em;font-size:.95rem}
+body.en .hero .tag{font-family:Poppins,sans-serif;letter-spacing:.14em;word-spacing:normal;font-size:.78rem}
+/* pills/chips/buttons: no tall ovals */
+.btn,.chip,.pill{min-height:42px;line-height:1.75;padding:.16em 1em .3em}
+.btn.sm,.chip{min-height:40px}
+.btn.big{min-height:52px;padding:.22em 1em .38em}
+.pill{min-height:36px;padding:.1em .9em .26em}
+.chips{padding:6px 4px 10px}
+/* bottom nav: balanced equal art icons + labels */
+nav.bottom{align-items:stretch;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1 1 0;min-width:0;min-height:62px;gap:3px;padding:6px 2px 7px;font-size:.9rem;line-height:1.7}
+nav.bottom .articon,nav.bottom button .icon{width:34px;height:34px;flex:0 0 34px}
+.articon{background:linear-gradient(145deg,#0E7C86,#07334A);border-radius:24%}
+.articon img{object-fit:contain}
+.navlabel{display:block;line-height:1.7;padding:.05em .1em .14em;white-space:nowrap}
+/* hero title clear of lanterns */
+.hero{min-height:190px;align-items:flex-end;padding:20px 18px 18px}
+.hero .art .artimg{object-position:16% 38%}
+.hero::after{background:linear-gradient(270deg,rgba(4,20,36,.86),rgba(4,20,36,.42) 54%,rgba(4,20,36,.06) 84%)}
+body:not(.dark) .hero::after{background:linear-gradient(270deg,rgba(4,32,48,.74),rgba(4,32,48,.3) 56%,rgba(4,32,48,.03) 85%)}
+body.en .hero::after{background:linear-gradient(90deg,rgba(4,20,36,.86),rgba(4,20,36,.4) 56%,rgba(4,20,36,.05) 85%)}
+.hero .txt{width:57%;padding-inline:4px}
+.hero h1{font-size:clamp(1.22rem,5.6vw,1.65rem);line-height:2;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+body.en .hero h1{font-size:clamp(1.05rem,5vw,1.4rem);line-height:1.4}
+body.dark .hero .art .artimg{filter:brightness(.92)}
+/* Qaida/Quran tile art not cropped */
+.tile .art{height:146px}
+.tile .art img{object-position:center 40%}
+.ibart{height:132px}
+.ibart img{object-position:center 42%}
+body.dark .tile .art img,body.dark .ibart img{filter:brightness(.84) saturate(1.02)}
+/* Quran list badges + night contrast */
+.place{width:74px;height:74px;flex:0 0 74px}
+.place-label{top:2px;inset-inline-start:2px;font-size:.72rem;line-height:1.65;padding:.04em .5em .16em;word-spacing:.08em}
+.place .no{bottom:2px;inset-inline-end:2px;font-size:.72rem;line-height:1.5;padding:0 7px}
+.surah{gap:10px;padding:12px 10px}
+.surah b{line-height:2;padding:.08em .25em .18em}
+.surah .meta{line-height:2;padding:.05em .25em .15em}
+body.dark .surah .meta{color:#D8F2F5}
+body.dark .surah{background:linear-gradient(145deg,rgba(16,58,82,.96),rgba(7,34,52,.96))}
+body.dark .mut{color:#BFE0E6}
+/* mushaf header, verse edges, مکی */
+.surahhero .grow{min-width:0;padding:10px 12px}
+.surahhero h2{line-height:2;padding:.14em .25em .24em}
+.surahhero .pill{margin:10px 8px;flex:0 1 auto;text-align:center}
+.place-word{padding:.1em .4em .24em;line-height:1.9}
+.mushaf{padding:22px 20px 36px}
+.mushaf .quran{padding:.2em .14em .4em}
+.banner{padding:10px 42px 14px}
+.banner .pill{margin-top:4px}
+.verse{padding:24px 20px}
+.verse .quran{font-size:1.45rem;line-height:2.2;padding:.16em .1em}
+.verse p{line-height:2.1;padding:.1em .15em .2em}
+/* player: visible play/seek, never covers text */
+main.immersive{padding-bottom:262px}
+.mushaf{scroll-margin-bottom:210px}
+.ayah{scroll-margin-bottom:200px}
+.player{height:80px;padding:7px 12px 28px;overflow:visible}
+.player button{width:40px;height:40px;min-height:40px;color:#FFE9B0}
+.player button .icon{width:24px;height:24px}
+.player button.play{background:linear-gradient(145deg,#FFE9B0,#D4A94E);color:#07334A;border:2px solid #FFF3C4;box-shadow:0 6px 18px rgba(212,169,78,.55)}
+.player .ttl{line-height:1.65;word-spacing:.1em}
+.player .pprog{-webkit-appearance:none;appearance:none;background:rgba(255,233,176,.35);border-radius:99px;height:6px;bottom:11px;outline:none}
+.player .pprog::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#FFE9B0;border:2.5px solid #B98A2E;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer}
+.player .pprog::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#FFE9B0;border:2.5px solid #B98A2E;cursor:pointer}
+.player .pprog::-moz-range-track{background:rgba(255,233,176,.35);height:6px;border-radius:99px}
+/* sheets (reciter) readable at night */
+.sheet{color:var(--ink)}
+body.dark .sheet{background:linear-gradient(180deg,#0D3A54,#071E30);color:#F4FBFC}
+.sheet .card{color:inherit;text-align:start}
+body.dark .sheet .card{background:linear-gradient(145deg,rgba(18,66,92,.97),rgba(8,38,58,.97));color:#F4FBFC}
+.sheet b,.sheet h3{color:inherit}
+body.dark .sheet .btn.ghost{color:#FFE9B0;border-color:rgba(212,169,78,.65)}
+/* Ibadaat headings/subtitles */
+.ib b{line-height:1.95;padding:9px 8px 0;word-spacing:.12em}
+.ib .sub{line-height:1.95;padding:0 10px 15px;font-size:.88rem;word-spacing:.12em}
+body.dark .ib .sub{color:#CDEEF3}
+.prayerstrip h3{line-height:2;padding:.16em .3em .26em}
+.psrow b{line-height:1.85;padding:.06em .1em .16em}
+/* teacher tick + stats spacing */
+.thead .tick{z-index:3;width:32px;height:32px;background:#1FA855;border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.thead .tick .icon{width:18px;height:18px;color:#fff}
+.tstats{margin:16px 0}
+.tstats div{padding:12px 6px}
+.tstats b{line-height:1.95;padding:.08em .15em .18em;word-spacing:.1em;overflow-wrap:break-word}
+.tstats .mut{line-height:1.9;display:block;padding:.04em .1em .14em}
+.trow{padding:11px 13px}
+@media(max-width:390px){.hero{min-height:176px}.hero .txt{width:60%}.tile .art{height:126px}.ibart{height:116px}.place{width:66px;height:66px;flex-basis:66px}main.immersive{padding-bottom:252px}nav.bottom button{font-size:.84rem}}

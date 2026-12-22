@@ -77,7 +77,7 @@ function globalAyah(n,a){let g=0;for(let i=0;i<n-1;i++)g+=SURAHS[i][3];return g+
 let route={tab:"learn",view:"home",arg:null};
 function go(tab,view="home",arg=null){route={tab,view,arg};render();window.scrollTo(0,0)}
 function applyTheme(){const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",dark);document.body.classList.toggle("en",S.lang==="en");document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";document.title=t("title")}
-function nav(){const items=[["learn","learn"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""} nav-${k}" aria-label="${t(k)}" onclick="go('${k}')">${icon(i)}${t(k)}</button>`).join("")}</nav>`}
+function nav(){const items=[["learn","home"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""} nav-${k}" aria-label="${t(k)}" onclick="go('${k}')">${icon(i)}<span class="navlabel">${t(k)}</span></button>`).join("")}</nav>`}
 function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah"].includes(route.view);let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
 const App={init(){render()}};
 
@@ -102,6 +102,6 @@ function artTile(kind){const m={prayer:"mosque",qibla:"qibla",tasbih:"tasbih",du
 /* ===== v15 Ali design sheets artwork (cropped from his sheets) ===== */
 function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)}
 function heroArt(){return artImg(isDark()?"hero-night":"hero-day")}
-const ART_ICONS={learn:"rehal",read:"book",mosque:"mosque-ic",gear:"gear",search:"search",bell:"bell",mic:"mic",play:"play",user:"person",cal:"calendar-ic",compass:"kaaba-ic",beads:"crescent-ic"};
+const ART_ICONS={home:"home",learn:"rehal",read:"book",mosque:"mosque-ic",chart:"crescent-ic",gear:"gear",search:"search",bell:"bell",mic:"mic",user:"person",cal:"calendar-ic",compass:"kaaba-ic",beads:"crescent-ic"};
 const _iconSvg=icon;
-icon=function(n,cls="icon"){const a=ART_ICONS[n];return a?`<span class="${cls} articon"><img src="assets/art/icons/${a}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`:_iconSvg(n,cls)};
+icon=function(n,cls="icon"){const a=ART_ICONS[n];return a?`<span class="${cls} articon"><img src="assets/art/icons/${a}.webp" alt="" loading="lazy" onerror="this.style.display='none'"></span>`:_iconSvg(n,cls)};
