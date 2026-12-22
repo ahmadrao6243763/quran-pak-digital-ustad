@@ -964,3 +964,29 @@ body.dark .hero .art .hero-day-img{display:none!important}
 body:not(.dark) .hero .art .hero-night-img{display:none!important}
 body.dark .hero .art .hero-night-img{display:block;filter:brightness(.9)}
 body:not(.dark) .hero .art .hero-day-img{display:block;filter:none}
+
+/* ===== v30 FIRST BOX ONLY: hero like Ali reference + font PDF =====
+   Reference: gold edge/inner border, crescent clear at left, lanterns,
+   mosque along the bottom, title at the right in two lines.
+   Font PDF: big Urdu heading Noto Nastaliq Urdu Bold 700, line-height
+   1.8-2.0; Urdu body/tag Noto Naskh Arabic Bold, line-height 1.7;
+   English heading/tag Poppins SemiBold 600, line-height 1.2. */
+main.home .hero{aspect-ratio:1024/370;min-height:0;margin-top:8px;padding:0;overflow:hidden;border:1.5px solid #d4a94e;border-radius:18px;outline:1.5px solid rgba(212,169,78,.9);outline-offset:-6px;background:linear-gradient(90deg,#04121a 0%,#06283d 58%,#07303a 100%);box-shadow:0 10px 26px rgba(4,18,26,.38)}
+body:not(.dark) main.home .hero{background:linear-gradient(90deg,#8fe3e8 0%,#19b8c9 58%,#0e7c86 100%)}
+main.home .hero .art{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+main.home .hero .art img{position:absolute;max-width:none;object-fit:cover}
+/* Night: original crescent/lantern/mosque picture kept whole at left;
+   it is not stretched across the title side. */
+main.home .hero .art .hero-night-img{content:url("assets/art/hero.webp");left:0;top:50%;width:58%;height:auto;transform:translateY(-50%);object-position:center}
+/* Day: mosque shifted to the left/bottom, title side stays clear sky. */
+main.home .hero .art .hero-day-img{left:-38%;top:-22%;width:126%;height:auto;object-position:center}
+main.home .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(270deg,rgba(4,18,26,.88) 0%,rgba(4,18,26,.55) 42%,rgba(4,18,26,.08) 72%,transparent 88%)}
+body:not(.dark) main.home .hero::after{background:linear-gradient(270deg,rgba(6,90,110,.82) 0%,rgba(14,124,134,.48) 42%,rgba(25,184,201,.08) 72%,transparent 88%)}
+main.home .hero .txt{position:absolute;z-index:2;top:0;bottom:0;right:0;width:54%;margin:0;padding:8px 18px 10px 6px;display:flex;flex-direction:column;justify-content:center;text-align:right;background:none;backdrop-filter:none;overflow:visible}
+body.en main.home .hero .txt{text-align:right}
+main.home .hero h1{margin:0;padding:0 .18em 0 0;overflow:visible;color:#fff;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(1.32rem,6.1vw,1.62rem);line-height:1.9;letter-spacing:0;word-spacing:.08em;text-shadow:0 2px 12px rgba(0,0,0,.72)}
+main.home .hero h1 span{display:block;white-space:nowrap}
+body.en main.home .hero h1{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;font-size:clamp(1.18rem,5.4vw,1.45rem);line-height:1.2;letter-spacing:0;word-spacing:normal}
+main.home .hero .tag{margin-top:2px;padding:0 .18em 0 0;overflow:visible;color:#f0bc4a;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(.76rem,3.4vw,.9rem);line-height:1.7;letter-spacing:0;word-spacing:.1em;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.72)}
+body.en main.home .hero .tag{font-family:Poppins,sans-serif;font-weight:600;font-size:clamp(.62rem,2.8vw,.74rem);line-height:1.2;letter-spacing:.08em;word-spacing:normal;text-transform:uppercase}
+@media(max-width:360px){main.home .hero .txt{width:57%;padding-right:14px}main.home .hero h1{font-size:1.24rem}body.en main.home .hero h1{font-size:1.08rem}}
