@@ -103,5 +103,8 @@ function artTile(kind){const m={prayer:"mosque",qibla:"qibla",tasbih:"tasbih",du
 
 /* ===== v15 Ali design sheets artwork (cropped from his sheets) ===== */
 function isDark(){return S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)}
-function heroArt(){return artImg(isDark()?"hero-night":"hero-day")}
+/* v29: BOTH hero pictures in the page; CSS shows hero-night in night
+   (body.dark) and hero-day in day, so the picture swaps the moment the
+   theme changes — never the day picture in night or vice versa. */
+function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/hero-night.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"><img class="artimg hero-day-img" src="assets/art/hero-day.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 /* v21: icons are inline SVG always — never blank if icon image files are missing */

@@ -955,3 +955,12 @@ body:not(.dark) .miccard{background:#ffffff!important;background-image:none!impo
 body:not(.dark) .miccard h3,body:not(.dark) .miccard b{color:#07303a!important}
 body:not(.dark) .miccard .mut,body:not(.dark) .miccard .small{color:#1d4652!important}
 body:not(.dark) .miccard .btn.ghost{color:#044f53!important;background:#ffffff!important}
+
+/* ===== v29 hero picture: night picture in night, day picture in day =====
+   Both images are in the hero; body.dark (set by applyTheme from the
+   saved day/night/system choice) decides which one is shown, so the
+   picture changes together with the theme, every time. */
+body.dark .hero .art .hero-day-img{display:none!important}
+body:not(.dark) .hero .art .hero-night-img{display:none!important}
+body.dark .hero .art .hero-night-img{display:block;filter:brightness(.9)}
+body:not(.dark) .hero .art .hero-day-img{display:block;filter:none}
