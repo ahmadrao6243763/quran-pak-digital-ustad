@@ -789,3 +789,52 @@ body{word-spacing:.14em}
 .btn,.chip,.pill,h1,h2,h3,b,p,.mut,.sub,small,.trow .grow,.prow{word-spacing:.12em}
 body.en,body.en .btn,body.en .chip,body.en .pill,body.en h1,body.en h2,body.en h3,body.en p{word-spacing:normal}
 @media(max-width:390px){.place{width:62px;height:62px;flex-basis:62px}.psrow b{font-size:.74rem}}
+
+/* ===== v24 ONLY front/home structure (Ali: one point, picture 1000161756) =====
+   Boxes + bottom nav proportions/order only. No inner words/writing touched:
+   header -> search -> hero -> next prayer -> Qaida/Quran tiles -> verse,
+   then resume/teacher/install below the fold as before. */
+main.home{padding:12px 14px calc(92px + env(safe-area-inset-bottom))}
+main.home .homehead{min-height:56px;gap:10px}
+main.home .homehead .avatar{width:52px;height:52px;flex:0 0 52px}
+main.home .homehead .pill{flex:0 0 auto}
+main.home .homehead>button{flex:0 0 44px;width:44px;height:44px;border-radius:50%}
+main.home .search{min-height:52px;margin:10px 0;border-radius:999px;padding-block:4px}
+main.home .search .btn{flex:0 0 auto;min-height:42px}
+main.home .hero{aspect-ratio:1.95;min-height:0;margin:0;border-radius:18px;display:flex;align-items:stretch;padding:0}
+main.home .hero .txt{width:58%;display:flex;flex-direction:column;justify-content:center;padding:12px 16px}
+main.home .herocta{flex-wrap:nowrap;gap:8px;margin-top:8px}
+main.home .herocta .btn{flex:1 1 0;min-width:0;min-height:42px;padding-inline:.5em}
+main.home .nextprayer{min-height:92px;margin:10px 0;border-radius:18px}
+main.home .nextprayer .iconchip{width:92px;flex:0 0 92px;align-self:stretch;height:auto}
+main.home .nextprayer .grow{padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+main.home .nextprayer .bar{margin-top:6px}
+main.home .nextprayer #npTime{align-self:center;padding-inline-end:14px;white-space:nowrap}
+main.home .tiles{gap:10px;margin:10px 0}
+main.home .tile{aspect-ratio:1.08;min-height:0;padding:8px 8px 10px;border-radius:18px}
+main.home .tile .art{flex:1 1 auto;width:100%;height:auto;min-height:0}
+main.home .tile .art img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+main.home .verse-home{margin:0;border-radius:18px;padding:18px 16px}
+main.home .teacherstrip{margin:10px 0;border-radius:18px}
+main.home .installBtn{min-height:52px;border-radius:16px}
+/* bottom profile/nav buttons: five equal, icon above label, selected box clear */
+nav.bottom{height:auto;min-height:calc(78px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
+body:not(.dark) nav.bottom{background:color-mix(in srgb,#FBF6EA 92%,transparent)}
+body.dark nav.bottom{background:color-mix(in srgb,#07182B 92%,transparent)}
+nav.bottom button{min-width:0;min-height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 1px;background:transparent}
+body:not(.dark) nav.bottom button{color:#335E6B}
+body.dark nav.bottom button{color:#CDEEF3}
+nav.bottom button .icon,nav.bottom button .articon{width:28px;height:28px;flex:0 0 28px}
+nav.bottom button.on{background:linear-gradient(160deg,#0B3D4A,#0E7C86);color:#fff;box-shadow:inset 0 0 0 1.5px var(--gold),0 6px 18px rgba(25,184,201,.45)}
+nav.bottom button.on .icon{color:#5FE3F2}
+nav.bottom button.on .navlabel{color:#fff;font-weight:700}
+body:not(.dark) nav.bottom button.on .navlabel{color:#fff}
+@media(max-width:360px){
+ main.home{padding-inline:12px}
+ main.home .hero{aspect-ratio:1.82}
+ main.home .hero .txt{width:62%;padding-inline:12px}
+ main.home .nextprayer .iconchip{width:78px;flex-basis:78px}
+ main.home .tile{aspect-ratio:1.02}
+ nav.bottom button{font-size:.76rem}
+ nav.bottom .navlabel{font-size:.76rem}
+}
