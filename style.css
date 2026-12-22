@@ -711,3 +711,48 @@ main.immersive{padding-bottom:290px}
 .player .ptime{font-size:.85rem}
 .weekbars em{font-size:.7rem;white-space:normal;text-align:center;line-height:1.8}
 .tphoto .avatar svg.femaleph{width:100%;height:100%}
+
+/* ===== v22 live fixes ===== */
+/* first-letter (مکی/مدنی/headings) never clipped by Nastaliq overhang */
+h1,h2,h3,.surah b,.surah .meta,.thead h3{padding-inline:.45em;overflow:visible}
+.place{overflow:hidden;background:linear-gradient(150deg,#1595A3,#06283D)}
+.place-label{inset-inline-start:6px;top:6px;padding:.22em 1em .36em;line-height:2;white-space:nowrap}
+.place-word{padding:.16em .6em .3em;line-height:2.1;white-space:nowrap}
+.surah .meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.surah .meta>span{white-space:nowrap}
+body.dark .place img{filter:brightness(1.18) saturate(1.1)}
+.place img{background:linear-gradient(150deg,#1595A3,#06283D)}
+/* day selected nav label readable (was white on pale) */
+body:not(.dark) nav.bottom button.on{color:#04303E;background:linear-gradient(145deg,rgba(25,184,201,.45),rgba(212,169,78,.4))}
+body:not(.dark) nav.bottom button.on .navlabel{color:#04303E;font-weight:700}
+body.dark nav.bottom button.on{color:#fff}
+body.dark nav.bottom button.on .navlabel{color:#fff;font-weight:700}
+/* mushaf markers / waqf / player */
+.mushaf .quran{padding-inline:.5em;line-height:2.55}
+.ayah{padding:.1em .3em .2em;unicode-bidi:isolate}
+.med{margin-inline:.4em;flex:none}
+.waqf{font-size:.88em;unicode-bidi:isolate}
+main.immersive{padding-bottom:350px}
+.player{bottom:calc(8px + env(safe-area-inset-bottom))}
+.player .pprog{direction:ltr;min-height:26px;accent-color:#D4A94E}
+.player .ttl{line-height:2;padding-inline:.3em}
+/* Qaida badge not overlapping letter */
+.thumbmed{inset-inline-end:4px;bottom:auto;top:4px;min-width:28px;height:28px;font-size:.85rem}
+.lessonmed{padding-top:.45em}
+/* progress bars empty at zero */
+.bar i{width:0;min-width:0}
+.weekbars i{min-height:3px}
+/* prayer current/next clear + adhan toggle */
+.psrow>div{position:relative;padding:.35em .15em .45em}
+.psrow .ps-tag{display:block;font-size:.62rem;line-height:1.9;color:#FFE3A3;white-space:nowrap}
+.psrow>div.cur{outline:2px solid var(--gold);outline-offset:-2px}
+.psrow>div.next{outline:2px solid #19B8C9;outline-offset:-2px}
+.adhanbtn{flex:none;min-width:52px;padding:.2em .7em .36em}
+.adhanbtn.off{opacity:.55}
+.prayerset select,.prayerset input{width:100%;min-height:48px;line-height:2;padding-inline:.7em}
+/* female teacher equal prominence */
+.teacher{min-height:0}
+.thead .tphoto,.thead .avatar{width:104px;height:104px;flex:0 0 104px}
+.tphoto .avatar svg.femaleph,.tphoto .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.teacher .btn.big{width:100%}
+@media(max-width:390px){.thead .tphoto,.thead .avatar{width:92px;height:92px;flex-basis:92px}main.immersive{padding-bottom:360px}}
