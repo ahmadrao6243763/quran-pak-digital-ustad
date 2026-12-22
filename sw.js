@@ -1,4 +1,4 @@
-const C="quran-pak-digital-ustad-v13";
+const C="quran-pak-digital-ustad-v14";
 const FILES=["./","index.html","style.css","app-core.js","app-practice.js","app-verify.js","app-pay.js","app-views.js","manifest.json","icon-192.png","icon-512.png","logo.webp","assets/makkah.webp","assets/madinah.webp","assets/art/hero.webp","assets/art/qaida-book.webp","assets/art/quran-book.webp","assets/art/mosque.webp","assets/art/qibla.webp","assets/art/tasbih.webp","assets/art/duas.webp","assets/art/calendar.webp","assets/art/teacher.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
