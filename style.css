@@ -838,3 +838,76 @@ body:not(.dark) nav.bottom button.on .navlabel{color:#fff}
  nav.bottom button{font-size:.76rem}
  nav.bottom .navlabel{font-size:.76rem}
 }
+
+/* ===== v25 sent front design (Ali HTML) over whole online system =====
+   Design only: sent colours/boxes/proportions. System, wording, free rule,
+   accounts, audio, data unchanged. Sample fee/rating/trial NOT applied. */
+:root{--navy:#04121a;--teal:#067577;--glow:#1fd0cc;--gold:#9a6a12;--cream:#eef7f9;--ink:#07303a;--mut:#4a6a70;--card:#ffffff;--line:#bfdde0;--shadow:none}
+body.dark{--navy:#04121a;--teal:#1fd0cc;--glow:#1fd0cc;--gold:#d69a36;--cream:#04121a;--ink:#f2f8f8;--mut:#9db7bc;--card:#071c26;--line:#14404c;--shadow:none}
+body,body.dark{background:var(--cream);color:var(--ink)}
+body::before{display:none}
+main,main.home{max-width:390px;margin:auto;padding:8px 12px calc(72px + env(safe-area-inset-bottom))}
+main.immersive{padding-bottom:350px}
+.card,body.dark .card,.teacher,body.dark .teacher{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none;backdrop-filter:none;padding:8px 10px;margin-top:8px}
+.verse,body.dark .verse{background:var(--card);background-image:none;border:1px solid var(--gold);border-radius:12px;padding:10px;text-align:center;color:var(--ink)}
+.verse .quran{color:var(--ink);font-size:1.35rem;line-height:2.1}
+.verse p{color:var(--mut)}
+.corner{display:none}
+h2{color:var(--ink);text-shadow:none}body.dark h2{color:var(--ink);text-shadow:none}
+.btn{background:linear-gradient(90deg,#14a8a6,#0b6468);border:1px solid #2bd3cf;border-radius:10px;box-shadow:none;min-height:38px;padding:6px 14px}
+.btn.gold{background:linear-gradient(90deg,#e8ad3c,#d69a36);color:#1d1400;border-color:var(--gold)}
+.btn.ghost{background:var(--card);color:var(--teal);border:1px solid var(--line)}
+.chip{border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.chip.on{background:var(--teal);color:#fff}
+.pill{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px}
+.search{border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:none;min-height:44px;margin:8px 0;padding:2px 8px}
+main.home .search{min-height:44px;margin:8px 0;border-radius:12px}
+main.home .search .btn{min-height:34px}
+main.home .homehead{min-height:44px}
+main.home .homehead .avatar,.avatar{width:40px;height:40px;flex:0 0 40px;border:2px solid var(--gold);box-shadow:none;background:var(--teal)}
+.tphoto .avatar{width:104px;height:104px;flex-basis:104px}
+main.home .homehead>button{flex:0 0 36px;width:36px;height:36px}
+.hero,body:not(.dark) .hero,main.home .hero{aspect-ratio:593/307;min-height:0;border-radius:12px;border:1px solid var(--gold);background:#061a26;box-shadow:none;padding:0;margin-top:8px;overflow:hidden}
+.hero .art{position:absolute;inset:0}
+.hero .art img{width:100%;height:100%;object-fit:cover;object-position:left center}
+.hero::after{background:linear-gradient(270deg,rgba(4,18,26,.72),rgba(4,18,26,.25) 55%,transparent 85%)}
+.hero .txt,main.home .hero .txt{position:relative;z-index:2;width:58%;margin-inline-start:auto;text-align:start;background:none;backdrop-filter:none;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+.hero h1,main.home .hero h1{font-size:1.25rem;line-height:2;color:#fff}
+.hero .tag{color:#f0bc4a;font-size:.72rem;letter-spacing:.08em}
+.herocta{gap:6px;margin-top:6px;flex-wrap:nowrap}
+.herocta .btn,main.home .herocta .btn{flex:1 1 0;min-height:32px;font-size:.8rem;padding:2px 6px}
+.nextprayer,main.home .nextprayer{min-height:0;margin-top:8px;border-radius:12px;padding:8px 10px;align-items:center;gap:8px}
+.nextprayer .iconchip,main.home .nextprayer .iconchip{width:44px;flex:0 0 44px;height:44px;border-radius:10px;align-self:center}
+.nextprayer .grow,main.home .nextprayer .grow{padding:0}
+.nextprayer #npTime,main.home .nextprayer #npTime{padding:0;font-size:1.05rem}
+.bar{height:5px;background:var(--line)}
+.bar i{background:var(--teal)}
+.tiles,main.home .tiles{gap:8px;margin:8px 0 0}
+.tile,body.dark .tile,main.home .tile{aspect-ratio:auto;min-height:0;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:none;padding:6px}
+.tile .art,main.home .tile .art{height:80px;width:100%;flex:none;border:0;border-radius:8px;background:none;filter:none}
+.tile .art img{border-radius:8px;object-fit:cover}
+.tile h3{font-size:1rem;color:var(--ink);padding:2px 4px 0}body.dark .tile h3{color:var(--ink)}
+.tile .sub{font-size:.78rem;padding:0 4px 4px}
+.grid2{gap:8px}
+.ib{padding:6px}
+.ibart{height:80px;border-radius:8px;border:0;background:none;margin-bottom:2px}
+.ib b{font-size:1rem;color:var(--ink)}body.dark .ib b{color:var(--ink)}
+.arch{height:200px;border-radius:12px;border:1px solid var(--gold);outline:none;box-shadow:none;padding:14px 10px;background:linear-gradient(180deg,#0b3a4a,#04121a)}
+.arch .big{font-size:3.6rem;line-height:1.4}
+.lbox{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 2px}
+.lbox.sel{border-color:var(--teal);box-shadow:0 0 8px rgba(31,208,204,.4)}
+.mic{width:48px;height:48px;box-shadow:none;border:2px solid var(--teal);background:var(--card);color:var(--teal)}
+.mic .icon{width:24px;height:24px}
+.surah{border-radius:12px;padding:6px 8px}
+.place{width:54px;height:54px;flex-basis:54px;border-radius:10px;border:1px solid var(--gold)}
+.mushaf{border-radius:12px}
+nav.bottom,body:not(.dark) nav.bottom,body.dark nav.bottom{max-width:390px;margin:auto;min-height:0;background:var(--card);border-top:1px solid var(--line);box-shadow:none;backdrop-filter:none;padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:0}
+nav.bottom button{min-height:48px;border-radius:10px;color:var(--mut);font-size:.72rem;padding:2px 1px;background:transparent;box-shadow:none}
+nav.bottom button .icon{width:20px;height:20px;flex-basis:20px}
+nav.bottom button.on,body:not(.dark) nav.bottom button.on{background:transparent;color:var(--teal);box-shadow:none}
+nav.bottom button.on .icon{color:var(--teal)}
+nav.bottom button.on .navlabel,body:not(.dark) nav.bottom button.on .navlabel,body.dark nav.bottom button.on .navlabel{color:var(--teal);font-weight:700}
+.sheet{max-width:390px;border-radius:16px 16px 0 0;border-top:1px solid var(--gold);background:var(--card)}
+.player{max-width:366px;margin:auto;border-radius:12px;background:#071c26;border:1px solid var(--line);box-shadow:none}
+@media(max-width:360px){main,main.home{padding-inline:10px}.hero .txt,main.home .hero .txt{width:62%}}
