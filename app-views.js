@@ -1,13 +1,13 @@
 /* app-views.js — five sections: سیکھیں / پڑھیں / عبادات / پیش رفت / ترتیبات.
    Approved preview design, small buttons, Makki/Madani pictures, thin
    player, ornate mushaf border. Everything free. */
-const COLOURS = ["#0E7C86", "#2563eb", "#16a34a", "#c9a227", "#9333ea", "#db2777", "#0891b2", "#4f46e5"];
+const COLOURS = ["#0E7C86", "#19B8C9", "#0b6e5d", "#c9a227", "#0E7C86", "#12879b", "#a8842a", "#0d9488"];
 const colourFor = n => COLOURS[(n - 1) % COLOURS.length];
 function render() {
   applyTheme();
   document.body.classList.toggle("immersive", route.view === "mushaf" || route.view === "qaidaLesson" || route.view === "ayah");
   $("bottomNav").innerHTML = NAV.map(([id, ic, ur, en]) =>
-    `<button class="${route.tab === id ? "on" : ""}" onclick="go('${id}','home')"><span class="ic">${ic}</span>${t(ur, en)}</button>`).join("");
+    `<button class="${route.tab === id ? "on" : ""}" onclick="go('${id}','home')"><span class="ic">${icon(ic,22)}</span>${t(ur, en)}</button>`).join("");
   const views = {
     home: route.tab === "learn" ? homeHtml : route.tab === "read" ? readingListHtml
       : route.tab === "ibadaat" ? ibadaatHtml : route.tab === "progress" ? progressHtml : settingsHtml,
@@ -28,13 +28,13 @@ function surahCard(s, buttons) {
   return `<div class="card surah" style="--c:${colourFor(s.num)}">
     <img class="place" src="assets/${s.madani ? "madinah" : "makkah"}.webp" alt="">
     <div class="badge"><span>${s.num}</span></div>
-    <div class="grow"><b style="color:${colourFor(s.num)}">${esc(s.name)}</b><br>
-      <span class="muted">${esc(s.en)} · <span class="num">${s.ayahs}</span> ${t("آیات", "Ayahs")} · ${s.madani ? t("مدنی", "Madani") : t("مکی", "Makki")}</span></div>
-    <div class="row">${buttons}</div></div>`;
+    <div class="grow surah-meta"><b class="surah-name" style="color:${colourFor(s.num)}">${esc(s.name)}</b>
+      <span class="muted surah-sub"><span class="en">${esc(s.en)}</span> · <span class="num">${s.ayahs}</span> ${t("آیات", "Ayahs")} · ${s.madani ? t("مدنی", "Madani") : t("مکی", "Makki")}</span></div>
+    <div class="surah-btns">${buttons}</div></div>`;
 }
 function verseCardHtml() {
   return `<div class="card" style="border:2px solid var(--gold)">
-    <div class="center"><span class="pill gold">✦ ${t("آیتِ روز", "Verse of the Day")} ✦</span></div>
+    <div class="center"><span class="pill gold">${icon("star",14)} ${t("آیتِ روز", "Verse of the Day")} ${icon("star",14)}</span></div>
     <div id="verseBody" class="center"><p class="muted">${t("لوڈ ہو رہی ہے…", "Loading…")}</p></div></div>`;
 }
 async function loadVerse() {
@@ -49,21 +49,30 @@ async function loadVerse() {
 }
 function homeHtml() {
   const name = me ? me.name : t("مہمان طالب علم", "Guest student");
-  const hijri = new Intl.DateTimeFormat(isUr() ? "ur-PK-u-ca-islamic" : "en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const hijri = hijriDate();
   const qaidaPct = Math.round(100 * Object.values(S.qaidaDone).reduce((a, d) => a + Object.keys(d).length, 0) /
     QAIDA_LESSONS.reduce((a, l) => a + l.items.length, 0));
   return `
   <div class="row"><div class="grow"><h2>${esc(name)}</h2>
-    <div class="muted">${new Date().toLocaleDateString(isUr() ? "ur-PK" : "en-GB")} · ${esc(hijri)}</div></div>
-    <span class="pill gold">✦ <span class="num">${S.points}</span></span>
-    <span class="pill">🔥 <span class="num">${S.streak}</span></span></div>
-  <div class="hero"><div style="font-size:2.6rem">🌙</div>
+    <div class="muted">${esc(gregDate())} · ${esc(hijri)}</div></div>
+    <span class="pill gold">${icon("star",14)} <span class="num">${S.points}</span></span>
+    <span class="pill flame">${icon("flame",15)} <span class="num">${S.streak}</span></span></div>
+  <div class="hero"><svg class="hero-scene" viewBox="0 0 360 120" aria-hidden="true">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c877"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs>
+      <circle cx="52" cy="26" r="2" fill="#fff" opacity=".8"/><circle cx="310" cy="20" r="2" fill="#fff" opacity=".7"/><circle cx="262" cy="42" r="1.6" fill="#fff" opacity=".6"/><circle cx="104" cy="16" r="1.6" fill="#fff" opacity=".6"/>
+      <path d="M196 18a30 30 0 1 0 18 44 24 24 0 1 1-18-44Z" fill="url(#hg)"/>
+      <g stroke="url(#hg)" fill="none" stroke-width="2.4"><path d="M292 14v10"/><path d="M280 34c0-6 5-10 12-10s12 4 12 10l-3 26h-18l-3-26Z"/><path d="M283 60h18M286 66h12"/></g>
+      <circle cx="292" cy="44" r="6" fill="#ffe9a8" opacity=".9"/>
+      <g fill="#0a2c44"><path d="M0 120v-26h34V74h10v-14l7-10 7 10v14h26v-8c10-14 24-20 40-20s30 6 40 20v8h30V60l7-10 7 10v34h30v-16h16v16h34v26Z"/></g>
+      <g fill="#ffd97a"><rect x="116" y="88" width="7" height="12" rx="3"/><rect x="140" y="88" width="7" height="12" rx="3"/><rect x="164" y="88" width="7" height="12" rx="3"/><rect x="48" y="66" width="5" height="9" rx="2"/><rect x="198" y="66" width="5" height="9" rx="2"/></g>
+      <path d="M124 46c6-8 14-12 24-12" stroke="url(#hg)" stroke-width="2.4" fill="none"/>
+    </svg>
     <h1>${t("قرآن پاک ڈیجیٹل استاد", "Quran Pak Digital Ustad")}</h1>
     <div class="tag">${t("سیکھیں • یاد کریں • عبادات کریں", "Learn • Memorise • Worship")}</div></div>
   <div class="grid2" style="margin-top:12px">
-    <div class="tile" onclick="document.getElementById('qaidaList').scrollIntoView()"><div class="art">📗</div>
+    <div class="tile" onclick="document.getElementById('qaidaList').scrollIntoView()"><div class="art tile-qaida">${icon("openbook",52)}</div>
       <b>${t("نورانی قاعدہ", "Noorani Qaida")}</b><small class="muted">${t("حروف اور مخارج", "Letters & makhraj")} · <span class="num">${qaidaPct}%</span></small></div>
-    <div class="tile" onclick="go('learn','quranList')"><div class="art">📖</div>
+    <div class="tile" onclick="go('learn','quranList')"><div class="art tile-quran">${icon("book",52)}</div>
       <b>${t("قرآن مجید", "Quran Majeed")}</b><small class="muted">${t("سنیں اور پڑھیں", "Listen & read")}</small></div>
   </div>
   ${S.resume ? `<div class="card row"><div class="grow"><b>${t("جاری رکھیں", "Resume")}</b><br>
@@ -76,10 +85,10 @@ function homeHtml() {
   <h2 id="qaidaList">${t("نورانی قاعدہ", "Noorani Qaida")}</h2>
   ${QAIDA_LESSONS.map(l => {
     const done = Object.keys(S.qaidaDone[l.id] || {}).length;
-    return `<div class="card surah" style="--c:${colourFor(l.id)}">
+    return `<div class="card surah lesson-row" style="--c:${colourFor(l.id)}">
       <div class="badge"><span>${l.id}</span></div>
       <div class="grow"><b>${t(l.ur, l.en)}</b><br><span class="muted num">${done}/${l.items.length}</span></div>
-      <span style="font-size:1.8rem">${esc(l.mark)}</span>
+      <span class="lesson-mark">${esc(l.mark)}</span>
       <button class="small" onclick="go('learn','qaidaLesson',${l.id})">${done ? t("جاری", "Continue") : t("شروع", "Start")}</button></div>`;
   }).join("")}`;
 }
@@ -105,11 +114,11 @@ function ayahHtml() {
     <div class="muted">${t("آیت", "Ayah")} <span class="num">${ayahState.ayah}/${s.ayahs}</span></div>
     <div id="ayahBody"><p class="muted">${t("لوڈ ہو رہی ہے…", "Loading…")}</p></div>
     <div class="row" style="justify-content:center;margin:10px 0">
-      <button class="small ghost" onclick="Player.play(${ayahState.surah},${ayahState.ayah})">🔊 ${t("قاری سنیں", "Listen")}</button>
-      <button class="small ghost" onclick="stepAyah(-1)">⏮ ${t("پچھلی", "Previous")}</button>
-      <button class="small ghost" onclick="stepAyah(1)">${t("اگلی", "Next")} ⏭</button>
+      <button class="small ghost" onclick="Player.play(${ayahState.surah},${ayahState.ayah})">${icon("play",15)} ${t("قاری سنیں", "Listen")}</button>
+      <button class="small ghost" onclick="stepAyah(-1)">${icon("prev",15)} ${t("پچھلی", "Previous")}</button>
+      <button class="small ghost" onclick="stepAyah(1)">${t("اگلی", "Next")} ${icon("next",15)}</button>
     </div>
-    <button class="mic" onclick="practiceMic()" aria-label="Microphone">🎤</button>
+    <button class="mic" onclick="practiceMic()" aria-label="Microphone">${icon("mic",34)}</button>
     <p class="muted">${t("مائیک دبا کر آیت پڑھیں", "Tap the mic and recite the ayah")}</p>
     <div id="practiceResult"></div>
     <button class="ghost small" onclick="manualMark()">${t("خود نشان لگائیں", "Mark manually")}</button>
@@ -138,7 +147,7 @@ function stepAyah(d) {
   go("learn", "ayah", { surah: s, ayah: a });
 }
 function practiceMic() {
-  $("practiceResult").innerHTML = `<p class="muted">🎧 ${t("سن رہا ہوں… پڑھیں", "Listening… recite")}</p>`;
+  $("practiceResult").innerHTML = `<p class="muted">${t("سن رہا ہوں… پڑھیں", "Listening… recite")}</p>`;
   listenOnce(heard => {
     ayahState.marks = markWords(ayahState.text, heard);
     drawAyah();
@@ -172,20 +181,20 @@ function manualDone(ok) {
 function readingListHtml() {
   return `<h2>${t("قرآن پڑھیں", "Read Quran")}</h2>
   <div class="chips">
-    <button onclick="qariSheet()">🎙 ${esc(isUr() ? qari().name : qari().en)}</button>
+    <button onclick="qariSheet()">${icon("mic",15)} ${esc(isUr() ? qari().name : qari().en)}</button>
     <button class="${S.script === "indopak" ? "on" : ""}" onclick="S.script='indopak';save();render()">${t("انڈو پاک", "Indo-Pak")}</button>
     <button class="${S.script === "uthmani" ? "on" : ""}" onclick="S.script='uthmani';save();render()">${t("عثمانی", "Uthmani")}</button>
     <button class="${S.script === "tajweed" ? "on" : ""}" onclick="S.script='tajweed';save();render()">${t("تجویدی", "Tajweedi")}</button>
-    <button onclick="readingSettings()">⚙️</button>
+    <button onclick="readingSettings()" aria-label="Settings">${icon("gear",17)}</button>
   </div>
   <input placeholder="${t("سورت تلاش کریں", "Search surah")}" oninput="filterReading(this.value)">
   <div id="readList">${readingCards(SURAHS)}</div>`;
 }
 function readingCards(list) {
   return list.map(s => surahCard(s, `
-    <button class="small" onclick="Player.play(${s.num},1)">▶ ${t("سنیں", "Play")}</button>
-    <button class="small ghost" onclick="go('read','mushaf',{surah:${s.num},ayah:1})">📖 ${t("پڑھیں", "Read")}</button>
-    <button class="small ghost" onclick="toggleFav(${s.num})">${S.favourites.includes(s.num) ? "❤️" : "🤍"}</button>`)).join("");
+    <button class="small play-btn" onclick="Player.play(${s.num},1)">${icon("play",14)} ${t("سنیں", "Play")}</button>
+    <button class="small ghost" onclick="go('read','mushaf',{surah:${s.num},ayah:1})">${icon("read",14)} ${t("پڑھیں", "Read")}</button>
+    <button class="small ghost fav-btn ${S.favourites.includes(s.num) ? "fav-on" : ""}" onclick="toggleFav(${s.num})" aria-label="Favourite">${icon("heart",15)}</button>`)).join("");
 }
 function filterReading(q) {
   q = q.trim().toLowerCase();
@@ -197,7 +206,7 @@ function toggleFav(n) {
 }
 function qariSheet() {
   sheet(`<h3>${t("قاری منتخب کریں", "Select reciter")}</h3>` + QARIS.map(q =>
-    `<p><button class="${S.qari === q.id ? "" : "ghost"}" style="width:100%" onclick="S.qari='${q.id}';save();closeSheet();render()">${S.qari === q.id ? "✓ " : ""}${esc(isUr() ? q.name : q.en)}</button></p>`).join(""));
+    `<p><button class="${S.qari === q.id ? "" : "ghost"}" style="width:100%" onclick="S.qari='${q.id}';save();closeSheet();render()">${S.qari === q.id ? "" : ""}${esc(isUr() ? q.name : q.en)}</button></p>`).join(""));
 }
 function readingSettings() {
   sheet(`<h3>${t("پڑھنے کی ترتیبات", "Reading settings")}</h3>
@@ -217,7 +226,7 @@ function mushafHtml() {
   const s = surahByNum(mushafState.surah);
   return `<div class="row"><button class="ghost small" onclick="go('read','home')">← ${t("واپس", "Back")}</button>
     <span class="pill gold">${esc(s.name)} · ${s.madani ? t("مدنی", "Madani") : t("مکی", "Makki")} · <span class="num">${s.ayahs}</span> ${t("آیات", "Ayahs")}</span>
-    <button class="ghost small" onclick="readingSettings()">⚙️</button>
+    <button class="ghost small" onclick="readingSettings()" aria-label="Settings">${icon("gear",16)}</button>
     <button class="ghost small" onclick="mushafState.list=!mushafState.list;loadMushaf()">${mushafState.list ? t("صفحہ", "Page") : t("فہرست + ترجمہ", "List + Translation")}</button></div>
   <div id="mushafBody" style="margin-top:12px"><p class="muted center">${t("لوڈ ہو رہا ہے…", "Loading…")}</p></div>`;
 }
@@ -232,14 +241,14 @@ async function loadMushaf() {
         <p class="quran" style="font-size:${1.5 * S.fontSize / 100}rem">${S.script === "tajweed" ? tajweedHtml(a.text) : esc(a.text)}
         <span class="medallion">${a.n}</span></p>
         ${tr[i] ? `<p>${esc(tr[i])}</p>` : ""}
-        <button class="small ghost" onclick="Player.play(${num},${a.n})">▶ ${t("سنیں", "Play")}</button></div>`).join("");
+        <button class="small ghost" onclick="Player.play(${num},${a.n})">${icon("play",14)} ${t("سنیں", "Play")}</button></div>`).join("");
     } else {
       let lastPage = null, html = "";
       txt.forEach(a => {
         if (a.page && a.page !== lastPage) {
           if (lastPage !== null) html += `</div>`;
           html += `<div class="mushaf" style="${dim}margin-bottom:16px">
-            <div class="center"><span class="pill gold">✦ ${t("صفحہ", "Page")} <span class="num">${a.page}</span> ✦</span></div>
+            <div class="center"><span class="pill gold">${t("صفحہ", "Page")} <span class="num">${a.page}</span></span></div>
             ${a.juz ? `<div class="banner juz">${t("پارہ", "Juz")} <span class="num">${a.juz}</span></div>` : ""}
             ${a.n === 1 ? `<div class="banner surahb">${esc(s.name)}</div>` : ""}
             <p class="quran" style="font-size:${1.9 * S.fontSize / 100}rem">`;
@@ -265,13 +274,13 @@ async function loadMushaf() {
 /* --- Ibadaat --- */
 function ibadaatHtml() {
   const tiles = [
-    ["prayer", "🕌", "نماز اوقات", "Prayer Times"], ["qibla", "🧭", "قبلہ", "Qibla"],
-    ["tasbih", "📿", "تسبیح", "Tasbih"], ["dua", "🤲", "دعائیں و اذکار", "Duas & Azkar"],
-    ["calendar", "📅", "اسلامی کیلنڈر", "Islamic Calendar"], ["teachers", "👳", "استاد", "Teachers"]
+    ["prayer", "mosque", "نماز اوقات", "Prayer Times"], ["qibla", "compass", "قبلہ", "Qibla"],
+    ["tasbih", "tasbih", "تسبیح", "Tasbih"], ["dua", "dua", "دعائیں و اذکار", "Duas & Azkar"],
+    ["calendar", "calendar", "اسلامی کیلنڈر", "Islamic Calendar"], ["teachers", "teacher", "استاد", "Teachers"]
   ];
-  return `<h2>${t("عبادات", "Ibadaat")}</h2>${verseCardHtml()}
+  return `<h2 class="page-title">${t("عبادات", "Ibadaat")}</h2>${verseCardHtml()}
   <div class="grid2">${tiles.map(([v, ic, ur, en]) =>
-    `<div class="tile" onclick="go('ibadaat','${v}')"><div class="art">${ic}</div><b>${t(ur, en)}</b></div>`).join("")}</div>`;
+    `<div class="tile ib-tile" onclick="go('ibadaat','${v}')"><div class="art">${icon(ic,46)}</div><b>${t(ur, en)}</b></div>`).join("")}</div>`;
 }
 function prayerHtml() {
   return `<button class="ghost small" onclick="go('ibadaat','home')">← ${t("واپس", "Back")}</button>
@@ -286,14 +295,20 @@ async function loadPrayer() {
     const j = await fetchJson(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(S.city)}&country=Pakistan&method=1`);
     const tm = j.data.timings, hijri = j.data.date.hijri;
     const rows = [["Fajr", "فجر"], ["Sunrise", "طلوعِ آفتاب"], ["Dhuhr", "ظہر"], ["Asr", "عصر"], ["Maghrib", "مغرب"], ["Isha", "عشاء"]];
+    const toMin = v => { const [h, m] = String(v).split(":").map(Number); return h * 60 + m; };
     const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
-    let current = rows[0][0];
-    rows.forEach(([en]) => { const [h, m] = tm[en].split(":").map(Number); if (h * 60 + m <= mins) current = en; });
-    el.innerHTML = `<div class="hero"><div>${esc(S.city)}</div>
-      <h1 class="num">${esc(tm[current])}</h1><div class="tag">${t(rows.find(r => r[0] === current)[1], current)}</div>
-      <div>${esc(hijri.day)} ${esc(hijri.month.ar || hijri.month.en)} ${esc(hijri.year)}ھ</div></div>
-      ${rows.map(([en, ur]) => `<div class="card row" style="${en === current ? "border:2px solid var(--gold)" : ""}">
-        <b class="grow">${t(ur, en)}</b><span class="num" style="font-size:1.2rem">${esc(tm[en])}</span></div>`).join("")}`;
+    let current = "Isha", next = rows[0], nextIn = toMin(tm.Fajr) + 1440 - mins;
+    rows.forEach(r => { if (toMin(tm[r[0]]) <= mins) current = r[0]; });
+    for (const r of rows) { if (toMin(tm[r[0]]) > mins) { next = r; nextIn = toMin(tm[r[0]]) - mins; break; } }
+    const hh = Math.floor(nextIn / 60), mm = nextIn % 60;
+    const countdown = isUr() ? `${hh ? hh + " گھنٹے " : ""}${mm} منٹ باقی` : `${hh ? hh + "h " : ""}${mm}m left`;
+    el.innerHTML = `<div class="hero prayer-hero"><div>${esc(S.city)} · ${esc(hijriDate())}</div>
+      <div class="tag">${t("اگلی نماز", "Next prayer")}: ${t(next[1], next[0])}</div>
+      <h1 class="num">${esc(tm[next[0]])}</h1>
+      <div class="pill gold">${esc(countdown)}</div></div>
+      ${rows.map(([en, ur]) => `<div class="card row prayer-row ${en === current ? "prayer-now" : ""}">
+        <b class="grow">${t(ur, en)}${en === current ? ` <span class="pill gold">${t("ابھی", "Now")}</span>` : ""}</b>
+        <span class="num prayer-time">${esc(tm[en])}</span></div>`).join("")}`;
   } catch (e) { el.innerHTML = `<p class="muted">${t("نماز اوقات کے لیے انٹرنیٹ آن کریں", "Turn on internet for prayer times")}</p>`; }
 }
 function qiblaHtml() {
@@ -301,15 +316,12 @@ function qiblaHtml() {
   <h2>${t("قبلہ رخ", "Qibla")}</h2>
   <div class="card center">
     <div id="qiblaInfo"><p class="muted">${t("مقام معلوم کیا جا رہا ہے…", "Finding location…")}</p></div>
-    <div id="dial" style="width:260px;height:260px;margin:14px auto;border-radius:50%;border:3px solid var(--gold);position:relative;background:radial-gradient(circle,var(--surface2),var(--surface))">
-      <div id="dialInner" style="position:absolute;inset:0">
-        <span style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:700">N</span>
-        <span style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%)">S</span>
-        <span style="position:absolute;left:10px;top:50%">W</span>
-        <span style="position:absolute;right:10px;top:50%">E</span>
-        <span id="kaabaMark" style="position:absolute;font-size:1.8rem">🕋</span>
-      </div>
-      <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem">🕋</div>
+    <div id="dial" class="qibla-dial">
+      <span class="tick" style="transform:rotate(0deg)"></span><span class="tick" style="transform:rotate(15deg)"></span><span class="tick" style="transform:rotate(30deg)"></span><span class="tick" style="transform:rotate(45deg)"></span><span class="tick" style="transform:rotate(60deg)"></span><span class="tick" style="transform:rotate(75deg)"></span><span class="tick" style="transform:rotate(90deg)"></span><span class="tick" style="transform:rotate(105deg)"></span><span class="tick" style="transform:rotate(120deg)"></span><span class="tick" style="transform:rotate(135deg)"></span><span class="tick" style="transform:rotate(150deg)"></span><span class="tick" style="transform:rotate(165deg)"></span><span class="tick" style="transform:rotate(180deg)"></span><span class="tick" style="transform:rotate(195deg)"></span><span class="tick" style="transform:rotate(210deg)"></span><span class="tick" style="transform:rotate(225deg)"></span><span class="tick" style="transform:rotate(240deg)"></span><span class="tick" style="transform:rotate(255deg)"></span><span class="tick" style="transform:rotate(270deg)"></span><span class="tick" style="transform:rotate(285deg)"></span><span class="tick" style="transform:rotate(300deg)"></span><span class="tick" style="transform:rotate(315deg)"></span><span class="tick" style="transform:rotate(330deg)"></span><span class="tick" style="transform:rotate(345deg)"></span>
+      <span class="cardinal n">N</span><span class="cardinal s">S</span><span class="cardinal w">W</span><span class="cardinal e">E</span>
+      <div id="needle" class="needle"></div>
+      <span id="kaabaMark" class="kaaba-mark">${icon("kaaba",30)}</span>
+      <div class="dial-centre">${icon("kaaba",40)}</div>
     </div>
     <p id="qiblaTurn" style="font-weight:700"></p>
     <div class="row" style="justify-content:center">
@@ -343,8 +355,9 @@ function drawQibla(place) {
     <div style="font-size:1.3rem;color:var(--teal);font-weight:700">${t("قبلے کی سمت", "Qibla direction")}: <span class="num">${Math.round(qiblaBearing)}°</span></div>`;
   const rel = heading === null ? qiblaBearing : (qiblaBearing - heading + 360) % 360;
   const rad = (rel - 90) * Math.PI / 180;
-  mark.style.left = `calc(50% + ${Math.cos(rad) * 104}px - 16px)`;
-  mark.style.top = `calc(50% + ${Math.sin(rad) * 104}px - 16px)`;
+  mark.style.left = `calc(50% + ${Math.cos(rad) * 104}px - 15px)`;
+  mark.style.top = `calc(50% + ${Math.sin(rad) * 104}px - 15px)`;
+  const needle = $("needle"); if (needle) needle.style.transform = `rotate(${rel}deg)`;
   if (heading === null) turn.textContent = t("کمپاس چلائیں تو ڈائل لائیو گھومے گا۔", "Enable the compass for a live dial.");
   else {
     const diff = ((qiblaBearing - heading + 540) % 360) - 180;
@@ -379,7 +392,9 @@ function onOrient(e) {
   else if (e.alpha !== null) heading = (360 - e.alpha) % 360;
   drawQibla();
 }
-const ADHKAR = ["لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "أَسْتَغْفِرُ ٱللَّٰهَ", "سُبْحَانَ ٱللَّٰهِ", "ٱلْحَمْدُ لِلَّٰهِ", "ٱللَّٰهُ أَكْبَرُ", "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ"];
+const ADHKAR = ["لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "أَسْتَغْفِرُ ٱللَّٰهَ", "سُبْحَانَ ٱللَّٰهِ", "ٱلْحَمْدُ لِلَّٰهِ", "ٱللَّٰهُ أَكْبَرُ", "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ", "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ",
+  "سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ", "يَا حَيُّ يَا قَيُّومُ", "أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ"];
 let tasbihIdx = 0, tasbihTarget = 33;
 function tasbihHtml() {
   const dhikr = ADHKAR[tasbihIdx];
@@ -388,16 +403,16 @@ function tasbihHtml() {
   return `<button class="ghost small" onclick="go('ibadaat','home')">← ${t("واپس", "Back")}</button>
   <h2>${t("تسبیح", "Tasbih")}</h2>
   <div class="card center">
-    <div class="chips" style="justify-content:center">${ADHKAR.map((d, i) =>
+    <div class="chips wrap-chips">${ADHKAR.map((d, i) =>
       `<button class="${i === tasbihIdx ? "on" : ""}" onclick="tasbihIdx=${i};render()">${esc(d)}</button>`).join("")}</div>
     <div class="ring" style="--p:${pct}"><div><div><b>${count}</b><br><span class="muted num">/ ${tasbihTarget}</span></div></div></div>
     <div style="font-size:1.6rem">${esc(dhikr)}</div>
     <div class="row" style="justify-content:center;margin-top:10px">
       <button class="ghost" onclick="tasbihStep(-1)">−</button>
-      <button class="mic" onclick="tasbihStep(1)">+</button>
+      <button class="mic tasbih-btn" onclick="tasbihStep(1)" aria-label="+1">+</button>
       <button class="ghost" onclick="S.tasbih[ADHKAR[tasbihIdx]]=0;save();render()">↺</button>
     </div>
-    <div class="chips" style="justify-content:center">
+    <div class="chips wrap-chips">
       ${[33, 100, 500, 1000].map(n => `<button class="${tasbihTarget === n ? "on" : ""}" onclick="tasbihTarget=${n};render()"><span class="num">${n}</span></button>`).join("")}
       <button onclick="tasbihIdx=(tasbihIdx+1)%ADHKAR.length;render()">${t("سنت 33×3: اگلا ذکر", "Sunnah 33×3: next")}</button>
     </div>
@@ -413,11 +428,21 @@ function tasbihStep(d) {
 }
 const DUAS = [
   ["صبح و شام", "Morning & Evening", "أَصْبَحْنَا وَأَصْبَحَ ٱلْمُلْكُ لِلَّٰهِ", "ہم نے صبح کی اور ساری بادشاہی اللہ کی ہے۔"],
+  ["صبح و شام", "Morning & Evening", "ٱللَّٰهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا", "اے اللہ! تیری قدرت سے ہم نے صبح کی اور تیری قدرت سے شام کی۔"],
   ["گھر اور خاندان", "Home & Family", "بِسْمِ ٱللَّٰهِ وَلَجْنَا وَبِسْمِ ٱللَّٰهِ خَرَجْنَا", "اللہ کے نام سے ہم داخل ہوئے اور اللہ کے نام سے نکلے۔"],
+  ["گھر اور خاندان", "Home & Family", "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ", "اے ہمارے رب! ہمیں ہماری بیویوں اور اولاد سے آنکھوں کی ٹھنڈک عطا فرما۔"],
   ["کھانا پینا", "Food & Drink", "بِسْمِ ٱللَّٰهِ وَعَلَىٰ بَرَكَةِ ٱللَّٰهِ", "اللہ کے نام سے اور اللہ کی برکت پر۔"],
+  ["کھانا پینا", "Food & Drink", "ٱلْحَمْدُ لِلَّٰهِ ٱلَّذِي أَطْعَمَنَا وَسَقَانَا", "تمام تعریفیں اللہ کے لیے جس نے ہمیں کھلایا اور پلایا۔"],
+  ["خوشی و غم", "Joy & Distress", "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ ٱلظَّالِمِينَ", "تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ظالموں میں سے تھا۔"],
+  ["خوشی و غم", "Joy & Distress", "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ", "ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے۔"],
   ["سفر", "Travel", "سُبْحَانَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا", "پاک ہے وہ جس نے اسے ہمارے لیے مسخر کیا۔"],
+  ["سفر", "Travel", "ٱللَّٰهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَٰذَا ٱلْبِرَّ وَٱلتَّقْوَىٰ", "اے اللہ! ہم اس سفر میں تجھ سے نیکی اور تقویٰ مانگتے ہیں۔"],
   ["نماز", "Prayer", "ٱللَّٰهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", "اے اللہ! اپنے ذکر، شکر اور اچھی عبادت پر میری مدد فرما۔"],
-  ["حمد و ثنا", "Praise of Allah", "ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ", "تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے۔"]
+  ["نماز", "Prayer", "رَبِّ ٱجْعَلْنِي مُقِيمَ ٱلصَّلَاةِ وَمِنْ ذُرِّيَّتِي", "اے میرے رب! مجھے اور میری اولاد کو نماز قائم کرنے والا بنا۔"],
+  ["حمد و ثنا", "Praise of Allah", "ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ", "تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے۔"],
+  ["حج و عمرہ", "Hajj & Umrah", "لَبَّيْكَ ٱللَّٰهُمَّ لَبَّيْكَ", "حاضر ہوں اے اللہ! حاضر ہوں۔"],
+  ["اچھے اخلاق", "Good Manners", "ٱللَّٰهُمَّ ٱهْدِنِي لِأَحْسَنِ ٱلْأَخْلَاقِ", "اے اللہ! مجھے بہترین اخلاق کی ہدایت فرما۔"],
+  ["بیماری و موت", "Illness & Death", "أَسْأَلُ ٱللَّٰهَ ٱلْعَظِيمَ رَبَّ ٱلْعَرْشِ ٱلْعَظِيمِ أَنْ يَشْفِيَكَ", "میں عظیم اللہ، عرشِ عظیم کے رب سے دعا کرتا ہوں کہ وہ تمہیں شفا دے۔"]
 ];
 function duaHtml() {
   return `<button class="ghost small" onclick="go('ibadaat','home')">← ${t("واپس", "Back")}</button>
@@ -427,18 +452,18 @@ function duaHtml() {
     <p class="quran" style="font-size:1.5rem">${esc(ar)}</p><p>${esc(meaning)}</p></div>`).join("")}`;
 }
 function calendarHtml() {
-  const hijri = new Intl.DateTimeFormat(isUr() ? "ur-PK-u-ca-islamic" : "en-u-ca-islamic",
-    { day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const events = [
-    ["27 رجب", "شبِ معراج", "Shab-e-Miraj"], ["15 شعبان", "شبِ برأت", "Shab-e-Bara'at"],
-    ["1 رمضان", "رمضان کا آغاز", "Ramadan begins"], ["27 رمضان", "لیلۃ القدر", "Laylatul Qadr"],
-    ["1 شوال", "عید الفطر", "Eid al-Fitr"], ["10 محرم", "یومِ عاشورہ", "Ashura"],
-    ["12 ربیع الاول", "میلاد النبی ﷺ", "Mawlid"], ["10 ذوالحجہ", "عید الاضحیٰ", "Eid al-Adha"]
+    ["1 محرم", "اسلامی نیا سال", "Islamic New Year"], ["10 محرم", "یومِ عاشورہ", "Ashura"],
+    ["12 ربیع الاول", "میلاد النبی ﷺ", "Mawlid"], ["27 رجب", "شبِ معراج", "Shab-e-Miraj"],
+    ["15 شعبان", "شبِ برأت", "Shab-e-Bara'at"], ["1 رمضان", "رمضان کا آغاز", "Ramadan begins"],
+    ["17 رمضان", "یومِ بدر", "Day of Badr"], ["27 رمضان", "لیلۃ القدر", "Laylatul Qadr"],
+    ["1 شوال", "عید الفطر", "Eid al-Fitr"], ["9 ذوالحجہ", "یومِ عرفہ", "Day of Arafah"],
+    ["10 ذوالحجہ", "عید الاضحیٰ", "Eid al-Adha"]
   ];
-  return `<button class="ghost small" onclick="go('ibadaat','home')">← ${t("واپس", "Back")}</button>
-  <h2>${t("اسلامی کیلنڈر", "Islamic Calendar")}</h2>
-  <div class="hero"><h1>${esc(hijri)}</h1><div class="tag">${new Date().toLocaleDateString(isUr() ? "ur-PK" : "en-GB")}</div></div>
-  ${events.map(([d, ur, en]) => `<div class="card row"><span class="pill gold">${esc(d)}</span><b class="grow">${t(ur, en)}</b></div>`).join("")}`;
+  return `<button class="ghost small" onclick="go('ibadaat','home')">${t("واپس", "Back")}</button>
+  <h2 class="page-title">${t("اسلامی کیلنڈر", "Islamic Calendar")}</h2>
+  <div class="hero"><h1>${esc(hijriDate())}</h1><div class="tag">${esc(gregDate())}</div></div>
+  ${events.map(([d, ur, en]) => `<div class="card row event-row"><span class="pill gold">${esc(d)}</span><b class="grow">${t(ur, en)}</b></div>`).join("")}`;
 }
 
 /* --- Progress / Settings --- */
@@ -450,13 +475,26 @@ function progressHtml() {
     <span class="num">${total ? Math.round(done / total * 100) : 0}%</span></div>
     <div class="progress"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
     <small class="muted num">${done}/${total}</small></div>`;
-  return `<h2>${t("پیش رفت", "Progress")}</h2>
+  const badges = [
+    ["پہلا قدم", "First step", qaidaDone >= 1], ["قاعدہ شروع", "Qaida started", qaidaDone >= 10],
+    ["آدھا قاعدہ", "Half Qaida", qaidaDone >= qaidaTotal / 2], ["قاعدہ مکمل", "Qaida complete", qaidaDone >= qaidaTotal],
+    ["پہلی آیت", "First ayah", ayahs >= 1], ["دس آیات", "Ten ayahs", ayahs >= 10],
+    ["سو نمبر", "100 points", S.points >= 100], ["سات دن مسلسل", "7-day streak", S.streak >= 7]
+  ];
+  const hist = Object.entries(S.history || {}).sort().slice(-7);
+  return `<h2 class="page-title">${t("پیش رفت", "Progress")}</h2>
   <div class="grid2">
-    <div class="tile"><div class="art">✦</div><b class="num">${S.points}</b><small class="muted">${t("نمبر", "Points")}</small></div>
-    <div class="tile"><div class="art">🔥</div><b class="num">${S.streak}</b><small class="muted">${t("دن مسلسل", "Day streak")}</small></div>
+    <div class="tile"><div class="art gold-ic">${icon("star",44)}</div><b class="num">${S.points}</b><small class="muted">${t("نمبر", "Points")}</small></div>
+    <div class="tile"><div class="art flame-ic">${icon("flame",44)}</div><b class="num">${S.streak}</b><small class="muted">${t("دن مسلسل", "Day streak")}</small></div>
   </div>
   ${bar(t("نورانی قاعدہ", "Noorani Qaida"), qaidaDone, qaidaTotal)}
   ${bar(t("قرآن آیات", "Quran ayahs"), ayahs, 6236)}
+  <h3>${t("تمغے", "Badges")}</h3>
+  <div class="badge-grid">${badges.map(([ur, en, got]) =>
+    `<div class="badge-tile ${got ? "got" : ""}">${icon(got ? "star" : "moon",30)}<small>${t(ur, en)}</small></div>`).join("")}</div>
+  <h3>${t("سیکھنے کی تاریخ", "Learning history")}</h3>
+  ${hist.length ? hist.reverse().map(([d, n]) => `<div class="card row event-row"><b class="grow num">${esc(d)}</b><span class="pill gold">+<span class="num">${n}</span></span></div>`).join("")
+    : `<p class="muted center">${t("ابھی کوئی تاریخ نہیں، سیکھنا شروع کریں۔", "No history yet, start learning.")}</p>`}
   <p class="muted center">${t("سب کچھ صفر سے شروع ہوتا ہے اور اصل استعمال سے بڑھتا ہے۔", "Everything starts from zero and grows through real use.")}</p>`;
 }
 function settingsHtml() {
@@ -495,8 +533,8 @@ function teacherCard(teacher) {
   const showPhoto = teacher.photo && teacher.photoPermission && teacher.photoApproved;
   return `<div class="teacher">
     <div class="head">
-      <div class="photo">${showPhoto ? `<img src="${teacher.photo}" alt="">` : `<div class="ph">👳</div>`}
-        ${teacher.verification === "approved" ? `<span class="tick">✓</span>` : ""}</div>
+      <div class="photo">${showPhoto ? `<img src="${teacher.photo}" alt="">` : `<div class="ph">${icon("teacher",46)}</div>`}
+        ${teacher.verification === "approved" ? `<span class="tick">${icon("check",15)}</span>` : ""}</div>
       <div class="rows">
         <div><b>${esc(teacher.name)}</b>${teacher.sample ? ` <span class="pill">${t("نمونہ", "Sample")}</span>` : ""}</div>
         <div>${esc(teacher.education)}</div>
@@ -520,7 +558,7 @@ function teachersHtml() {
 async function requestTeacher(id) {
   const msg = prompt(t("استاد کے لیے پیغام (اختیاری)", "Message for the teacher (optional)"), "");
   if (msg === null) return;
-  try { await sendRequest(id, msg); toast(t("درخواست بھیج دی گئی ✅", "Request sent ✅")); }
+  try { await sendRequest(id, msg); toast(t("درخواست بھیج دی گئی", "Request sent")); }
   catch (e) { toast(e.message); }
 }
 
@@ -604,7 +642,7 @@ async function doRegister() {
       className: $("tClass").value, certificate: $("tCertificate").value,
       photo, photoPermission: $("tPhotoPerm").checked
     });
-    toast(t("حساب بن گیا ✅", "Account created ✅"));
+    toast(t("حساب بن گیا", "Account created"));
     go("learn", "home");
   } catch (e) { toast(e.message); }
 }
@@ -657,7 +695,7 @@ function adminHtml() {
   ${teachers.map(x => `<div class="card">
     <b>${esc(x.name)}</b> · ${esc(x.gender)} · ${esc(x.education)}<br>
     <span class="muted">${t("تصدیق", "Verification")}: ${esc(x.verification)} · ${t("رکنیت", "Membership")}: ${esc(membershipLabel(x.membership))} ·
-    ${t("تصویر اجازت", "Photo permission")}: ${x.photoPermission ? "✓" : "✗"} · ${t("تصویر منظور", "Photo approved")}: ${x.photoApproved ? "✓" : "✗"}</span>
+    ${t("تصویر اجازت", "Photo permission")}: ${x.photoPermission ? "✓" : "—"} · ${t("تصویر منظور", "Photo approved")}: ${x.photoApproved ? "✓" : "—"}</span>
     ${x.photo ? `<p><img src="${x.photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover"></p>` : ""}
     <div class="row">
       <button class="small" onclick="adminSetTeacher('${x.id}',{verification:'approved',membership:'active'});render()">${t("منظور کریں", "Approve")}</button>

@@ -6,24 +6,29 @@ const QAIDA_LESSONS = [
     ["ا","alif"],["ب","ba"],["ت","ta"],["ث","tha"],["ج","jeem"],["ح","ha"],["خ","kha"],
     ["د","dal"],["ذ","dhal"],["ر","ra"],["ز","zay"],["س","seen"],["ش","sheen"],["ص","sad"],
     ["ض","dad"],["ط","taa"],["ع","ayn"],["غ","ghayn"],["ف","fa"],["ق","qaf"],["ک","kaf"],
-    ["ل","lam"],["م","meem"],["ن","noon"],["و","waw"],["ی","ya"]] },
+    ["ل","lam"],["م","meem"],["ن","noon"],["و","waw"],["ہ","haa"],["ی","ya"]] },
   { id: 2, ur: "زبر، زیر، پیش", en: "Harakat", mark: "بَ", items: [
     ["بَ","ba-fatha"],["بِ","ba-kasra"],["بُ","ba-damma"],["تَ","ta-fatha"],["تِ","ta-kasra"],["تُ","ta-damma"],
-    ["مَ","meem-fatha"],["مِ","meem-kasra"],["مُ","meem-damma"],["سَ","seen-fatha"],["سِ","seen-kasra"],["سُ","seen-damma"]] },
+    ["مَ","meem-fatha"],["مِ","meem-kasra"],["مُ","meem-damma"],["سَ","seen-fatha"],["سِ","seen-kasra"],["سُ","seen-damma"],["رَ","ra-fatha"],["رِ","ra-kasra"],["رُ","ra-damma"],["نَ","noon-fatha"],["نِ","noon-kasra"],["نُ","noon-damma"]] },
   { id: 3, ur: "لمبی آوازیں", en: "Long voices", mark: "بَا", items: [
     ["بَا","baa"],["بِی","bee"],["بُو","boo"],["مَا","maa"],["مِی","mee"],["مُو","moo"],
     ["نَا","naa"],["نِی","nee"],["نُو","noo"],["زَا","zaa"]] },
   { id: 4, ur: "تنوین", en: "Tanween", mark: "بًا", items: [
     ["بًا","ba-tanween-fath"],["بٍ","ba-tanween-kasr"],["بٌ","ba-tanween-damm"],
     ["مًا","meem-tanween-fath"],["مٍ","meem-tanween-kasr"],["مٌ","meem-tanween-damm"],
-    ["نًا","noon-tanween-fath"],["نٍ","noon-tanween-kasr"],["نٌ","noon-tanween-damm"]] },
+    ["نًا","noon-tanween-fath"],["نٍ","noon-tanween-kasr"],["نٌ","noon-tanween-damm"],["رًا","ra-tanween-fath"],["رٍ","ra-tanween-kasr"],["رٌ","ra-tanween-damm"]] },
   { id: 5, ur: "سکون و شدّہ", en: "Sukoon & Shaddah", mark: "رَبِّ", items: [
     ["اَبْ","ab-sukoon"],["اَبَّا","abba"],["اِبَّا","ibba"],["اُبَّا","ubba"]] },
   { id: 6, ur: "حروف کی شکلیں", en: "Letter shapes", mark: "بـ", items: [
     ["بـ","ba"],["ـبـ","ba"],["ـب","ba"],["مـ","meem"],["ـمـ","meem"],["ـم","meem"],
     ["سـ","seen"],["ـسـ","seen"],["ـس","seen"]] },
   { id: 7, ur: "قلقلہ، مد، غنہ", en: "Qalqalah, Madd, Ghunnah", mark: "قْ", items: [
-    ["قْ","qaf"],["طْ","taa"],["بْ","ab-sukoon"],["جْ","jeem"],["دْ","dal"]] }
+    ["قْ","qaf"],["طْ","taa"],["بْ","ab-sukoon"],["جْ","jeem"],["دْ","dal"]] }  ,
+  { id: 8, ur: "الف، لام، را", en: "Alif, Laam, Ra", mark: "ال", items: [["اَلْ","alif"],["لَ","lam"],["رَ","ra-fatha"],["رِ","ra-kasra"],["رُ","ra-damma"],["رًا","ra-tanween-fath"]] },
+  { id: 9, ur: "غنہ اور اخفاء", en: "Ghunnah & Ikhfa", mark: "نّ", items: [["نَّ","noon"],["مَّ","meem"],["نْ","noon"],["مْ","meem"]] },
+  { id: 10, ur: "مد کی مشق", en: "Madd practice", mark: "آ", items: [["بَا","baa"],["مَا","maa"],["نَا","naa"],["زَا","zaa"],["بِی","bee"],["بُو","boo"]] },
+  { id: 11, ur: "وقف کی علامات", en: "Waqf signs", mark: "ۚ", items: [["بْ","ab-sukoon"],["مْ","meem"],["نْ","noon"],["قْ","qaf"]] },
+  { id: 12, ur: "الفاظ کی مشق", en: "Word practice", mark: "رَبِّ", items: [["اَبَّا","abba"],["اِبَّا","ibba"],["اُبَّا","ubba"],["بَا","baa"],["مَا","maa"],["نَا","naa"]] }
 ];
 const qaidaAudio = new Audio();
 function playQaida(file) {
@@ -41,6 +46,7 @@ function qaidaLessonHtml(lesson) {
       ${lesson.items.map(([ch, file], i) =>
         `<button class="${done[i] ? "on" : ""}" onclick="qaidaTap(${lesson.id},${i},'${esc(ch)}','${file}')">${esc(ch)}</button>`).join("")}
     </div>
+    <div class="progress" style="margin:10px 0"><i style="width:${lesson.items.length?Object.keys(done).length/lesson.items.length*100:0}%"></i></div>
     <p><span class="pill gold">${t("مکمل", "Done")} <span class="num">${Object.keys(done).length}/${lesson.items.length}</span></span></p>
   </div>`;
 }
@@ -83,7 +89,7 @@ function listenOnce(onText, onError) {
 }
 function celebration(nextLabel, nextAction) {
   sheet(`<div class="center">
-    <div style="font-size:4rem">📖</div>
+    <div class="celebrate-art">${icon("openbook",72)}</div>
     <div class="pill gold" style="font-size:1.3rem;padding:6px 26px">مَا شَاءَ ٱللَّٰهُ</div>
     <h2>${t("بہترین تلاوت!", "Beautiful recitation!")}</h2>
     <p class="muted">${t("ہر لفظ خوبصورتی سے پڑھا گیا۔", "Every word was read beautifully.")}</p>

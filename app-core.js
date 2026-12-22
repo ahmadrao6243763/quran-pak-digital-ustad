@@ -38,7 +38,7 @@ function applyTheme() {
   document.documentElement.dir = isUr() ? "rtl" : "ltr";
   $("appTitle").textContent = t("قرآن پاک ڈیجیٹل استاد", "Quran Pak Digital Ustad");
   $("appTag").textContent = t("سیکھیں • یاد کریں • عبادات کریں", "Learn • Memorise • Worship");
-  $("themeBtn").textContent = dark ? "☀" : "☾";
+  $("themeBtn").innerHTML = icon(dark ? "sun" : "moon", 20);
 }
 $("themeBtn").onclick = () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); render(); };
 
@@ -76,9 +76,9 @@ async function surahText(num, script) {
     const j = await fetchJson(`https://api.alquran.cloud/v1/surah/${num}/quran-tajweed`);
     return j.data.ayahs.map(a => ({ n: a.numberInSurah, text: a.text, page: a.page, juz: a.juz }));
   }
-  const field = script === "uthmani" ? "text_uthmani" : "text_indopak_nastaleeq";
-  const j = await fetchJson(`https://api.quran.com/api/v4/quran/verses/indopak?chapter_number=${num}&fields=${field}`);
-  return j.verses.map((v, i) => ({ n: i + 1, text: v[field] || v.text_indopak_nastaleeq || "", page: v.page_number, juz: v.juz_number }));
+  const field = script === "uthmani" ? "text_uthmani" : "text_indopak";
+  const j = await fetchJson(`https://api.quran.com/api/v4/verses/by_chapter/${num}?per_page=300&fields=text_uthmani,text_indopak`);
+  return j.verses.map(v => ({ n: v.verse_number, text: v[field] || v.text_uthmani || v.text_indopak || "", page: v.page_number, juz: v.juz_number, ruku: v.ruku_number }));
 }
 async function surahTranslation(num) {
   const j = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/urd-muhammadtaqiusm/${num}.json`);
@@ -112,10 +112,10 @@ const Player = {
     const el = $("player"); el.hidden = false;
     const s = surahByNum(this.surah);
     el.innerHTML = `<span class="ttl">${esc(isUr() ? s.name : s.en)} · ${t("آیت", "Ayah")} <span class="num">${this.ayah}</span></span>
-      <button onclick="Player.step(-1)" aria-label="Previous">⏮</button>
-      <button class="main" onclick="Player.toggle()" aria-label="Play/Pause">${this.playing && !this.audio.paused ? "⏸" : "▶"}</button>
-      <button onclick="Player.step(1)" aria-label="Next">⏭</button>
-      <button onclick="Player.close()" aria-label="Close">✕</button>`;
+      <button onclick="Player.step(-1)" aria-label="Previous">${icon("prev",18)}</button>
+      <button class="main" onclick="Player.toggle()" aria-label="Play/Pause">${icon(this.playing && !this.audio.paused ? "pause" : "play",18)}</button>
+      <button onclick="Player.step(1)" aria-label="Next">${icon("next",18)}</button>
+      <button onclick="Player.close()" aria-label="Close">${icon("close",16)}</button>`;
   },
   close() { this.audio.pause(); this.playing = false; $("player").hidden = true; }
 };
@@ -124,15 +124,63 @@ Player.audio.addEventListener("pause", () => { Player.playing = false; if (!$("p
 Player.audio.addEventListener("play", () => { Player.playing = true; Player.draw(); });
 
 function addPoints(n) {
+  S.history = S.history || {}; const hk = new Date().toISOString().slice(0,10); S.history[hk] = (S.history[hk]||0) + n;
   S.points += n;
   const today = new Date().toDateString();
   if (S.lastDay !== today) { S.streak = (S.lastDay === new Date(Date.now() - 864e5).toDateString()) ? S.streak + 1 : 1; S.lastDay = today; }
   save();
 }
+
+/* Original SVG icons (no emoji) + Hijri date (Umm al-Qura, Urdu months). */
+const ICON_PATHS = {
+  learn:'<path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
+  read:'<path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14"/>',
+  mosque:'<path d="M12 3c2.5 2 4 3.6 4 6H8c0-2.4 1.5-4 4-6Z"/><path d="M5 21v-8h14v8"/><path d="M3 21h18"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M5 13V7M19 13V7"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  tasbih:'<circle cx="12" cy="12" r="7.5" stroke-dasharray="0.1 4.6" stroke-width="3.4"/><path d="M12 19.5V22"/>',
+  dua:'<path d="M7 21c-1.8-3.4-2-7.5-.5-11 .4-1 1.8-.8 2.1.2l.8 2.6c.6-2.4 1.4-4.6 2.6-6.3.5-.8 1.7-.4 1.7.6V21"/><path d="M17 21c1.8-3.4 2-7.5.5-11-.4-1-1.8-.8-2.1.2l-.8 2.6c-.6-2.4-1.4-4.6-2.6-6.3-.5-.8-1.7-.4-1.7.6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15.5 13.2a3.4 3.4 0 1 0 1.6 4.6 4.2 4.2 0 0 1-1.6-4.6Z"/>',
+  teacher:'<circle cx="12" cy="8" r="3.6"/><path d="M5 21c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',
+  book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/><path d="M4 18a2 2 0 0 1 2-2h13"/><path d="M12 7l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 9.3 11 9l1-2Z"/>',
+  openbook:'<path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14M7 8.5c1.2-.1 2.3.1 3.2.6M7 12c1.2-.1 2.3.1 3.2.6M17 8.5c-1.2-.1-2.3.1-3.2.6M17 12c-1.2-.1-2.3.1-3.2.6"/>',
+  play:'<path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor" stroke="none"/>',
+  pause:'<path d="M7 4h3.4v16H7zM13.6 4H17v16h-3.4z" fill="currentColor" stroke="none"/>',
+  prev:'<path d="M6 5v14M19 5l-9 7 9 7V5Z" fill="currentColor" stroke="none"/>',
+  next:'<path d="M18 5v14M5 5l9 7-9 7V5Z" fill="currentColor" stroke="none"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
+  flame:'<path d="M12 3c.6 3.2-.8 4.8-2.1 6.3C8.6 10.8 8 12 8 13.6A4.4 4.4 0 0 0 12.4 18 4.6 4.6 0 0 0 17 13.4c0-1.6-.7-3-1.6-4.2-.4 1-1 1.7-1.9 2.2.3-2.8-.3-5.7-1.5-8.4Z"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3Z"/>',
+  check:'<path d="m4.5 12.5 5 5L19.5 7"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  kaaba:'<path d="M4 8 12 4l8 4v11H4V8Z"/><path d="M4 8l8 4 8-4M12 12v11"/><path d="M4 12.5l8 4 8-4" stroke-width="3"/>'
+};
+const icon = (name, size) => `<svg class="ic-svg" width="${size||22}" height="${size||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
+const HIJRI_MONTHS_UR = ["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"];
+const HIJRI_MONTHS_EN = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qa'dah","Dhu al-Hijjah"];
+function hijriParts(date) {
+  try {
+    const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric",month:"numeric",year:"numeric"}).formatToParts(date||new Date());
+    const g = k => +(p.find(x=>x.type===k)||{}).value;
+    return {day:g("day"), month:g("month"), year:g("year")};
+  } catch(e) { return null; }
+}
+function hijriDate(date) {
+  const h = hijriParts(date); if (!h) return "";
+  return isUr() ? `${h.day} ${HIJRI_MONTHS_UR[h.month-1]} ${h.year}ھ`
+                : `${h.day} ${HIJRI_MONTHS_EN[h.month-1]} ${h.year} AH`;
+}
+function gregDate(date) {
+  return (date||new Date()).toLocaleDateString(isUr()?"ur-PK":"en-GB",{day:"numeric",month:"long",year:"numeric"});
+}
 const NAV = [
-  ["learn", "🎓", "سیکھیں", "Learning"], ["read", "📖", "پڑھیں", "Reading"],
-  ["ibadaat", "🕌", "عبادات", "Ibadaat"], ["progress", "📊", "پیش رفت", "Progress"],
-  ["settings", "⚙️", "ترتیبات", "Settings"]
+  ["learn", "learn", "سیکھیں", "Learning"], ["read", "read", "پڑھیں", "Reading"],
+  ["ibadaat", "mosque", "عبادات", "Ibadaat"], ["progress", "chart", "پیش رفت", "Progress"],
+  ["settings", "gear", "ترتیبات", "Settings"]
 ];
 let route = { tab: "learn", view: "home", arg: null };
 function go(tab, view, arg) { route = { tab, view: view || "home", arg: arg ?? null }; render(); scrollTo(0, 0); }

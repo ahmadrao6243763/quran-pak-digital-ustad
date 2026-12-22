@@ -101,3 +101,62 @@ html[data-theme="dark"] .banner.surahb{background:#0d3b2e;color:#c9f5d8}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:start}
 .progress{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
 @media(max-width:420px){.quran{font-size:1.65rem}.hero h1{font-size:1.4rem}}
+
+/* --- Fix round: preview colours, compact equal boxes, SVG icons --- */
+.ic-svg{vertical-align:-4px;flex:none}
+h1,h2,h3{padding-top:.35em}
+.page-title{line-height:2.1;padding-top:.45em;margin-bottom:.1em}
+.card{padding:13px 14px;margin:10px 0;border-radius:18px}
+.tile{padding:16px 10px 13px;border-radius:18px}
+.tile .art{line-height:1;color:var(--teal)}
+.tile-qaida{color:#0b6e5d}.tile-quran{color:var(--gold)}
+html[data-theme="dark"] .tile-qaida{color:#35d3a5}
+.hero{padding:14px 16px 18px;overflow:hidden}
+.hero-scene{width:100%;height:104px;display:block;margin:-4px 0 2px}
+.hero h1{margin:.1em 0}
+.pill{display:inline-flex;align-items:center;gap:5px}
+.pill.flame{color:#ea580c}
+#bottomNav button .ic{display:block;line-height:1;margin-bottom:2px}
+#bottomNav button{font-weight:700}
+.surah{gap:10px;padding:10px 12px}
+.surah img.place{width:52px;height:52px;border-radius:14px}
+.badge{width:38px;height:38px;transform:none;border-radius:50%;background:var(--surface2)}
+.badge span{transform:none;font-size:.92rem}
+.surah-meta{min-width:0;display:flex;flex-direction:column}
+.surah-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}
+.surah-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+.surah-btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.surah-btns button{min-height:34px;padding:4px 12px;white-space:nowrap}
+.fav-btn{color:var(--muted)}.fav-btn.fav-on{color:#dc2626;border-color:#dc2626}
+.chips{padding:8px 2px;-webkit-overflow-scrolling:touch}
+.chips button{display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.wrap-chips{flex-wrap:wrap;overflow:visible;justify-content:center}
+.wrap-chips button{white-space:normal;text-align:center}
+.lesson-row{padding:10px 12px}
+.lesson-mark{font-size:1.7rem;min-width:52px;text-align:center;color:var(--teal)}
+.ib-tile .art{color:var(--teal)}
+.prayer-hero h1{font-size:2.6rem;line-height:1.25}
+.prayer-row{padding:11px 14px}
+.prayer-now{border:2px solid var(--gold);background:linear-gradient(135deg,var(--surface),var(--surface2))}
+.prayer-time{font-size:1.15rem;font-weight:600}
+.qibla-dial{width:262px;height:262px;margin:14px auto;border-radius:50%;border:3px solid var(--gold);position:relative;background:radial-gradient(circle,var(--surface2),var(--surface));box-shadow:inset 0 0 0 10px var(--surface2),var(--shadow)}
+.qibla-dial .tick{position:absolute;left:calc(50% - 1px);top:6px;width:2px;height:12px;background:var(--muted);transform-origin:1px 125px;opacity:.65}
+.qibla-dial .cardinal{position:absolute;font-weight:700;font-family:Poppins;color:var(--teal)}
+.qibla-dial .n{top:20px;left:50%;transform:translateX(-50%)}
+.qibla-dial .s{bottom:20px;left:50%;transform:translateX(-50%)}
+.qibla-dial .w{left:22px;top:50%;transform:translateY(-50%)}
+.qibla-dial .e{right:22px;top:50%;transform:translateY(-50%)}
+.needle{position:absolute;left:calc(50% - 3px);top:26px;width:6px;height:105px;border-radius:6px;background:linear-gradient(var(--gold),transparent);transform-origin:3px 105px;transition:transform .25s}
+.kaaba-mark{position:absolute;color:var(--gold);filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.dial-centre{position:absolute;inset:0;display:grid;place-items:center;color:var(--teal)}
+.event-row{padding:10px 14px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.badge-tile{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:12px 4px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px}
+.badge-tile.got{color:var(--gold);border-color:var(--gold);background:linear-gradient(160deg,var(--surface),var(--surface2))}
+.gold-ic{color:var(--gold)}.flame-ic{color:#ea580c}
+.teacher .photo .ph{color:var(--teal)}
+.teacher .tick svg{vertical-align:0}
+.celebrate-art{color:var(--gold);line-height:1}
+.mic{display:inline-grid;place-items:center;color:#fff}
+.verse-ar{font-size:1.55rem}
+@media(max-width:420px){.surah img.place{width:46px;height:46px}.badge{width:34px;height:34px}.surah-btns button{padding:4px 9px;font-size:.88rem}}
