@@ -127,102 +127,6 @@ const LETTER_ALIASES={
 const VoiceStore={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const q=indexedDB.open("quran-voice",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec");q.onsuccess=()=>{this.db=q.result;res(this.db)};q.onerror=()=>rej(q.error)})},
 async put(k,b){try{const db=await this.open();db.transaction("rec","readwrite").objectStore("rec").put(b,k)}catch(e){}},
 async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}};
-/* اصل ریکارڈنگ کی جانچ — Whisper (Transformers.js) براؤزر کے اندر۔
-   Browser SpeechRecognition Android پر ناقابلِ اعتماد تھا (0% نتیجہ)،
-   اس لیے بھیجی گئی آواز خود transcribe ہوتی ہے؛ ماڈل پہلی بار
-   ڈاؤن لوڈ ہو کر browser cache میں محفوظ رہتا ہے۔ */
-const WhisperASR={pipe:null,loading:null,failed:false,files:{},lastError:"",
-/* transformers.web.min.js میں bare imports (onnxruntime-web) ہیں جو browser
-   بغیر importmap کے resolve نہیں کر سکتا — import فوراً fail ہو جاتا تھا۔
-   transformers.min.js خود مکمل bundle ہے، یہی CDN کے لیے درست فائل ہے۔ */
-CDN:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js",
-WASM_PATHS:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/",
-MODEL:"Xenova/whisper-tiny",
-status(txt,pct){const el=document.getElementById("procStatus");if(el)el.textContent=txt;const bar=document.getElementById("procBarFill");if(bar&&pct!=null)bar.style.width=Math.max(2,Math.min(100,pct))+"%"},
-loadMsg(pct){return S.lang==="ur"?`پہلی بار آواز پہچاننے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${pct}% (صرف پہلی بار، پھر موبائل میں محفوظ رہے گا)`:`Downloading the voice-check system… ${pct}% (first time only, then saved on this phone)`},
-preload(){this.load().catch(()=>{})},
-stage:"",err(stage,e){this.lastError=stage+": "+String((e&&e.message)||e||"failed");return e},
-load(){if(this.pipe)return Promise.resolve(this.pipe);if(this.loading)return this.loading;
- this.loading=(async()=>{
-  this.stage="import";
-  const mod=await import(/* @vite-ignore */this.CDN).catch(e=>{throw this.err("import",e)});
-  if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true;
-   /* GitHub Pages پر COOP/COEP headers نہیں، اس لیے SharedArrayBuffer
-      دستیاب نہیں — threaded WASM fail ہوتا ہے۔ Single thread لازمی ہے۔ */
-   try{const w=mod.env.backends&&mod.env.backends.onnx&&mod.env.backends.onnx.wasm;
-    if(w){w.numThreads=1;w.proxy=false;w.simd=true;w.wasmPaths=this.WASM_PATHS}}catch(e){}}
-  this.stage="model";
-  const prog=p=>{
-    if(p&&p.file&&(p.status==="progress"||p.status==="done")){
-     this.files[p.file]={loaded:p.loaded||0,total:p.total||0};
-     let loaded=0,total=0;for(const f of Object.values(this.files)){loaded+=f.loaded;total+=f.total}
-     if(total>0)this.status(this.loadMsg(Math.round(loaded/total*100)),loaded/total*100);
-    }};
-  /* WebGPU ملے تو بہت تیز؛ نہ ملے تو وہی q8 WASM جو پہلے سے cache میں ہے */
-  let gpu=false;
-  try{if(navigator.gpu){const ad=await navigator.gpu.requestAdapter();gpu=!!ad}}catch(e){gpu=false}
-  let pipe=null;
-  if(gpu){
-   try{pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"fp32",decoder_model_merged:"q4"},device:"webgpu",progress_callback:prog});this.device="webgpu"}
-   catch(e){pipe=null;this.files={}}
-  }
-  if(!pipe){
-   pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"q8",decoder_model_merged:"q8"},device:"wasm",
-    progress_callback:prog}).catch(e=>{throw this.err("model",e)});
-   this.device="wasm";
-  }
-  this.pipe=pipe;this.failed=false;
-  /* پہلی جانچ کی تیاری (compile) سبق کے دوران ہی ہو جائے، Send کے بعد نہیں */
-  if(!this.warmed){this.warmed=true;setTimeout(()=>{if(!this.busy)pipe(new Float32Array(8000),{language:"arabic",task:"transcribe",max_new_tokens:1,do_sample:false,num_beams:1,return_timestamps:false}).catch(()=>{})},50)}
-  return pipe;
- })().catch(e=>{this.loading=null;this.failed=true;if(!/^(import|model):/.test(this.lastError))this.err(this.stage||"load",e);throw e});
- return this.loading},
-async decode16k(blob){
- const buf=await blob.arrayBuffer();
- const AC=window.AudioContext||window.webkitAudioContext;
- const ctx=new AC();
- let audio;try{audio=await ctx.decodeAudioData(buf.slice(0))}finally{try{ctx.close()}catch(e){}}
- const dur=audio.duration,len=Math.max(1,Math.ceil(dur*16000));
- let mono;
- try{
-  const off=new OfflineAudioContext(1,len,16000);
-  const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
-  mono=(await off.startRendering()).getChannelData(0);
- }catch(e){ // linear resample fallback
-  const ch0=audio.getChannelData(0),ch1=audio.numberOfChannels>1?audio.getChannelData(1):ch0;
-  mono=new Float32Array(len);const ratio=audio.sampleRate/16000;
-  for(let i=0;i<len;i++){const j=Math.min(ch0.length-1,Math.floor(i*ratio));mono[i]=(ch0[j]+ch1[j])/2}
- }
- return this.trimNormalize(mono)},
-trimNormalize(x){
- let peak=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>peak)peak=a}
- if(peak<0.01)return x; // خاموشی — جیسا ہے ویسا
- const thr=Math.max(0.02,peak*0.08);let a=0,b=x.length-1;
- while(a<b&&Math.abs(x[a])<thr)a++;while(b>a&&Math.abs(x[b])<thr)b--;
- const pad=3200; // 0.2s
- a=Math.max(0,a-pad);b=Math.min(x.length-1,b+pad);
- const out=new Float32Array(b-a+1),gain=Math.min(12,0.9/peak);
- for(let i=0;i<out.length;i++)out[i]=Math.max(-1,Math.min(1,x[a+i]*gain));
- return out},
-async transcribe(blob,cur){
- const pipe=await this.load();
- this.status(S.lang==="ur"?"آپ کی آواز سنی جا رہی ہے…":"Listening to your voice…",100);
- let audio=await this.decode16k(blob).catch(e=>{throw this.err("decode",e)});
- /* حرف کے لیے زیادہ سے زیادہ 6 سیکنڈ، آیت کے لیے 30 — خاموشی پہلے ہی کٹی ہوئی ہے */
- const cap=(cur.kind==="qaida"?6:30)*16000;
- if(audio.length>cap)audio=audio.slice(0,cap);
- const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).length;
- /* ایک ہی جانچ (دوسری اردو جانچ ختم — وہی دیر کی بڑی وجہ تھی)،
-    greedy، timestamps نہیں، حرف پر صرف 6 tokens */
- const opts={language:"arabic",task:"transcribe",do_sample:false,num_beams:1,return_timestamps:false,
-  repetition_penalty:1.3,no_repeat_ngram_size:3,
-  max_new_tokens:cur.kind==="qaida"?6:Math.min(96,words*5+10)};
- this.busy=true;
- try{
-  const out=await pipe(audio,opts).catch(e=>{throw this.err("transcribe",e)});
-  const ar=(out&&out.text?out.text:"").trim();
-  return ar?[ar]:[];
- }finally{this.busy=false}}};
 const Recorder={cur:null,urls:{},
 key(){return this.cur?.key||""},
 async myVoice(key){let u=this.urls[key];if(!u){const b=await VoiceStore.get(key);if(!b){toast(S.lang==="ur"?"ابھی آپ کی ریکارڈنگ نہیں ہے":"No recording yet");return}u=this.urls[key]=URL.createObjectURL(b)}
@@ -289,7 +193,7 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
  const ui=document.getElementById("recUI");if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"سیکھنا شروع کرنے کے لیے اجازت دیں":"Allow permission to start learning"}</div>`;
  this.curCfg=cfg;
  // Whisper model download/load in parallel with recording (first time only)
- WhisperASR.preload();
+ QLab.preload();
  // Android پر SpeechRecognition اور MediaRecorder ایک ساتھ نہ چلائیں —
  // دونوں مائیک کے لیے لڑتے ہیں اور transcript خالی آتا ہے۔ جانچ صرف
  // Whisper سے ہوگی؛ SR صرف تب جب ریکارڈنگ ممکن ہی نہ ہو۔
@@ -297,7 +201,7 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
  if(this.cur!==cur){stream.getTracks().forEach(t=>t.stop());return}
  cur.stream=stream;
  try{const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200)}
- catch(e){cur.mr=null;cur.noRecording=true;this.startSR(cur)}
+ catch(e){cur.mr=null;cur.noRecording=true}
  cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,15-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent="00:"+String(left).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
  try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
  if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">00:15</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
@@ -313,26 +217,13 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  let blob=null;
  if(cur.mr){const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
   blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob)}
- // اصل جانچ: بھیجی گئی ریکارڈنگ Whisper سے transcribe ہوتی ہے۔
- let whisperOk=false;
+ let result=null;
  if(blob&&blob.size)try{
-  const texts=await Promise.race([WhisperASR.transcribe(blob,cur),
-   new Promise((_,rej)=>setTimeout(()=>rej(new Error("whisper-timeout")),180000))]);
-  for(const t of texts)if(t&&!cur.candidates.includes(t))cur.candidates.unshift(t);
-  whisperOk=texts.length>0;
-  if(!whisperOk)cur.asrError=WhisperASR.lastError||"empty transcript";
- }catch(e){whisperOk=false;cur.asrError=WhisperASR.lastError||String((e&&e.message)||e||"whisper failed")}
- if(!whisperOk&&cur.noRecording&&cur.sr&&!cur.srBlocked){
-  // Fallback صرف جب ریکارڈنگ نہ ہو سکی ہو: SpeechRecognition final result کا انتظار
-  await new Promise(res=>{
-   let settled=false;const finish=()=>{if(!settled){settled=true;cur.finalResolve=null;res()}};
-   cur.finalResolve=finish;
-   setTimeout(()=>{try{cur.sr.stop()}catch(e){}},700);
-   setTimeout(finish,2200);
-  });
- }
+  result=await Promise.race([QLab.check(blob,cur),
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error("quranlab-timeout")),180000))]);
+ }catch(e){cur.asrError=QLab.lastError||String((e&&e.message)||e||"quranlab failed")}
  this.stopStream();
- const ur=S.lang==="ur";const{words,marks,heard}=this.bestMarks(cur);
+ const ur=S.lang==="ur";const{words,marks,heard}=result||{words:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean),marks:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).map(()=>false),heard:false};
  const sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
  // Inline processing like reference: screen stays, words/letter scan in place
  const spans=[...document.querySelectorAll(".quran-screen .ayahword")];
@@ -349,18 +240,19 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:`Player.play(${cur.n},${cur.a})`;
+ const tlog=QLab.timing.totalMs?`<div class="mut small" dir="ltr">voice-check: Quran Lab · total ${QLab.timing.totalMs}ms · automatic tajweed feedback can be wrong, not a ruling</div>`:"";
  const bar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
  if(ok){
  document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet successSheet">${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}${bar}
  <h2>Good Job!</h2><p class="mut">You're mastering this quickly!</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="${next}">Continue</button></div>
- <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
+ ${tlog}<div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }else{
  document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet"><div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
  <h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="closeSheet();render()">Try Again</button></div>
  <button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>
- ${cur.asrError?`<div class="mut small" dir="ltr" style="word-break:break-word">voice-check: ${esc(String(cur.asrError).slice(0,180))}</div>`:""}
+ ${cur.asrError?`<div class="mut small" dir="ltr" style="word-break:break-word">voice-check: ${esc(String(cur.asrError).slice(0,180))}</div>`:""}${tlog}
  <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
@@ -381,7 +273,7 @@ qaidaHome(){const wrong=Object.keys(S.qaidaWrong).length,done=Object.keys(S.qaid
  ${QAIDA.map(l=>{const d=l.items.filter((_,i)=>S.qaidaDone[l.id+":"+i]).length;const p=Math.round(d/l.items.length*100);return `<div class="card lesson"><span class="lessonthumb lessonart" style="background:linear-gradient(145deg,${l.col},#06283D)"><span class="lessonmed">${l.med}</span><span class="thumbmed num">${l.id}</span></span><div class="grow"><b><span class="num">${String(l.id).padStart(2,"0")}</span> · ${S.lang==="ur"?l.ur:l.en}</b><div class="mut small"><span class="num">${d}/${l.items.length}</span> · <span class="num pct">${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div><button class="btn sm" onclick="go('learn','qaidaIntro',${l.id})">${d?S.lang==="ur"?"جاری":"Continue":S.lang==="ur"?"شروع":"Start"}</button></div>`}).join("")}</main>`},
 fixNow(){const k=Object.keys(S.qaidaWrong)[0];if(!k)return;const[a,b]=k.split(":").map(Number);go("learn","qaidaLesson",[a,b])},
 qaidaIntro(id){const l=QAIDA[id-1];return `<main class="immersive qaida-intro"><div class="row"><button class="btn ghost sm" onclick="go('learn','qaida')">${icon("back")}</button><h2 class="grow">${t("qaida")}</h2></div><div class="arch arch-entry"><div class="big" style="font-size:${l.med.length>2?"3.6rem":"5rem"}">${l.med}</div><div class="pill">${S.lang==="ur"?"سبق":"Lesson"} <span class="num">${id}</span></div><h2>${S.lang==="ur"?l.ur:l.en}</h2><p>${S.lang==="ur"?"سن کر دہرائیں، خانہ دباتے ہی ریکارڈ شدہ آواز چلے گی":"Listen and repeat; tapping a box plays the recorded voice"}</p><div class="introgrid">${l.items.slice(0,8).map(x=>`<span><b>${x.g}</b><small>${x.name}</small></span>`).join("")}</div><div class="mut">${S.lang==="ur"?"کل":"Total"} <span class="num">${l.items.length}</span> ${S.lang==="ur"?"خانے":"items"} · ${esc(l.items[0].makh)}</div></div><p class="qaida-start"><button class="btn big" onclick="go('learn','qaidaLesson',[${id},0])">${S.lang==="ur"?"شروع کریں":"Start"}</button></p></main>`},
-qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[lid,idx];save();WhisperASR.preload();
+qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[lid,idx];save();QLab.preload();
  const info=letterInfo(it),ur=S.lang==="ur",done=!!S.qaidaDone[lid+":"+idx];
  let choiceIdx=[idx-1,idx,idx+1];if(idx===0)choiceIdx=[0,1,2];if(idx===l.items.length-1)choiceIdx=[idx-2,idx-1,idx];
  choiceIdx=choiceIdx.filter(i=>i>=0&&i<l.items.length);
@@ -400,7 +292,7 @@ micQaida(lid,idx){const it=QAIDA[lid-1].items[idx];micCheck(it.g,()=>this.markQa
 quranHome(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"قرآن سیکھیں":"Learn Quran"}</h2></div>
  ${S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
  ${SURAHS.map(s=>Views.surahCard(s,"learn")).join("")}</main>`},
-quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();WhisperASR.preload();
+quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();QLab.preload();
  return `<main class="immersive learn-screen quran-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button>${attemptPill()}</div>
  <div class="learnprogress"><i style="width:${a/s[3]*100}%"></i></div>
  <div class="card" id="ayahBox"><p class="mut">${t("loading")}</p></div>
