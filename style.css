@@ -1502,3 +1502,18 @@ body.dark .fp-body .fp-ayahcard{background:#071c26;backdrop-filter:none}
 .fp-body .fp-times,.fp-body .fp-controls{background:rgba(255,255,255,.95);backdrop-filter:none}
 body.dark .fp-body .fp-times,body.dark .fp-body .fp-controls{background:rgba(4,18,26,.94);backdrop-filter:none}
 @media(max-width:390px){.fp-body .fp-photo{width:156px;height:156px;margin-top:14px}}
+
+/* ===== v58 PLAYER clear strips =====
+   Title on its own solid strip above the banner (no lantern overlap,
+   nothing cut). Makkah/Madinah is a separate whole clear picture in
+   its own frame strip below the banner, covered by nothing; qari,
+   ayat and controls come after it on the plain background. */
+.fp-titlestrip{margin:0 12px 10px;padding:10px 16px;border:1.5px solid #d4a94e;border-radius:14px;background:linear-gradient(120deg,#06283d,#0e7c86);color:#fff;text-align:center;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(1.25rem,5.6vw,1.6rem);line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+body.en .fp-titlestrip{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;font-size:clamp(1.1rem,5vw,1.4rem);line-height:1.35;padding:14px 16px}
+.fp-banner::after{display:none!important}
+.fp-banner-txt{display:none!important}
+.fp-placeframe{margin:12px 12px 4px;border:1.5px solid #d4a94e;border-radius:16px;overflow:hidden;background:#06283d;box-shadow:0 8px 22px rgba(0,0,0,.20)}
+body:not(.dark) .fp-placeframe{background:#dff4fb}
+.fp-placeframe>img{display:block;width:100%;height:clamp(180px,52vw,240px);object-fit:contain;object-position:center}
+.fp-body{background-image:none!important}
+.fp-body .fp-photo{margin-top:20px}

@@ -83,7 +83,9 @@ sync(){const bar=document.getElementById("pProg"),tm=document.getElementById("pT
 render(){if(!this.surah)return;const ur=S.lang==="ur",s=SURAHS[this.surah-1],q=QARIS[S.qari]||QARIS[0],fav=S.favs.includes(this.surah);
  if(this.full){document.getElementById("player").innerHTML=`<div class="fullplayer ${s[4]?"fp-makki":"fp-madani"}" role="dialog" aria-label="${ur?"تلاوت":"Recitation"}">
  <div class="fp-top fp-topbar"><button class="fp-iconbtn" onclick="Player.minimize()" aria-label="${ur?"نیچے کریں":"Minimize"}">⌄</button><button class="fp-index" onclick="Views.surahIndex()">${icon("list")} ${ur?"سورتوں کی فہرست":"Surah Index"}</button></div>
- <div class="fp-banner"><img class="fp-banner-night" src="assets/art/banner-night.webp" alt="" loading="eager" decoding="async"><img class="fp-banner-day" src="assets/art/banner-day.webp" alt="" loading="eager" decoding="async"><div class="fp-banner-txt"><span>${ur?"قرآن پاک":"Quran Pak"}</span><span>${ur?"ڈیجیٹل استاد":"Digital Ustad"}</span></div></div>
+ <div class="fp-titlestrip"><span>${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</span></div>
+ <div class="fp-banner"><img class="fp-banner-night" src="assets/art/banner-night.webp" alt="" loading="eager" decoding="async"><img class="fp-banner-day" src="assets/art/banner-day.webp" alt="" loading="eager" decoding="async"></div>
+ <div class="fp-placeframe"><img src="assets/${s[4]?"makkah":"madinah"}.webp" alt="${ur?(s[4]?"مکہ مکرمہ":"مدینہ منورہ"):(s[4]?"Makkah":"Madinah")}" loading="eager" decoding="async"></div>
  <div class="fp-body">
  <div class="fp-photo"><img src="${this.qariImg()}" alt="${ur?q[1]:q[2]}"><button class="fp-dl" onclick="Views.downloadSurah(${this.surah})" aria-label="${ur?"ڈاؤن لوڈ":"Download"}">${icon("download")}</button></div>
  <h2 class="fp-surah">${ur?"سورۃ "+s[2]:s[1]}</h2><div class="fp-qari">${ur?q[1]:q[2]}</div>
