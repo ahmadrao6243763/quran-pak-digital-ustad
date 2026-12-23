@@ -1249,3 +1249,31 @@ body.dark .verse{
 }
 body:not(.dark) .verse .quran,body:not(.dark) .verse p{text-shadow:0 1px 6px rgba(255,253,244,.9)}
 body.dark .verse .quran,body.dark .verse p{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+
+/* ===== v44 HOME STREAK / REMINDERS / HISTORY (verse card removed from home) ===== */
+.streakcard,.remindcard,.historycard{cursor:pointer;text-align:start}
+.streakcard h3,.remindcard h3,.historycard h3{margin:0;font-size:1.15rem;line-height:1.9}
+.streakpill{background:rgba(25,184,201,.16);color:#067577;font-weight:700;border-radius:999px;padding:2px 12px}
+body.dark .streakpill{color:#2BD9E8}
+.chev{font-size:1.5rem;color:var(--mut);line-height:1}
+.streakweek{display:flex;justify-content:space-between;gap:4px;margin-top:10px}
+.streakday{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.streakday i{width:42px;height:42px;border-radius:50%;border:2px solid rgba(14,124,134,.35);display:flex;align-items:center;justify-content:center;font-style:normal;color:rgba(14,124,134,.45);font-size:1rem}
+body.dark .streakday i{border-color:rgba(120,190,205,.4);color:rgba(169,203,210,.5)}
+.streakday.active i{background:rgba(25,184,201,.18);color:#0E7C86;border-color:#19B8C9}
+.streakday.today i{border:3px solid #19B8C9;color:#19B8C9;font-size:1.25rem;box-shadow:0 0 12px rgba(25,184,201,.45)}
+.streakday em{font-style:normal;font-size:.72rem;color:var(--mut)}
+.remindcard{display:flex;align-items:center;gap:12px}
+.bellicon{width:52px;height:52px;border-radius:50%;background:rgba(25,184,201,.14);display:flex;align-items:center;justify-content:center;color:#19B8C9;flex:0 0 auto}
+.remindcard p{margin:0;line-height:1.8}
+.histpills{display:flex;gap:6px}
+.histpills>span{background:rgba(7,24,43,.08);border-radius:999px;padding:3px 10px;display:flex;align-items:center;gap:6px}
+body.dark .histpills>span{background:rgba(4,15,29,.65)}
+.histpills .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.g{background:#22C55E}.dot.o{background:#F59E0B}.dot.r{background:#EF4444}
+.histnums{display:flex;gap:0;margin-top:8px}
+.histnums>div{flex:1;display:flex;flex-direction:column}
+.histnums>div+div{border-inline-start:1px solid var(--line);padding-inline-start:16px}
+.histnums b{font-size:1.9rem;line-height:1.3}
+.histnums span{color:var(--mut);font-size:.85rem}
+body.dark .historycard{background:linear-gradient(145deg,rgba(16,58,82,.94),rgba(64,52,18,.55) 130%)}
