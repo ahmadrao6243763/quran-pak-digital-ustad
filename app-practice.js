@@ -131,25 +131,36 @@ async get(k){try{const db=await this.open();return await new Promise(res=>{const
    Browser SpeechRecognition Android پر ناقابلِ اعتماد تھا (0% نتیجہ)،
    اس لیے بھیجی گئی آواز خود transcribe ہوتی ہے؛ ماڈل پہلی بار
    ڈاؤن لوڈ ہو کر browser cache میں محفوظ رہتا ہے۔ */
-const WhisperASR={pipe:null,loading:null,failed:false,files:{},
-CDN:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.web.min.js",
+const WhisperASR={pipe:null,loading:null,failed:false,files:{},lastError:"",
+/* transformers.web.min.js میں bare imports (onnxruntime-web) ہیں جو browser
+   بغیر importmap کے resolve نہیں کر سکتا — import فوراً fail ہو جاتا تھا۔
+   transformers.min.js خود مکمل bundle ہے، یہی CDN کے لیے درست فائل ہے۔ */
+CDN:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js",
+WASM_PATHS:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/",
 MODEL:"Xenova/whisper-tiny",
 status(txt,pct){const el=document.getElementById("procStatus");if(el)el.textContent=txt;const bar=document.getElementById("procBarFill");if(bar&&pct!=null)bar.style.width=Math.max(2,Math.min(100,pct))+"%"},
 loadMsg(pct){return S.lang==="ur"?`پہلی بار آواز پہچاننے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${pct}% (صرف پہلی بار، پھر موبائل میں محفوظ رہے گا)`:`Downloading the voice-check system… ${pct}% (first time only, then saved on this phone)`},
 preload(){this.load().catch(()=>{})},
+stage:"",err(stage,e){this.lastError=stage+": "+String((e&&e.message)||e||"failed");return e},
 load(){if(this.pipe)return Promise.resolve(this.pipe);if(this.loading)return this.loading;
  this.loading=(async()=>{
-  const mod=await import(/* @vite-ignore */this.CDN);
-  if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true}
-  const pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:"q8",device:"wasm",
+  this.stage="import";
+  const mod=await import(/* @vite-ignore */this.CDN).catch(e=>{throw this.err("import",e)});
+  if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true;
+   /* GitHub Pages پر COOP/COEP headers نہیں، اس لیے SharedArrayBuffer
+      دستیاب نہیں — threaded WASM fail ہوتا ہے۔ Single thread لازمی ہے۔ */
+   try{const w=mod.env.backends&&mod.env.backends.onnx&&mod.env.backends.onnx.wasm;
+    if(w){w.numThreads=1;w.proxy=false;w.simd=true;w.wasmPaths=this.WASM_PATHS}}catch(e){}}
+  this.stage="model";
+  const pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"q8",decoder_model_merged:"q8"},device:"wasm",
    progress_callback:p=>{
     if(p&&p.file&&(p.status==="progress"||p.status==="done")){
      this.files[p.file]={loaded:p.loaded||0,total:p.total||0};
      let loaded=0,total=0;for(const f of Object.values(this.files)){loaded+=f.loaded;total+=f.total}
      if(total>0)this.status(this.loadMsg(Math.round(loaded/total*100)),loaded/total*100);
-    }}});
+    }}}).catch(e=>{throw this.err("model",e)});
   this.pipe=pipe;this.failed=false;return pipe;
- })().catch(e=>{this.loading=null;this.failed=true;throw e});
+ })().catch(e=>{this.loading=null;this.failed=true;if(!/^(import|model):/.test(this.lastError))this.err(this.stage||"load",e);throw e});
  return this.loading},
 async decode16k(blob){
  const buf=await blob.arrayBuffer();
@@ -181,11 +192,11 @@ trimNormalize(x){
 async transcribe(blob,cur){
  const pipe=await this.load();
  this.status(S.lang==="ur"?"آپ کی آواز سنی جا رہی ہے…":"Listening to your voice…",100);
- const audio=await this.decode16k(blob);
+ const audio=await this.decode16k(blob).catch(e=>{throw this.err("decode",e)});
  const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).length;
  const opts={language:"arabic",task:"transcribe",repetition_penalty:1.3,no_repeat_ngram_size:3,
   max_new_tokens:cur.kind==="qaida"?24:Math.min(128,words*8+24)};
- const run=async(o)=>{const out=await pipe(audio,o);return (out&&out.text?out.text:"").trim()};
+ const run=async(o)=>{const out=await pipe(audio,o).catch(e=>{throw this.err("transcribe",e)});return (out&&out.text?out.text:"").trim()};
  const texts=[];
  const ar=await run(opts);if(ar)texts.push(ar);
  if(cur.kind==="qaida"){
@@ -263,38 +274,40 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
  this.curCfg=cfg;
  // Whisper model download/load in parallel with recording (first time only)
  WhisperASR.preload();
- // Recognition FIRST: on Android Chrome, MediaRecorder grabbing the mic
- // first starves SpeechRecognition (empty transcript, 0% result).
- this.startSR(cur);
+ // Android پر SpeechRecognition اور MediaRecorder ایک ساتھ نہ چلائیں —
+ // دونوں مائیک کے لیے لڑتے ہیں اور transcript خالی آتا ہے۔ جانچ صرف
+ // Whisper سے ہوگی؛ SR صرف تب جب ریکارڈنگ ممکن ہی نہ ہو۔
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){cur.recording=false;cur.stopping=true;try{cur.sr?.stop()}catch(_){}if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"مائیک کی اجازت نہیں ملی۔ براؤزر میں اجازت دے کر دوبارہ کوشش کریں۔":"Microphone permission denied. Allow it and try again."}</div><button class="btn bigmic" onclick="Recorder.start(Recorder.curCfg)">${icon("mic")}</button>`;return}
  if(this.cur!==cur){stream.getTracks().forEach(t=>t.stop());return}
  cur.stream=stream;
- const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200);
- if(!cur.srOn&&!cur.srBlocked)this.startSR(cur);
+ try{const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200)}
+ catch(e){cur.mr=null;cur.noRecording=true;this.startSR(cur)}
  cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,15-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent="00:"+String(left).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
  try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
  if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">00:15</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
  <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 Discard</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ Pause</button><button class="btn sm recsend" onclick="Recorder.send()">➤ Send</button></div>`},
-pause(){if(!this.cur?.mr)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;try{cur.mr.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;try{cur.mr.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
+pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
 stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
 idle(cfg){return `<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
-async send(){if(!this.cur?.mr||this.cur.sending&&this.cur.sent)return;const cur=this.cur;cur.sent=true;this.last=cur;attemptsLeft();S.attempts=Math.max(1,(+S.attempts||6)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
+async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sending&&this.cur.sent)return;const cur=this.cur;cur.sent=true;this.last=cur;attemptsLeft();S.attempts=Math.max(1,(+S.attempts||6)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
  if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div><div class="mut small" id="procStatus"></div><div class="procbar"><i id="procBarFill"></i></div></div>`;
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("ok","bad");e.classList.add("checking")});
  clearInterval(cur.timer);
- const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
- const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
+ let blob=null;
+ if(cur.mr){const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
+  blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob)}
  // اصل جانچ: بھیجی گئی ریکارڈنگ Whisper سے transcribe ہوتی ہے۔
  let whisperOk=false;
- try{
+ if(blob&&blob.size)try{
   const texts=await Promise.race([WhisperASR.transcribe(blob,cur),
    new Promise((_,rej)=>setTimeout(()=>rej(new Error("whisper-timeout")),180000))]);
   for(const t of texts)if(t&&!cur.candidates.includes(t))cur.candidates.unshift(t);
   whisperOk=texts.length>0;
- }catch(e){whisperOk=false}
- if(!whisperOk&&cur.sr&&!cur.srBlocked){
-  // Fallback only: browser SpeechRecognition final result کا انتظار
+  if(!whisperOk)cur.asrError=WhisperASR.lastError||"empty transcript";
+ }catch(e){whisperOk=false;cur.asrError=WhisperASR.lastError||String((e&&e.message)||e||"whisper failed")}
+ if(!whisperOk&&cur.noRecording&&cur.sr&&!cur.srBlocked){
+  // Fallback صرف جب ریکارڈنگ نہ ہو سکی ہو: SpeechRecognition final result کا انتظار
   await new Promise(res=>{
    let settled=false;const finish=()=>{if(!settled){settled=true;cur.finalResolve=null;res()}};
    cur.finalResolve=finish;
@@ -331,6 +344,7 @@ async send(){if(!this.cur?.mr||this.cur.sending&&this.cur.sent)return;const cur=
  <h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="closeSheet();render()">Try Again</button></div>
  <button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>
+ ${cur.asrError?`<div class="mut small" dir="ltr" style="word-break:break-word">voice-check: ${esc(String(cur.asrError).slice(0,180))}</div>`:""}
  <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
