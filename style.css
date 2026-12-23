@@ -1313,3 +1313,16 @@ main.home .tiles .tile-pic img{max-height:88px}
 main.home .tiles .tile-txt{padding:2px 4px 4px}
 main.home .tiles .tile .sub,main.home .tiles .tile-txt .sub{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
 @media(max-width:390px){main.home .tiles .tile{grid-template-rows:80px auto}main.home .tiles .tile-pic{height:80px}main.home .tiles .tile-pic img{max-height:80px}}
+
+/* ===== v48 equal home pictures + surah badge/chips one line ===== */
+main.home .tiles .tile-pic{width:100%;height:88px;border-radius:12px;overflow:hidden}
+main.home .tiles .tile-pic img{width:100%!important;height:88px!important;max-height:88px!important;object-fit:cover!important;object-position:center!important;display:block}
+@media(max-width:390px){main.home .tiles .tile-pic,main.home .tiles .tile-pic img{height:80px!important;max-height:80px!important}}
+.surah .place{position:relative;display:flex;flex-direction:column;align-items:stretch;width:68px;flex:0 0 68px;height:auto;overflow:visible;background:none;border:0;box-shadow:none}
+.surah .place img{position:static!important;width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:12px;border:1.5px solid var(--gold);box-sizing:border-box}
+.surah .place-label{position:static!important;order:2;width:68px;height:28px;min-height:28px;margin-top:4px;padding:0!important;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:.72rem;line-height:1.6;white-space:nowrap;border-radius:999px}
+.surah .place .no{position:absolute;top:3px;inset-inline-end:3px;bottom:auto;z-index:3}
+.smallchips{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px;padding:6px 2px 10px;scrollbar-width:none}
+.smallchips::-webkit-scrollbar{display:none}
+.smallchips .chip{flex:0 0 auto;height:28px;min-height:28px!important;padding:0 .75em!important;font-size:.72rem;line-height:1.6;white-space:nowrap;display:inline-flex;align-items:center}
+@media(max-width:390px){.surah .place{width:62px;flex-basis:62px}.surah .place img{width:62px;height:62px;flex-basis:62px}.surah .place-label{width:62px}}

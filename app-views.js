@@ -121,7 +121,7 @@ surahCard(s,mode){const fav=S.favs.includes(s[0]);const cols=["#0E7C86","#0A5E6E
  <button class="btn ghost sm favbtn" style="border-radius:50%;width:36px;height:36px;padding:0;color:${fav?"#D64545":"inherit"}" onclick="Views.fav(${s[0]})" aria-label="${S.lang==="ur"?"پسندیدہ":"Favourite"} ${S.lang==="ur"?"سورۃ "+s[2]:s[1]}">${icon("heart")}</button></div>`},
 fav(n){S.favs=S.favs.includes(n)?S.favs.filter(x=>x!==n):[...S.favs,n];save();render()},
 reading(){return `<main><h2>${t("quran")}</h2><div class="search">${icon("search")}<input placeholder="${t("search")}" oninput="Views.filterSurahs(this.value)"></div>
- <div class="chips wrapchips">${[["indopak","انڈو پاک"],["uthmani","عثمانی"],["tajweedi","تجویدی"]].map(([k,l])=>`<button class="chip ${S.script===k?"on":""}" onclick="S.script='${k}';save();render()">${S.lang==="ur"?l:k}</button>`).join("")}
+ <div class="chips smallchips">${[["indopak","انڈو پاک"],["uthmani","عثمانی"],["tajweedi","تجویدی"]].map(([k,l])=>`<button class="chip ${S.script===k?"on":""}" onclick="S.script='${k}';save();render()">${S.lang==="ur"?l:k}</button>`).join("")}
  <button class="chip qarichip" onclick="Views.qariSheet()"><span>${S.lang==="ur"?QARIS[S.qari][1]:QARIS[S.qari][2]}</span></button>
  <button class="chip" onclick="S.font=S.font>=120?90:S.font+10;save();toast(S.font+'%')">${S.lang==="ur"?"حروف کا سائز":"Font size"} <span class="num">${S.font}%</span></button></div>
  <div id="surahList">${SURAHS.map(s=>this.surahCard(s,"read")).join("")}</div></main>`},
