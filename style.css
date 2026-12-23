@@ -1277,3 +1277,31 @@ body.dark .histpills>span{background:rgba(4,15,29,.65)}
 .histnums b{font-size:1.9rem;line-height:1.3}
 .histnums span{color:var(--mut);font-size:.85rem}
 body.dark .historycard{background:linear-gradient(145deg,rgba(16,58,82,.94),rgba(64,52,18,.55) 130%)}
+
+
+/* ===== v45 FRONT BUTTON SCREENS: streak / reminder / resume ===== */
+.resumecard{cursor:pointer;text-align:start}
+.resumering{width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:conic-gradient(var(--teal) calc(var(--p)*1%),rgba(14,124,134,.18) 0);position:relative}
+.resumering::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.resumering b{position:relative;font-size:.8rem}
+.streakstat{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.streakstat b{font-size:1.7rem;color:#7C5CD6}
+body.dark .streakstat b{color:#B79CFF}
+.streakstat .medal{width:52px;height:52px}
+.streakcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}
+.streakcell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:12px;min-height:52px}
+.streakcell i{font-style:normal;font-size:1rem;line-height:1.2;height:1.2em;color:#7C5CD6}
+.streakcell em{font-style:normal;font-size:.82rem;color:var(--mut)}
+.streakcell.marked i{color:#7C5CD6;font-weight:700}
+.streakcell.missed i{color:rgba(140,150,160,.55);font-size:.85rem}
+.streakcell.today{outline:2px solid #19B8C9;outline-offset:-2px}
+.streakcell.today em{color:#0E7C86;font-weight:700}
+body.dark .streakcell.today em{color:#2BD9E8}
+.switch{width:58px;height:32px;flex:0 0 58px;border-radius:999px;border:1.5px solid var(--line);
+ background:rgba(140,150,160,.35);position:relative;cursor:pointer;padding:0;min-height:32px}
+.switch i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;
+ background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
+.switch.on{background:#0E9F8A;border-color:transparent}
+.switch.on i{transform:translateX(26px)}
+[dir="rtl"] .switch.on i{transform:translateX(-26px)}

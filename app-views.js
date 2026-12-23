@@ -22,6 +22,8 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="tasbih")return this.tasbih();
  if(view==="duas")return this.duas();
  if(view==="calendar")return this.calendar();
+ if(view==="streak")return this.streakScreen(arg||0);
+ if(view==="reminder")return this.reminderScreen();
  return {learn:this.home,read:this.reading,ibadaat:this.ibadaat,progress:this.progress,settings:this.settings}[tab].call(this)},
 after(){const{view,arg}=route;
  if(view==="home"||route.tab==="learn"&&view==="home"){this.loadNextPrayer()}
@@ -38,8 +40,8 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
  <div class="card row nextprayer" id="nextPrayer" onclick="go('ibadaat','prayer')" style="cursor:pointer"><span class="iconchip">${artTile("prayer")}</span><div class="grow"><div class="mut small">${t("nextPrayer")}</div><b id="npName">${t("loading")}</b><div class="bar"><i id="npBar" style="width:0%"></i></div><div class="mut small" id="npLeft"></div></div><b class="num" id="npTime" style="font-size:1.3rem"></b></div>
  <div class="tiles"><button class="tile" onclick="go('learn','qaida')"><span class="tile-pic">${bookOpen()}</span><span class="tile-txt"><h3>${t("qaida")}</h3><span class="sub">${t("qaidaSub")}</span></span></button>
  <button class="tile" onclick="go('learn','quran')"><span class="tile-pic">${bookClosed()}</span><span class="tile-txt"><h3>${t("quran")}</h3><span class="sub">${t("quranSub")}</span></span></button></div>
+ ${this.resumeCards()}
  ${this.homeCards()}
- ${S.qaidaLast||S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="${S.quranLast?`go('learn','quranAyah',[${S.quranLast}])`:`go('learn','qaidaLesson',[${S.qaidaLast}])`}">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
  <div class="card row teacherstrip"><span class="iconchip">${artTile("teacher")}</span><div class="grow"><b>${t("teachers")}</b><div class="mut small">${t("free")}</div></div><button class="btn sm" onclick="go('learn','teachers')">${S.lang==="ur"?"دیکھیں":"View"}</button></div>
  <button class="btn gold big installBtn" onclick="installApp()">${icon("download")}${S.lang==="ur"?"موبائل پر ایپ لگائیں":"Install app on mobile"}</button></main>`},
 homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -48,10 +50,59 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
  const correct=Object.keys(S.qaidaDone).length+Object.keys(S.quranDone).length;
  const wrong=Object.keys(S.qaidaWrong).length+Object.keys(S.quranWrong).length;
  const attempts=correct+wrong;const daysActive=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).length;
- return `<div class="card streakcard" onclick="go('progress')" role="button"><div class="row"><h3 class="grow">${ur?"میرا سلسلہ":"My Streak"}</h3><span class="streakpill"><span class="num">${S.streak||0}</span> ${ur?"دن":"Day"}</span><span class="chev">›</span></div><div class="streakweek" dir="ltr">${days}</div></div>
- <div class="card remindcard" onclick="go('settings')" role="button"><span class="bellicon">${icon("bell")}</span><div class="grow"><h3>${ur?"روزانہ یاد دہانی":"Daily Reminders"}</h3><p class="mut">${ur?"اپنے دن کے مطابق یاد دہانی مقرر کریں۔":"Set reminders that suit your day."} <span class="num" dir="ltr">${S.reminder||"07:00"}</span> · ${S.notif&&S.notif.daily?(ur?"چالو":"On"):(ur?"بند":"Off")}</p></div><span class="chev">›</span></div>
+ return `<div class="card streakcard" onclick="go('learn','streak',0)" role="button"><div class="row"><h3 class="grow">${ur?"میرا سلسلہ":"My Streak"}</h3><span class="streakpill"><span class="num">${S.streak||0}</span> ${ur?"دن":"Day"}</span><span class="chev">›</span></div><div class="streakweek" dir="ltr">${days}</div></div>
+ <div class="card remindcard" onclick="go('learn','reminder')" role="button"><span class="bellicon">${icon("bell")}</span><div class="grow"><h3>${ur?"روزانہ یاد دہانی":"Daily Reminders"}</h3><p class="mut">${ur?"اپنے دن کے مطابق یاد دہانی مقرر کریں۔":"Set reminders that suit your day."} <span class="num" dir="ltr">${S.reminder||"07:00"}</span> · ${S.notif&&S.notif.daily?(ur?"چالو":"On"):(ur?"بند":"Off")}</p></div><span class="chev">›</span></div>
  <div class="card historycard" onclick="go('progress')" role="button"><div class="row"><h3 class="grow">${ur?"سیکھنے کی تاریخ":"Learning History"}</h3><span class="histpills"><span title="${ur?"درست":"Correct"}"><i class="dot g"></i><b class="num">${correct}</b></span><span title="${ur?"غلط":"Wrong"}"><i class="dot o"></i><b class="num">${wrong}</b></span><span title="${ur?"پوائنٹس":"Points"}"><i class="dot r"></i><b class="num">${S.points||0}</b></span></span></div>
  <div class="histnums"><div><b class="num">${daysActive}</b><span>${ur?"فعال دن":"Days Active"}</span></div><div><b class="num">${attempts}</b><span>${ur?"کل کوششیں":"Total Attempts"}</span></div></div></div>`},
+ resumeCards(){const ur=S.lang==="ur";let h="";
+  if(S.quranLast){const[n,a]=S.quranLast,s=SURAHS[n-1];const p=s?Math.round(a/s[3]*100):0;
+   h+=`<div class="card row resumecard" onclick="go('learn','quranAyah',[${n},${a}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${ur?"سورۃ "+esc(s?s[2]:""):esc(s?s[1]:"")}</b><div class="mut small">${ur?"قرآن":"Quran AI"} · ${ur?"آیت":"Ayah"} <span class="num">${a}/${s?s[3]:""}</span></div></div><span class="chev">›</span></div>`}
+  if(S.qaidaLast){const[lid,idx]=S.qaidaLast,l=QAIDA[lid-1];const p=l?Math.round((idx+1)/l.items.length*100):0;
+   h+=`<div class="card row resumecard" onclick="go('learn','qaidaLesson',[${lid},${idx}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${esc(l?(ur?l.ur:l.en):"")}</b><div class="mut small">${ur?"قاعدہ":"Qaida AI"} · <span class="num">${idx+1}/${l?l.items.length:""}</span></div></div><span class="chev">›</span></div>`}
+  return h?`<h3 class="sechead">${t("resume")}</h3>${h}`:""},
+ streakScreen(off){const ur=S.lang==="ur";off=+off||0;
+  const active=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).sort();
+  let longest=0,run=0,prev=null;
+  for(const k of active){const d=new Date(k+"T12:00:00");run=(prev&&d-prev===864e5)?run+1:1;longest=Math.max(longest,run);prev=d}
+  longest=Math.max(longest,S.streak||0);
+  const badges=[[1,ur?"نیت":"Niyyah"],[60,ur?"احسان":"Ihsan"],[90,ur?"فلاح":"Falah"],[365,ur?"محافظ":"Muhafiz"]];
+  const earned=badges.filter(b=>longest>=b[0]);const latest=earned.length?earned[earned.length-1]:null;
+  const now=new Date();const base=new Date(now.getFullYear(),now.getMonth()+off,1);
+  const y=base.getFullYear(),m=base.getMonth(),dim=new Date(y,m+1,0).getDate(),first=base.getDay();
+  const monthName=base.toLocaleDateString(ur?"ur-PK":"en-GB",{month:"long",year:"numeric"});
+  let cells="";for(let i=0;i<first;i++)cells+=`<span class="streakcell blank"></span>`;
+  for(let d=1;d<=dim;d++){const dt=new Date(y,m,d);const k=dt.getFullYear()+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+   const isToday=dt.toDateString()===now.toDateString(),marked=(S.history[k]||0)>0,missed=dt<new Date(now.getFullYear(),now.getMonth(),now.getDate())&&!marked;
+   cells+=`<span class="streakcell ${marked?"marked":""} ${missed?"missed":""} ${isToday?"today":""}"><i>${marked?"✦":missed?"×":""}</i><em class="num">${d}</em></span>`}
+  const wd=ur?["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"]:["S","M","T","W","T","F","S"];
+  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${ur?"سیکھنے کا سلسلہ":"Learning Streak"}</h2></div>
+  <div class="grid2"><div class="card streakstat"><div class="mut small">${ur?"سب سے لمبا سلسلہ":"Longest Streak"}</div><b class="num">✦ ${String(longest).padStart(2,"0")}</b><span>${ur?"دن":"Days"}</span></div>
+  <div class="card streakstat"><div class="mut small">${ur?"تازہ تمغہ":"Latest Earned"}</div><span class="medal" style="background:linear-gradient(135deg,var(--gold),#8A5A2B)">${icon("star")}</span><span>${latest?latest[1]+" ("+(ur?"دن":"Day")+" "+latest[0]+")":(ur?"ابھی کوئی تمغہ نہیں":"No badge yet")}</span></div></div>
+  <div class="card row"><div class="grow"><h3>${ur?"موجودہ سلسلہ":"Current Streak"}</h3><p class="mut small">${ur?"روزانہ سلسلہ برقرار رکھیں اور نئے تمغے کھولیں":"Maintain daily streak to unlock new badges"}</p></div><span class="streakpill">${ur?"دن":"Day"} <span class="num">${S.streak||0}</span></span></div>
+  <div class="card"><div class="row"><button class="btn ghost sm" onclick="go('learn','streak',${off-1})">‹</button><h3 class="grow" style="text-align:center">${esc(monthName)}</h3><button class="btn ghost sm" onclick="go('learn','streak',${off+1})">›</button></div>
+  <div class="streakcal" dir="ltr">${wd.map(w=>`<span class="calhead">${w}</span>`).join("")}${cells}</div></div>
+  <div class="card"><h3>${ur?"تمغے":"Badges"}</h3><div class="grid4" style="direction:inherit">${badges.slice(1).map(([n,l])=>`<div class="badge ${longest>=n?"":"lock"}"><span class="medal" style="background:linear-gradient(135deg,var(--gold),#8A5A2B)">${icon("star")}</span><div class="small"><span class="num">${n}</span> ${ur?"دن":"Days"}<br>${l}</div></div>`).join("")}</div></div></main>`},
+ reminderScreen(){const ur=S.lang==="ur";
+  if(!this._remDraft)this._remDraft={on:!!(S.notif&&S.notif.daily),time:S.reminder||"07:00",days:Array.isArray(S.reminderDays)?[...S.reminderDays]:[0,1,2,3,4,5,6]};
+  const d=this._remDraft;
+  const perm=("Notification" in window)?Notification.permission:"unsupported";
+  const permText=perm==="granted"?(ur?"اجازت مل گئی ہے":"Permission granted"):perm==="denied"?(ur?"اجازت بند ہے، براؤزر کی ترتیبات سے کھولیں":"Permission blocked, enable it in browser settings"):perm==="unsupported"?(ur?"اس آلے پر اطلاع نہیں چلتی":"Notifications unavailable on this device"):(ur?"اطلاع کی اجازت درکار ہے":"Notification permission required");
+  const dayNames=ur?["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"]:["Su","Mo","Tu","We","Th","Fr","Sa"];
+  return `<main><div class="row"><button class="btn ghost sm" onclick="Views._remDraft=null;go('learn')">${icon("back")}</button><h2 class="grow">${ur?"یاد دہانی مقرر کریں":"Set your learning reminder"}</h2></div>
+  <div class="card" style="text-align:center"><span class="bellicon" style="margin:auto">${icon("bell")}</span><p class="mut">${ur?"بہتر نتیجے کے لیے ہفتے میں کم از کم چار دن سیکھیں۔":"For the best results, we recommend Learning at least 4 days a week."}</p></div>
+  <div class="card"><div class="row"><b class="grow">${ur?"یاد دہانی چالو / بند":"Turn on/off Reminder"}</b><button class="switch ${d.on?"on":""}" role="switch" aria-checked="${d.on}" onclick="Views._remDraft.on=!Views._remDraft.on;render()"><i></i></button></div>
+  <div class="row" style="margin-top:10px"><div class="grow"><b>${ur?"یاد دہانی کی اجازت":"Reminder permission"}</b><div class="mut small">${permText}</div></div>${perm==="default"?`<button class="btn sm" onclick="Views.reminderPermission()">${ur?"اجازت دیں":"Allow"}</button>`:`<span class="pill">${perm==="granted"?"✓":"—"}</span>`}</div>
+  <label>${ur?"وقت مقرر کریں":"Set Time"}</label><input type="time" value="${esc(d.time)}" onchange="Views._remDraft.time=this.value">
+  <label>${ur?"دہرائیں":"Repeat"}</label><div class="chips wrapchips">${dayNames.map((l,i)=>`<button class="chip ${d.days.includes(i)?"on":""}" onclick="Views.toggleReminderDay(${i})">${l}</button>`).join("")}</div>
+  <p class="mut small">${ur?"یاد دہانی ایپ کھلی ہونے پر اسی وقت اطلاع دے گی۔":"The reminder notifies at this time while the app is open."}</p>
+  <button class="btn big" onclick="Views.saveReminder()">${ur?"محفوظ کریں":"Save"}</button></div></main>`},
+ toggleReminderDay(i){const d=this._remDraft;if(!d)return;d.days=d.days.includes(i)?d.days.filter(x=>x!==i):[...d.days,i].sort();render()},
+ async reminderPermission(){try{if("Notification" in window)await Notification.requestPermission()}catch(e){}render()},
+ saveReminder(){const d=this._remDraft;if(!d)return;
+  if(d.on&&!d.days.length){toast(S.lang==="ur"?"کم از کم ایک دن منتخب کریں":"Select at least one day");return}
+  S.notif={...(S.notif||{}),daily:!!d.on};S.reminder=d.time||"07:00";S.reminderDays=[...d.days];this._remDraft=null;save();
+  toast(S.lang==="ur"?"یاد دہانی محفوظ ہو گئی":"Reminder saved");go("learn")},
+
 doSearch(){const q=document.getElementById("homeSearch").value.trim().toLowerCase();const s=SURAHS.find(x=>x[1].toLowerCase().includes(q)||x[2].includes(q)||x[0]==q);if(s)go("read","mushaf",s[0]);else toast(S.lang==="ur"?"سورت نہیں ملی":"Surah not found")},
 async loadVerse(id){const box=document.getElementById(id);if(!box)return;const day=Math.floor(Date.now()/864e5);const refs=[[17,9],[2,152],[94,6],[65,3],[40,60],[14,7],[2,286]];const[n,a]=refs[day%refs.length];
  try{const[v,tr]=await Promise.all([surahText(n),translation(n)]);box.innerHTML=`${corner("c-tl")}${corner("c-tr")}${corner("c-bl")}${corner("c-br")}<div style="text-align:center"><span class="pill">${t("verse")}</span><div class="quran">${waqf(S.script==="uthmani"?v[a-1].text_uthmani:v[a-1].text_indopak)}</div><p>${esc(tr[a-1].text)}</p><span class="pill"><bdi>${S.lang==="ur"?"سورۃ "+SURAHS[n-1][2]:SURAHS[n-1][1]}</bdi> <span aria-hidden="true">·</span> ${S.lang==="ur"?"آیت":"Ayah"} <span class="num">${a}</span></span> <button class="btn sm" onclick="go('learn','quranAyah',[${n},${a}])">${t("learnAyat")}</button></div>`}catch(e){box.innerHTML=`<p>${t("offline")}</p>`}},
@@ -203,3 +254,17 @@ admin(){if(!S.user||S.user.role!=="admin")return `<main><div class="card">${S.la
  ${db.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="pill">${a.role}</span><div class="mut small">${esc(a.email)} · ${esc(a.phone)}</div>
  <div class="chips"><button class="chip" onclick="Pay.approve('${a.id}');render()">${S.lang==="ur"?"تصدیق و رکنیت":"Verify"}</button><button class="chip" onclick="Pay.block('${a.id}',${!a.blocked});render()">${a.blocked?(S.lang==="ur"?"کھولیں":"Unblock"):(S.lang==="ur"?"بند کریں":"Block")}</button><button class="chip" onclick="Pay.unlock('${a.email}');toast('OK')">${S.lang==="ur"?"تالا کھولیں":"Unlock"}</button><button class="chip" onclick="Pay.delPhoto('${a.id}');render()">${S.lang==="ur"?"تصویر مٹائیں":"Delete photo"}</button><button class="chip" onclick="Pay.delCnic('${a.id}');render()">${S.lang==="ur"?"شناختی کوڈ مٹائیں":"Delete CNIC"}</button></div></div>`).join("")||`<div class="card">${S.lang==="ur"?"کوئی حساب نہیں":"No accounts"}</div>`}</main>`}
 };
+
+/* v45: learning reminder — checks each minute while app is open,
+   notifies once a day on chosen repeat days at the saved time. */
+setInterval(()=>{try{
+ if(!S.notif||!S.notif.daily||!("Notification" in window)||Notification.permission!=="granted")return;
+ const now=new Date(),days=Array.isArray(S.reminderDays)?S.reminderDays:[0,1,2,3,4,5,6];
+ if(!days.includes(now.getDay()))return;
+ const hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
+ if((S.reminder||"07:00")!==hh+":"+mm)return;
+ const today=now.toISOString().slice(0,10);if(S.reminderShown===today)return;
+ S.reminderShown=today;save();
+ new Notification(S.lang==="ur"?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad",
+  {body:S.lang==="ur"?"آج کا سبق پڑھنے کا وقت ہو گیا ہے":"Time for today's lesson",icon:"icon-192.png"});
+}catch(e){}},30000);
