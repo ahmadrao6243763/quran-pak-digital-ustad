@@ -268,7 +268,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const bar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
  if(ok){
  document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet successSheet">${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}${bar}
- <h2>Good Job!</h2><p class="mut">You're mastering this quickly!</p>
+ <h2>${cur.kind==="quran"&&sc>=100?"Perfect Recitation!":"Good Job!"}</h2><p class="mut">${cur.kind==="quran"&&sc>=100?"مَا شَاءَ ٱللَّٰهُ · Each word is recited beautifully.":"You're mastering this quickly!"}</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="${next}">Continue</button></div>
  ${tlog}<div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }else{
@@ -325,15 +325,30 @@ qaidaLesson(arg){const[lid,idx,tab0]=arg,tab=tab0||"lesson",l=QAIDA[lid-1],items
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,tab,key:"qaida:"+qKey(lid,tab,idx),target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
 tapQaida(lid,i,tab){const it=qItems(QAIDA[lid-1],tab)[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i,tab])},
 nextQaida(lid,idx,tab){tab=tab||"lesson";const l=QAIDA[lid-1],items=qItems(l,tab);if(idx+1<items.length)go("learn","qaidaLesson",[lid,idx+1,tab]);else if(l.multi&&tab==="lesson")go("learn","qaidaGrid",[lid,"ex","all"]);else if(lid<QAIDA.length)go("learn","qaidaGrid",[lid+1,"lesson","all"]);else go("learn","qaida")},
-quranHome(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"قرآن سیکھیں":"Learn Quran"}</h2></div>
- ${S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
- ${SURAHS.map(s=>Views.surahCard(s,"learn")).join("")}</main>`},
+quranHome(){const ur=S.lang==="ur",done=Object.keys(S.quranDone).length,wrong=Object.keys(S.quranWrong).length,tot=SURAHS.reduce((a,x)=>a+x[3],0),pct=tot?Math.round(done/tot*100):0;
+ const surahDone=n=>Object.keys(S.quranDone).filter(k=>k.startsWith(n+":")).length;
+ const cols=["#0e7c86","#b98a2e","#159947","#c0392b","#12836f"];
+ const card=su=>{const d=surahDone(su[0]),pc=Math.round(d/su[3]*100);return `<div class="qcard" onclick="go('learn','quranAyah',[${su[0]},${S.quranLast&&S.quranLast[0]===su[0]?S.quranLast[1]:1}])" role="button"><div class="qcard-top"><span class="qnum"><b class="num">${String(su[0]).padStart(2,"0")}</b></span><div class="grow"><h3>${su[1]}</h3><p><span class="num">${su[3]}</span> ${ur?"آیات":"Ayat"}</p></div><span class="qmed" style="color:${cols[su[0]%cols.length]}">${su[2]}</span></div><div class="qcard-bot">${pc?`<div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${pc}%"></i></div><b class="num">${pc}%</b></div>`:`<span class="qstart">${ur?"شروع":"Start"}</span>`}</div></div>`};
+ const last=S.quranLast?SURAHS[S.quranLast[0]-1]:null,lp=last?Math.round(surahDone(last[0])/last[3]*100):0;
+ return `<main class="qhome" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn')" aria-label="back">${icon("back")}</button><h2 class="grow">${ur?"قرآن سیکھیں":"Learn Quran"}</h2><span class="qstar">★</span></div>
+ <div class="qoverall"><b>◎ ${ur?"مجموعی پیش رفت":"Overall Progress"}</b><span class="num">${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+ <div class="qstats"><div class="qstat"><span>${ur?"سیکھی آیات":"Learned Ayat"}</span><b class="num">${String(done).padStart(2,"0")}</b></div><div class="qstat"><span>${ur?"غلطیاں":"Mistakes"}</span><div class="row"><b class="num">${wrong||"--"}</b><button class="qfix" ${wrong?"":"disabled"} onclick="Practice.fixQuran()">${ur?"ابھی ٹھیک کریں":"Fix Now"}</button></div></div></div>
+ ${last?`<p class="qsec">${ur?"وہیں سے شروع کریں":"Resume Learning"}</p><div class="qresume" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])" role="button"><div class="row"><b class="grow">${last[1]}</b><span>›</span></div><div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${lp}%"></i></div><b class="num">${lp}%</b></div></div>`:""}
+ ${SURAHS.map(card).join("")}</main>`},
+fixQuran(){const k=Object.keys(S.quranWrong)[0];if(!k)return;const[n,a]=k.split(":").map(Number);go("learn","quranAyah",[n,a])},
+quranSettings(n,a){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet" dir="ltr"><div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="mvclose" onclick="closeSheet()" aria-label="close">×</button></div>
+ <p class="mut">${ur?"رسم الخط":"Script"}</p><div class="row" style="gap:8px;justify-content:center">${[["indopak","Indo-Pak"],["uthmani","Uthmani"]].map(([k,l])=>`<button class="chip ${S.script===k?"on":""}" onclick="S.script='${k}';save();closeSheet();render()">${l}</button>`).join("")}</div>
+ <p class="mut">${ur?"ترجمے کی زبان":"Translation language"}</p><div class="row" style="gap:8px;justify-content:center">${[["ur","اردو"],["en","English"]].map(([k,l])=>`<button class="chip ${S.transLang===k?"on":""}" onclick="S.transLang='${k}';save();closeSheet();render()">${l}</button>`).join("")}</div>
+ <p class="mut">${ur?"حرف کا سائز":"Font size"} <b class="num">${S.font}%</b></p><input type="range" min="80" max="140" step="10" value="${S.font}" style="width:100%" onchange="S.font=+this.value;save();closeSheet();render()">
+ <button class="btn ghost" onclick="closeSheet()">${ur?"بند کریں":"Close"}</button></div></div>`},
 quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();QLab.preload();
- return `<main class="immersive learn-screen quran-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button>${attemptPill()}</div>
+ const prevS=n>1?`<button class="surahnav" onclick="go('learn','quranAyah',[${n-1},1])">« ${S.lang==="ur"?"پچھلی سورت":"PREV SURAH"}</button>`:`<span class="surahnav empty"></span>`;
+ const nextS=n<114?`<button class="surahnav" onclick="go('learn','quranAyah',[${n+1},1])">${S.lang==="ur"?"اگلی سورت":"NEXT SURAH"} »</button>`:`<span class="surahnav empty"></span>`;
+ return `<main class="immersive learn-screen quran-screen quran-big" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button>${attemptPill()}<button class="infobtn" aria-label="settings" onclick="Practice.quranSettings(${n},${a})">⚙</button></div>
  <div class="learnprogress"><i style="width:${a/s[3]*100}%"></i></div>
  <div class="card" id="ayahBox"><p class="mut">${t("loading")}</p></div>
  <div class="ayatnav"><button onclick="go('learn','quranAyah',[${n},${Math.max(1,a-1)}])" aria-label="previous">«</button><span>${S.lang==="ur"?"آیت":"Ayat"} <b class="num">${a}/${s[3]}</b></span><button onclick="go('learn','quranAyah',[${n},${Math.min(s[3],a+1)}])" aria-label="next">»</button></div>
- ${tipCard(quranTip())}
+ <div class="surahnavrow">${prevS}${nextS}</div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI"></div></main>`},
 async loadAyah(n,a){const box=document.getElementById("ayahBox");if(!box)return;try{const[v,tr]=await Promise.all([surahText(n),translation(n)]);const ay=v[a-1];const txt=S.script==="uthmani"?ay.text_uthmani:ay.text_indopak;box.classList.add("learncard","ayahlearn");
  const clean=String(txt).replace(/[\uE000-\uF8FF\u200E\u200F\u061C]/g,"").replace(/\u00a0/g," ");

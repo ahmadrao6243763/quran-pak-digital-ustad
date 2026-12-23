@@ -1860,3 +1860,46 @@ main.quran-screen{height:100dvh;min-height:0;overflow:hidden}
 body.dark .qoverall,body.dark .qstat,body.dark .qcard,body.dark .qcert,body.dark .qtile,body.dark .qchip{background:#071c26;border-color:#12384a;color:#e8f4f4}
 body.dark .qmed{color:#1fd0cc}body.dark .qnum{background:#0b2c3a;color:#e8f4f4}
 @media(min-width:700px){.qgrid{grid-template-columns:repeat(6,1fr)}}
+
+/* v78: Qaida/Quran takhti + buttons our teal/gold; big Quran practice */
+main.learn-screen{background:linear-gradient(180deg,#e3f4f4,#f7fbfb 45%);color:#07303a}
+body.dark main.learn-screen{background:linear-gradient(180deg,#0a2e3d,#04121a 55%);color:#f2f8f8}
+main.learn-screen .learncard{background:linear-gradient(180deg,#fffdf4,#fbf6ea);color:#07303a;border:1.5px solid #d69a36;border-bottom:6px solid #067577;border-radius:22px;box-shadow:0 8px 24px rgba(6,60,70,.12)}
+body.dark main.learn-screen .learncard{background:linear-gradient(180deg,#0d3444,#071c26);color:#f2f8f8;border-color:#d69a36;border-bottom-color:#1fd0cc}
+main.learn-screen .learnbig{color:#07303a}body.dark main.learn-screen .learnbig{color:#fff7d6}
+main.learn-screen .learnbig.ok{color:#159947}main.learn-screen .learnbig.bad{color:#c0392b}
+main.learn-screen .speakerbtn{background:#dff2f2;color:#067577;border:1.5px solid rgba(6,117,119,.4)}
+body.dark main.learn-screen .speakerbtn{background:#0b2c3a;color:#1fd0cc;border-color:rgba(31,208,204,.5)}
+.tipcard{background:#fffdf4;color:#07303a;border:1px solid rgba(214,154,54,.55)}
+body.dark .tipcard{background:#071c26;color:#f2f8f8;border-color:#14404c}
+.tipcard p{color:#37474f}body.dark .tipcard p{color:#cdeef3}
+.qaida-screen .choice{background:#fffdf4;color:#07303a;border:1.5px solid rgba(214,154,54,.6)}
+body.dark .qaida-screen .choice{background:#071c26;color:#fff7d6;border-color:#14404c}
+.qaida-screen .choice.sel{border:2px solid #067577;background:#dff2f2;box-shadow:0 6px 18px rgba(6,117,119,.22)}
+body.dark .qaida-screen .choice.sel{border-color:#1fd0cc;background:#0b3444;box-shadow:0 6px 18px rgba(31,208,204,.25)}
+main.learn-screen .bigmic{width:92px;height:92px;background:radial-gradient(circle at 50% 35%,#1fd0cc,#067577 65%,#0a4a52);color:#fff;border:3px solid #d69a36;box-shadow:0 10px 28px rgba(6,117,119,.45)}
+.recbar{background:#dff2f2;color:#07303a;border:1px solid rgba(6,117,119,.35)}
+body.dark .recbar{background:#0b2c3a;color:#f2f8f8;border-color:#14404c}
+.recwave i{background:#067577}body.dark .recwave i{background:#1fd0cc}
+.recbtns .btn{background:#fffdf4;color:#07303a;border:1px solid rgba(214,154,54,.6);border-radius:14px;padding:12px}
+body.dark .recbtns .btn{background:#071c26;color:#f2f8f8}
+.ayatnav button{border:1px solid rgba(6,117,119,.4);background:#dff2f2;color:#067577}
+body.dark .ayatnav button{background:#0b2c3a;color:#1fd0cc}
+.surahname{border-bottom:3px solid #d69a36}
+.myvoicepill{background:#dff2f2;color:#067577;border:1px solid rgba(6,117,119,.4)}
+body.dark .myvoicepill{background:#0b2c3a;color:#1fd0cc}
+.resultpill{border-color:rgba(214,154,54,.7)}
+/* Big full-screen Quran practice */
+main.quran-big{min-height:calc(100dvh - 70px);display:flex;flex-direction:column;gap:10px;padding:10px 12px 18px!important}
+.quran-big .ayahlearn{flex:1;display:flex;flex-direction:column;min-height:52dvh;margin:0;padding:38px 18px 14px}
+.quran-big .ayahlearn .quran{flex:1;overflow-y:auto;font-size:clamp(2.1rem,9vw,2.9rem);line-height:2.3;text-align:center;color:#0a6b4f}
+body.dark .quran-big .ayahlearn .quran{color:#7fe8c9}
+.quran-big .ayah-trans{font-size:1.08rem;line-height:2;text-align:center;color:#37474f;margin:10px 0 4px}
+body.dark .quran-big .ayah-trans{color:#cdeef3}
+.quran-big .ayah-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.surahnavrow{display:flex;justify-content:space-between;gap:10px}
+.surahnav{flex:1;padding:9px;border-radius:99px;border:1px solid rgba(214,154,54,.7);background:#fbf6ea;color:#8a5f0d;font-weight:700;font-size:.8rem;letter-spacing:.04em;cursor:pointer}
+body.dark .surahnav{background:#071c26;color:#ffe9b0}
+.surahnav.empty{visibility:hidden}
+.quran-big .bigmic{width:96px;height:96px}
+@media(max-height:700px){.quran-big .ayahlearn{min-height:44dvh}.quran-big .ayahlearn .quran{font-size:clamp(1.7rem,8vw,2.2rem);line-height:2.1}.quran-big .bigmic{width:76px;height:76px}}
