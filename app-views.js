@@ -6,6 +6,21 @@ async function installApp(){if(matchMedia("(display-mode: standalone)").matches|
 const ADHKAR=["سُبْحَانَ ٱللَّٰهِ","ٱلْحَمْدُ لِلَّٰهِ","ٱللَّٰهُ أَكْبَرُ","لَا إِلَٰهَ إِلَّا ٱللَّٰهُ","أَسْتَغْفِرُ ٱللَّٰهَ","سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ","ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ"];
 const EVENTS=[[1,1,"ہجری نیا سال"],[1,10,"یومِ عاشورہ"],[3,12,"میلاد النبی ﷺ"],[7,27,"شبِ معراج"],[8,15,"شبِ برات"],[9,1,"رمضان شروع"],[9,17,"یومِ بدر"],[9,27,"لیلۃ القدر"],[10,1,"عید الفطر"],[12,9,"یومِ عرفہ"],[12,10,"عید الاضحیٰ"]];
 function tajweed(txt){return txt.replace(/([ٰٓ])/g,'<span style="color:#2563EB">$1</span>').replace(/(ّ)/g,'<span style="color:#EA580C">$1</span>').replace(/(ْ)/g,'<span style="color:#DC2626">$1</span>')}
+const DUAS=[
+["کھانے سے پہلے","بِسْمِ اللّٰهِ وَعَلٰى بَرَكَةِ اللّٰهِ","اللہ کے نام سے اور اللہ کی برکت پر (کھاتا ہوں)"],
+["کھانے کے بعد","اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ","تمام تعریفیں اللہ کے لیے جس نے ہمیں کھلایا پلایا اور مسلمان بنایا"],
+["سونے سے پہلے","اَللّٰهُمَّ بِاسْمِكَ أَمُوْتُ وَأَحْيَا","اے اللہ! تیرے نام سے مرتا اور جیتا ہوں"],
+["جاگنے پر","اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ","تمام تعریفیں اللہ کے لیے جس نے ہمیں موت کے بعد زندگی دی اور اسی کی طرف اٹھنا ہے"],
+["گھر سے نکلتے وقت","بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ","اللہ کے نام سے، میں نے اللہ پر بھروسا کیا، گناہ سے بچنے اور نیکی کی طاقت اللہ ہی سے ہے"],
+["گھر میں داخل ہوتے وقت","بِسْمِ اللّٰهِ وَلَجْنَا وَبِسْمِ اللّٰهِ خَرَجْنَا وَعَلٰى رَبِّنَا تَوَكَّلْنَا","اللہ کے نام سے ہم داخل ہوئے اور اللہ کے نام سے نکلے اور اپنے رب پر بھروسا کیا"],
+["مسجد میں داخل ہوتے وقت","اَللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ","اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے"],
+["مسجد سے نکلتے وقت","اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنْ فَضْلِكَ","اے اللہ! میں تجھ سے تیرے فضل کا سوال کرتا ہوں"],
+["بیت الخلا جانے سے پہلے","اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ","اے اللہ! میں خبیث جنوں اور جنیوں سے تیری پناہ چاہتا ہوں"],
+["بیت الخلا سے نکل کر","غُفْرَانَكَ","اے اللہ! میں تیری بخشش چاہتا ہوں"],
+["چھینک آنے پر","اَلْحَمْدُ لِلّٰهِ","تمام تعریفیں اللہ کے لیے ہیں"],
+["علم میں اضافے کی دعا","رَبِّ زِدْنِيْ عِلْمًا","اے میرے رب! میرے علم میں اضافہ فرما"],
+["والدین کے لیے دعا","رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا","اے میرے رب! ان دونوں پر رحم فرما جیسا انہوں نے بچپن میں مجھے پالا"],
+["سفر کی دعا","سُبْحَانَ الَّذِيْ سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِيْنَ","پاک ہے وہ ذات جس نے اسے ہمارے لیے مسخر کیا اور ہم اسے قابو میں لانے والے نہ تھے"]];
 const Views={
 dispatch(){const{tab,view,arg}=route;
  if(view==="qaida")return Practice.qaidaHome();
@@ -35,7 +50,7 @@ after(){const{view,arg}=route;
 name(){return S.user?S.user.name:t("guest")},
 home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
  return `<main class="home"><div class="row homehead"><span class="avatar">${icon("user")}</span><div class="grow"><h2 style="font-size:1.25rem">${esc(this.name())}</h2><div class="mut small homedate"><bdi class="num" dir="ltr">${today}</bdi><span aria-hidden="true">·</span><bdi>${hijri()}</bdi></div></div><span class="pill">${icon("star","icon")} <span class="num">${S.points}</span></span><button class="btn ghost sm" style="border-radius:50%;width:42px;height:42px;padding:0" onclick="toast('${S.lang==="ur"?"کوئی اطلاع نہیں":"No notifications"}')">${icon("bell")}</button></div>
- <div class="search">${icon("search")}<input id="homeSearch" placeholder="${t("search")}" onkeydown="if(event.key==='Enter')Views.doSearch()"><button class="btn sm" onclick="Views.doSearch()">${S.lang==="ur"?"تلاش":"Search"}</button></div>
+ <div class="searchwrap"><div class="search">${icon("search")}<input id="homeSearch" autocomplete="off" placeholder="${S.lang==="ur"?"سورت، پارہ، قاعدہ، تسبیح تلاش کریں…":"Search surah, juzz, qaida, tasbih…"}" oninput="Views.searchInput(this,'homeResults')" onfocus="Views.searchInput(this,'homeResults')" onkeydown="Views.searchKey(event,'homeResults')"><button type="button" class="micbtn" onclick="Views.voiceSearch('homeSearch','homeResults',this)" aria-label="${S.lang==="ur"?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button><button class="btn sm" onclick="Views.doSearch()">${S.lang==="ur"?"تلاش":"Search"}</button></div><div id="homeResults" class="searchresults"></div></div>
  <div class="hero"><div class="art">${heroArt()}</div><div class="txt"><h1><span>${S.lang==="ur"?"قرآن پاک":"Quran Pak"}</span><span>${S.lang==="ur"?"ڈیجیٹل استاد":"Digital Ustad"}</span></h1><div class="tag">${t("tag")}</div></div></div>
  <div class="card row nextprayer" id="nextPrayer" onclick="go('ibadaat','prayer')" style="cursor:pointer"><span class="iconchip">${artTile("prayer")}</span><div class="grow"><div class="mut small">${t("nextPrayer")}</div><b id="npName">${t("loading")}</b><div class="bar"><i id="npBar" style="width:0%"></i></div><div class="mut small" id="npLeft"></div></div><b class="num" id="npTime" style="font-size:1.3rem"></b></div>
  <div class="tiles"><button class="tile" onclick="go('learn','qaida')"><span class="tile-pic">${bookOpen()}</span><span class="tile-txt"><h3>${t("qaida")}</h3></span></button>
@@ -103,7 +118,101 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   S.notif={...(S.notif||{}),daily:!!d.on};S.reminder=d.time||"07:00";S.reminderDays=[...d.days];this._remDraft=null;save();
   toast(S.lang==="ur"?"یاد دہانی محفوظ ہو گئی":"Reminder saved");go("learn")},
 
-doSearch(){const q=document.getElementById("homeSearch").value.trim().toLowerCase();const s=SURAHS.find(x=>x[1].toLowerCase().includes(q)||x[2].includes(q)||x[0]==q);if(s)go("read","mushaf",s[0]);else toast(S.lang==="ur"?"سورت نہیں ملی":"Surah not found")},
+normQ(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ةه]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim()},
+searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push({title,sub,keys,act});
+ SURAHS.forEach(s=>{const bare=s[1].replace(/^(Al|An|Ar|As|Ash|At|Az|Adh|Ali)\s*-?\s*/i,"");
+  add((ur?"سورۃ ":"Surah ")+s[1]+" · "+s[2],(ur?"سورت نمبر ":"Surah ")+s[0]+" · "+s[3]+" "+t("ayahs"),
+   [s[1],s[2],bare,"surah "+s[0],"surat "+s[0],"سورت "+s[0],"سورہ "+s[2],"سورۃ "+s[2],String(s[0])],
+   ()=>go("read","mushaf",s[0]))});
+ this.juzzData().forEach(j=>add((ur?"پارہ ":"Juzz ")+j.no+" · "+(ur?j.ar:j.en),
+   (ur?"سورۃ ":"Surah ")+SURAHS[j.start[0]-1][1]+" · "+(ur?"آیت ":"Ayah ")+j.start[1],
+   [j.en,j.ar,"juzz "+j.no,"juz "+j.no,"para "+j.no,"parah "+j.no,"پارہ "+j.no,"جز "+j.no,String(j.no)],
+   ()=>go("read","mushaf",[j.start[0],j.start[1]])));
+ if(typeof QAIDA!=="undefined")QAIDA.forEach(l=>add((ur?"قاعدہ سبق ":"Qaida lesson ")+l.id+" · "+(ur?l.ur:l.en),ur?"نورانی قاعدہ":"Noorani Qaida",
+   [l.ur,l.en,"qaida "+l.id,"qaaida "+l.id,"lesson "+l.id,"sabq "+l.id,"سبق "+l.id,"قاعدہ "+l.ur],()=>go("learn","qaidaIntro",l.id)));
+ if(typeof LETTERS!=="undefined")LETTERS.forEach(x=>add((ur?"حرف ":"Letter ")+x[0]+" · "+x[1],ur?"قاعدہ سبق 1":"Qaida lesson 1",
+   [x[0],x[1],x[2]||"",x[3],"حرف "+x[1],"حرف "+x[0],"letter "+(x[2]||"")],()=>go("learn","qaidaLesson",[1,LETTERS.indexOf(x)])));
+ const F=[
+  [ur?"تسبیح":"Tasbih","tasbih tasbeeh ذکر اذکار سبحان الحمد",()=>go("ibadaat","tasbih",0)],
+  [ur?"دعائیں و اذکار":"Duas","dua duain دعا دعائیں اذکار azkar adhkar",()=>go("ibadaat","duas")],
+  [ur?"نماز کے اوقات":"Prayer Times","prayer namaz نماز اوقات اذان adhan فجر ظہر عصر مغرب عشا fajr dhuhr asr maghrib isha",()=>go("ibadaat","prayer")],
+  [ur?"قبلہ":"Qibla","qibla kibla قبلہ سمت compass کمپاس کعبہ kaaba",()=>go("ibadaat","qibla")],
+  [ur?"اسلامی کیلنڈر":"Islamic Calendar","calendar calender کیلنڈر ہجری hijri تاریخ date رمضان عید",()=>go("ibadaat","calendar")],
+  [ur?"استاد":"Teacher","teacher ustad استاد استانی معلم",()=>go("learn","teachers")],
+  [ur?"ترتیبات":"Settings","settings setting ترتیبات زبان language دن رات theme dark light",()=>go("settings")],
+  [ur?"پیش رفت":"Progress","progress پیش رفت پوائنٹس points تمغے badges",()=>go("progress")],
+  [ur?"میرا سلسلہ":"My Streak","streak سلسلہ silsila",()=>go("learn","streak",0)],
+  [ur?"روزانہ یاد دہانی":"Daily Reminders","reminder یاد دہانی alarm الارم notification اطلاع",()=>go("learn","reminder")],
+  [ur?"نورانی قاعدہ":"Noorani Qaida","qaida qaaida قاعدہ نورانی حروف alphabets",()=>go("learn","qaida")],
+  [ur?"قرآن مجید پڑھیں":"Read Quran","quran kuran قرآن پڑھنا reading تلاوت recitation",()=>go("read")],
+  [ur?"قرآن سیکھیں":"Learn Quran","learn quran قرآن سیکھیں آیت سیکھیں",()=>go("learn","quran")],
+  [ur?"عبادات":"Ibadaat","ibadaat ibadat عبادات عبادت worship",()=>go("ibadaat")],
+  [ur?"سیکھیں":"Learning","learning learn سیکھیں seekhna home گھر فرنٹ",()=>go("learn")],
+  [ur?"پسندیدہ سورتیں":"Favourite Surahs","favourite favorite پسندیدہ دل heart",()=>{this._favOnly=true;this._readTab="surah";go("read")}],
+  [ur?"حساب":"Account","account حساب login داخل sign in رجسٹر",()=>go("settings","account")],
+  [ur?"قاری منتخب کریں":"Select Reciter","qari reciter قاری تلاوت آواز voice",()=>{go("read");setTimeout(()=>this.qariSheet(),60)}]];
+ F.forEach(([title,keys,act])=>add(title,ur?"ویب سائٹ":"Website",[title,keys],act));
+ DUAS.forEach((d,i)=>add(d[0],ur?"دعا":"Dua",[d[0],d[1],d[2],"دعا "+d[0]],()=>{go("ibadaat","duas");setTimeout(()=>{const inp=document.getElementById("duaSearch");if(inp)inp.value=d[0];this.filterDuas(d[0])},60)}));
+ ADHKAR.forEach((d,i)=>add(d,ur?"تسبیح":"Tasbih",[d,"تسبیح ذکر"],()=>go("ibadaat","tasbih",i)));
+ EVENTS.forEach(e=>add(e[2],ur?"اسلامی کیلنڈر":"Islamic Calendar",[e[2]],()=>go("ibadaat","calendar")));
+ if(typeof QARIS!=="undefined")QARIS.forEach((q,i)=>add(ur?q[1]:q[2],ur?"قاری":"Reciter",[q[1],q[2],"قاری "+q[1]],()=>{S.qari=i;save();go("read");toast(ur?q[1]:q[2])}));
+ return E},
+searchResults(raw){let q=this.normQ(raw);if(!q)return[];
+ const m=q.match(/^(\d{1,3})\s+(\d{1,3})$/);
+ let ayahEntry=null;
+ if(m){const n=+m[1],a=+m[2];if(SURAHS[n-1]&&a>=1&&a<=SURAHS[n-1][3])
+  ayahEntry={title:(S.lang==="ur"?"سورۃ ":"Surah ")+SURAHS[n-1][1]+" · "+(S.lang==="ur"?"آیت ":"Ayah ")+a,sub:"",keys:[],act:()=>go("read","mushaf",[n,a]),score:1000}}
+ const wantJuzz=/^(juzz|juz|para|parah|پارہ|جز)(\s|$)/.test(q),wantSurah=/^(surah|surat|سورت|سورہ|سورۃ)(\s|$)/.test(q),wantQaida=/^(qaida|qaaida|قاعدہ|lesson|sabq|سبق)(\s|$)/.test(q);
+ q=q.replace(/^(surah|surat|سورت|سورہ|سورۃ|juzz|juz|para|parah|پارہ|جز|lesson|sabq|سبق|qaida|qaaida|قاعدہ|kholo|open|search|talash|تلاش|dikhao|show)\s+/,"").trim()||q;
+ const toks=q.split(" ").filter(Boolean);
+ const scored=this.searchIndex().map(e=>{let best=0;
+  for(const k0 of e.keys){const k=this.normQ(k0);if(!k)continue;
+   if(k===q)best=Math.max(best,100);
+   else if(k.split(" ").includes(q))best=Math.max(best,90);
+   else if(k.startsWith(q))best=Math.max(best,80);
+   else if(q.length>1&&k.includes(q))best=Math.max(best,60);
+   else if(toks.length>1&&toks.every(tk=>k.includes(tk)))best=Math.max(best,50);
+   else if(toks.some(tk=>tk.length>2&&k.split(" ").some(w=>w.startsWith(tk))))best=Math.max(best,30)}
+  if(wantJuzz&&/^(پارہ|Juzz)/.test(e.title))best+=40;
+  if(wantSurah&&/^(سورۃ|Surah)/.test(e.title))best+=40;
+  if(wantQaida&&/\d/.test(q)&&/^(قاعدہ سبق|Qaida lesson)/.test(e.title))best+=60;
+  return{...e,score:best}}).filter(e=>e.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
+ return ayahEntry?[ayahEntry,...scored]:scored},
+searchInput(inp,resId){const box=document.getElementById(resId);if(!box)return;
+ const q=inp.value.trim();if(!q){box.innerHTML="";this._searchActs=[];return}
+ const res=this.searchResults(q);this._searchActs=res.map(r=>r.act);
+ box.innerHTML=res.length?res.map((r,i)=>`<button type="button" class="searchitem" onclick="Views.searchGo(${i})">${icon("search")}<span class="grow"><b>${esc(r.title)}</b>${r.sub?`<span class="mut small">${esc(r.sub)}</span>`:""}</span><span class="chev">›</span></button>`).join("")
+  :`<div class="searchitem none">${S.lang==="ur"?"کچھ نہیں ملا — سورت، پارہ یا تسبیح لکھ کر دیکھیں":"Nothing found — try a surah, juzz or tasbih"}</div>`},
+searchGo(i){const act=(this._searchActs||[])[i];document.querySelectorAll(".searchresults").forEach(b=>b.innerHTML="");if(act)act()},
+searchKey(ev,resId){if(ev.key==="Enter"){ev.preventDefault();const res=this.searchResults(ev.target.value);
+  if(res.length){this._searchActs=res.map(r=>r.act);this.searchGo(0)}
+  else toast(S.lang==="ur"?"کچھ نہیں ملا":"Nothing found")}
+ if(ev.key==="Escape"){const b=document.getElementById(resId);if(b)b.innerHTML=""}},
+doSearch(){const inp=document.getElementById("homeSearch");if(!inp)return;
+ const res=this.searchResults(inp.value);
+ if(res.length){this._searchActs=res.map(r=>r.act);this.searchGo(0)}
+ else toast(S.lang==="ur"?"کچھ نہیں ملا — سورت، پارہ یا تسبیح لکھیں":"Nothing found")},
+voiceSearch(inpId,resId,btn){const ur=S.lang==="ur";
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast(ur?"اس براؤزر میں بول کر تلاش نہیں چلتی، لکھ کر تلاش کریں":"Voice search is not supported in this browser, please type");return}
+ try{const rec=new SR();rec.lang=ur?"ur-PK":"en-US";rec.interimResults=false;rec.maxAlternatives=3;
+  if(btn)btn.classList.add("listening");
+  toast(ur?"بولیں… سن رہا ہوں":"Speak… listening");
+  rec.onresult=e=>{if(btn)btn.classList.remove("listening");
+   const txt=e.results[0][0].transcript.trim();const inp=document.getElementById(inpId);
+   if(inp){inp.value=txt;this.searchInput(inp,resId);
+    if(inpId==="readSearch")this.filterSurahs(txt);
+    if(inpId==="duaSearch")this.filterDuas(txt)}
+   const res=this.searchResults(txt);
+   if(res.length&&res[0].score>=80){this._searchActs=res.map(r=>r.act);setTimeout(()=>this.searchGo(0),350)}
+   else if(!res.length)toast(ur?"سمجھ نہیں آیا، دوبارہ بولیں یا لکھیں":"Did not understand, speak again or type")};
+  rec.onerror=e=>{if(btn)btn.classList.remove("listening");
+   toast(e.error==="not-allowed"||e.error==="service-not-allowed"
+    ?(ur?"مائک کی اجازت دیں، پھر بول کر تلاش کریں":"Allow microphone permission, then try voice search")
+    :(ur?"آواز نہیں آئی، دوبارہ بولیں یا لکھ کر تلاش کریں":"No voice heard, speak again or type to search"))};
+  rec.onend=()=>{if(btn)btn.classList.remove("listening")};
+  rec.start()}catch(e){if(btn)btn.classList.remove("listening");
+   toast(ur?"بول کر تلاش نہیں چل سکی، لکھ کر تلاش کریں":"Voice search could not start, please type")}},
 async loadVerse(id){const box=document.getElementById(id);if(!box)return;const day=Math.floor(Date.now()/864e5);const refs=[[17,9],[2,152],[94,6],[65,3],[40,60],[14,7],[2,286]];const[n,a]=refs[day%refs.length];
  try{const[v,tr]=await Promise.all([surahText(n),translation(n)]);box.innerHTML=`${corner("c-tl")}${corner("c-tr")}${corner("c-bl")}${corner("c-br")}<div style="text-align:center"><span class="pill">${t("verse")}</span><div class="quran">${waqf(S.script==="uthmani"?v[a-1].text_uthmani:v[a-1].text_indopak)}</div><p>${esc(tr[a-1].text)}</p><span class="pill"><bdi>${S.lang==="ur"?"سورۃ "+SURAHS[n-1][2]:SURAHS[n-1][1]}</bdi> <span aria-hidden="true">·</span> ${S.lang==="ur"?"آیت":"Ayah"} <span class="num">${a}</span></span> <button class="btn sm" onclick="go('learn','quranAyah',[${n},${a}])">${t("learnAyat")}</button></div>`}catch(e){box.innerHTML=`<p>${t("offline")}</p>`}},
 prayerState(tm){const names=[["Fajr","فجر"],["Sunrise","طلوع آفتاب"],["Dhuhr","ظہر"],["Asr","عصر"],["Maghrib","مغرب"],["Isha","عشا"]];const now=new Date();let cur="Isha",next=null;
@@ -145,15 +254,19 @@ reading(){const ur=S.lang==="ur";const tab=this._readTab||"surah";
  return `<main class="readhome"><div class="row readhead"><h2 class="grow">${ur?"قرآن":"Quran"}</h2>
  <button class="ricon" onclick="document.getElementById('readSearch').focus()" aria-label="${ur?"تلاش":"Search"}">${icon("search")}</button>
  <button class="ricon ${this._favOnly?"fav":""}" onclick="Views._favOnly=!Views._favOnly;render()" aria-label="${ur?"پسندیدہ":"Favourites"}">${icon("heart")}</button></div>
- <div class="search"><input id="readSearch" placeholder="${t("search")}" oninput="Views.filterSurahs(this.value)"></div>
+ <div class="searchwrap"><div class="search">${icon("search")}<input id="readSearch" autocomplete="off" placeholder="${S.lang==="ur"?"سورت یا پارے کا نام لکھیں…":"Type surah or juzz name…"}" oninput="Views.filterSurahs(this.value);Views.searchInput(this,'readResults')" onfocus="Views.searchInput(this,'readResults')" onkeydown="Views.searchKey(event,'readResults')"><button type="button" class="micbtn" onclick="Views.voiceSearch('readSearch','readResults',this)" aria-label="${S.lang==="ur"?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="readResults" class="searchresults"></div></div>
  <div class="row readtabs"><button class="rtab ${tab==="surah"?"on":""}" onclick="Views._readTab='surah';render()">${ur?"سورت":"Surah"}</button>
  <button class="rtab ${tab==="juzz"?"on":""}" onclick="Views._readTab='juzz';render()">${ur?"پارہ":"Juzz"}</button>
  <span class="grow"></span>
  <button class="qarisel" onclick="Views.qariSheet()" aria-label="${ur?"قاری منتخب کریں":"Select reciter"}"><span class="qariava" style="overflow:hidden;padding:0"><img src="assets/art/qari-${QARIS[S.qari][4]}.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span><span class="qarichev">⌄</span></button></div>
  <div id="surahList">${list||`<div class="card">${ur?"ابھی کوئی پسندیدہ سورت نہیں":"No favourite surah yet"}</div>`}</div></main>`},
-filterSurahs(q){q=q.trim().toLowerCase();const box=document.getElementById("surahList");if(!box)return;
- if(this._readTab==="juzz"){box.innerHTML=this.juzzData().filter(j=>!q||j.en.toLowerCase().includes(q)||j.ar.includes(q)||j.no==q).map(j=>this.juzzCard(j)).join("");return}
- box.innerHTML=SURAHS.filter(s=>(!this._favOnly||S.favs.includes(s[0]))&&(!q||s[1].toLowerCase().includes(q)||s[2].includes(q)||s[0]==q)).map(s=>this.surahCardNew(s)).join("")},
+filterSurahs(q){const box=document.getElementById("surahList");if(!box)return;
+ const nq=this.normQ(q).replace(/^(surah|surat|سورت|سورہ|سورۃ|juzz|juz|para|parah|پارہ|جز)\s+/,"");
+ const hit=(...ks)=>!nq||ks.some(k=>{const nk=this.normQ(k);return nk.includes(nq)||nq.split(" ").every(tk=>nk.includes(tk))});
+ if(this._readTab==="juzz"){const list=this.juzzData().filter(j=>hit(j.en,j.ar,String(j.no)));
+  box.innerHTML=list.length?list.map(j=>this.juzzCard(j)).join(""):`<div class="card">${S.lang==="ur"?"پارہ نہیں ملا":"Juzz not found"}</div>`;return}
+ const list=SURAHS.filter(s=>(!this._favOnly||S.favs.includes(s[0]))&&hit(s[1],s[2],s[1].replace(/^(Al|An|Ar|As|Ash|At|Az|Adh|Ali)\s*-?\s*/i,""),String(s[0])));
+ box.innerHTML=list.length?list.map(s=>this.surahCardNew(s)).join(""):`<div class="card">${S.lang==="ur"?"سورت نہیں ملی":"Surah not found"}</div>`},
 async downloadSurah(n){const ur=S.lang==="ur";toast(ur?"ڈاؤن لوڈ شروع ہو رہا ہے…":"Download starting…");
  try{const r=await fetch(`https://cdn.islamic.network/quran/audio-surah/128/${QARIS[S.qari][0]}/${n}.mp3`);if(!r.ok)throw 0;
   const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`surah-${n}.mp3`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -273,9 +386,9 @@ tasbih(){const cur=route.arg||0,dhikr=ADHKAR[cur];let count=Math.floor(Number(S.
 tapTasbih(i){const d=ADHKAR[i];S.tasbih[d]=(S.tasbih[d]||0)+1;if(navigator.vibrate)navigator.vibrate(15);save();render()},
 tasbihReset(i){S.tasbih[ADHKAR[i]]=0;save();render()},
 duas(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('ibadaat')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"دعائیں و اذکار":"Duas"}</h2></div>
- <div class="card duashero"><span class="ibart">${artTile("duas")}</span><div><h3>${S.lang==="ur"?"روزمرہ کی مسنون دعائیں":"Daily duas"}</h3><p class="mut small">${S.lang==="ur"?"عربی دعا اور اردو مفہوم کے ساتھ":"Arabic with Urdu meaning"}</p></div></div><div class="search">${icon("search")}<input placeholder="${S.lang==="ur"?"دعا تلاش کریں":"Search dua"}" oninput="Views.filterDuas(this.value)"></div><div id="duaList">${this.duaCards(DUAS)}</div></main>`},
+ <div class="card duashero"><span class="ibart">${artTile("duas")}</span><div><h3>${S.lang==="ur"?"روزمرہ کی مسنون دعائیں":"Daily duas"}</h3><p class="mut small">${S.lang==="ur"?"عربی دعا اور اردو مفہوم کے ساتھ":"Arabic with Urdu meaning"}</p></div></div><div class="searchwrap"><div class="search">${icon("search")}<input id="duaSearch" autocomplete="off" placeholder="${S.lang==="ur"?"دعا یا کوئی بھی چیز تلاش کریں…":"Search dua or anything…"}" oninput="Views.filterDuas(this.value);Views.searchInput(this,'duaResults')" onfocus="Views.searchInput(this,'duaResults')" onkeydown="Views.searchKey(event,'duaResults')"><button type="button" class="micbtn" onclick="Views.voiceSearch('duaSearch','duaResults',this)" aria-label="${S.lang==="ur"?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="duaResults" class="searchresults"></div></div><div id="duaList">${this.duaCards(DUAS)}</div></main>`},
 duaCards(list){return list.length?list.map((d,i)=>`<div class="card duacard">${corner("c-tl")}${corner("c-tr")}<div class="row"><span class="medal duamedal">${icon("hands")}</span><span class="pill">${d[0]}</span><span class="mut small num">${i+1}/${list.length}</span></div><div class="quran" style="font-size:1.55rem">${d[1]}</div><p style="text-align:center">${d[2]}</p></div>`).join(""):`<div class="card" style="text-align:center">${artTile("duas")}<p>${S.lang==="ur"?"دعا نہیں ملی":"No dua found"}</p></div>`},
-filterDuas(q){document.getElementById("duaList").innerHTML=this.duaCards(DUAS.filter(d=>d.join(" ").includes(q)))},
+filterDuas(q){const nq=this.normQ(q);const box=document.getElementById("duaList");if(box)box.innerHTML=this.duaCards(DUAS.filter(d=>!nq||this.normQ(d.join(" ")).includes(nq)))},
 calendar(){const parts=d=>{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d);const g=n=>+p.find(x=>x.type===n).value;return{d:g("day"),m:g("month"),y:g("year")}};
  const now=new Date(),cur=parts(now);let first=null;for(let o=-40;o<=40;o++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),p=parts(d);if(p.y===cur.y&&p.m===cur.m&&p.d===1){first=d;break}}
  let cells="",days=0;if(first){const start=first.getDay();for(let i=0;i<start;i++)cells+=`<span class="calcell empty"></span>`;for(let i=0;i<31;i++){const d=new Date(first.getFullYear(),first.getMonth(),first.getDate()+i),p=parts(d);if(p.m!==cur.m||p.y!==cur.y)break;days++;const ev=EVENTS.find(e=>e[0]===cur.m&&e[1]===p.d);const today=d.toDateString()===now.toDateString();cells+=`<span class="calcell ${today?"today":""} ${ev?"event":""}" title="${ev?esc(ev[2]):""}"><span class="num" dir="ltr">${p.d}</span>${ev?`<i></i>`:""}</span>`}}

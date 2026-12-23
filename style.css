@@ -1539,3 +1539,14 @@ body.en .fp-titlestrip{padding:8px 12px}
 .fp-controls button{width:46px;height:46px}
 .fp-controls .fp-play{width:62px;height:62px}
 @media(max-height:700px){.fp-banner>img{max-height:15dvh}.fp-body .fp-photo{width:104px;height:104px}.fp-titlestrip{font-size:1rem}.fp-ayahcard p{font-size:1.3rem}}
+/* universal search + voice */
+.searchwrap{position:relative}
+.searchresults{position:absolute;top:calc(100% - 6px);inset-inline:0;z-index:60;display:flex;flex-direction:column;gap:6px}
+.searchresults:empty{display:none}
+.searchitem{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card);color:inherit;border:1.5px solid rgba(185,138,46,.55);border-radius:16px;padding:10px 14px;box-shadow:0 12px 28px rgba(7,60,70,.22);cursor:pointer;font:inherit}
+.searchitem .grow{display:flex;flex-direction:column;min-width:0}
+.searchitem.none{cursor:default;justify-content:center}
+.micbtn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(185,138,46,.65);background:linear-gradient(145deg,var(--teal,#0E7C86),#07334A);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.micbtn svg{width:20px;height:20px}
+.micbtn.listening{background:linear-gradient(145deg,#D64545,#8A1F1F);animation:micpulse 1s ease-in-out infinite}
+@keyframes micpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
