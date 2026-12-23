@@ -1684,3 +1684,33 @@ body.dark .ayatnav{color:#b0bec5}
 .resultSheet .row .btn.ghost{background:#fff;color:#5e35b1;border:1.5px solid rgba(123,92,201,.5)}
 .resultSheet .row .btn:not(.ghost){background:#6d3fc0;color:#fff}
 @media(max-height:700px){.qaida-screen .learnbig{font-size:3.8rem}.qaida-screen .choice{min-height:68px;font-size:1.9rem;padding:10px 4px}main.learn-screen .bigmic{width:68px;height:68px}.quran-screen .ayahlearn{min-height:38dvh}}
+
+/* v66 Quran learning: green word spans inside card, long ayat scrolls in card, mic always visible */
+main.quran-screen{height:100dvh;min-height:0;overflow:hidden}
+.quran-screen .ayahlearn{flex:1 1 auto;min-height:0;overflow:hidden}
+.quran-screen .ayahlearn .quran{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;scrollbar-width:thin;padding-inline:2px}
+.quran-screen .ayah-trans{flex:0 1 auto;max-height:22dvh;overflow-y:auto;scrollbar-width:thin}
+.quran-screen .ayah-bottom,.quran-screen .ayatnav,main.quran-screen .recUI{flex:0 0 auto}
+.quran-screen .ayahword{color:#159947}
+.quran-screen .ayahword .waqf{color:inherit}
+.quran-screen .ayahword.ok{background:rgba(53,199,89,.16)}
+@media(max-height:700px){.quran-screen .ayahlearn{min-height:0}.quran-screen .ayahlearn .quran{font-size:clamp(1.55rem,7vw,2rem);line-height:2}}
+
+/* ===== v67 Qaida letters full glyph, not cut/flat =====
+   Amiri Quran has a very large ascender gap: at the same size its ink
+   sits far below the line box, so initial forms (جـ حـ عـ) looked flat
+   and cut in the card and choice boxes. Scheherazade New / Amiri ink
+   fills the line box. Smaller size + line-height >=1.7 + padding +
+   overflow visible keeps every letter/shape whole inside its card. */
+.qaida-screen .learnbig,.qaida-screen .choice,.lbox .L,.arch .big,.introgrid b,.resultGlyph{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-weight:700;overflow:visible}
+.qaida-card,.qaida-main{overflow:visible}
+.qaida-main{align-items:center}
+.qaida-screen .learnbig{font-size:clamp(3.4rem,14.5vw,4.6rem);line-height:1.9;padding:.14em .1em .22em;display:flex;align-items:center;justify-content:center;min-height:1.9em;max-width:100%}
+.qaida-screen .choice{font-size:1.95rem;line-height:1.9;min-height:104px;padding:12px 4px 16px;display:grid;place-items:center}
+.lbox{overflow:visible;padding:12px 3px 14px}
+.lbox .L{font-size:1.9rem;line-height:1.75;padding:.1em 0 .16em;display:block}
+.arch .big{line-height:1.75;padding:.14em .1em .22em}
+.introgrid b{font-size:1.7rem;line-height:1.75;padding:.08em 0 .14em;display:block;overflow:visible}
+.resultGlyph{line-height:1.85;padding:.1em .1em .18em}
+.resultSheet .scanbox{line-height:1.95;padding:10px 6px 16px;overflow:visible}
+@media(max-height:700px){.qaida-screen .learnbig{font-size:3.1rem;line-height:1.7}.qaida-screen .choice{min-height:80px;font-size:1.7rem;line-height:1.7;padding:8px 4px 12px}}
