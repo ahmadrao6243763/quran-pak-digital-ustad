@@ -1305,3 +1305,11 @@ body.dark .streakcell.today em{color:#2BD9E8}
 .switch.on{background:#0E9F8A;border-color:transparent}
 .switch.on i{transform:translateX(26px)}
 [dir="rtl"] .switch.on i{transform:translateX(-26px)}
+
+/* ===== v46 home tiles: name only, a little smaller, equal ===== */
+main.home .tiles .tile{grid-template-rows:88px auto;padding:6px}
+main.home .tiles .tile-pic{height:88px}
+main.home .tiles .tile-pic img{max-height:88px}
+main.home .tiles .tile-txt{padding:2px 4px 4px}
+main.home .tiles .tile-txt .sub{display:none!important}
+@media(max-width:390px){main.home .tiles .tile{grid-template-rows:80px auto}main.home .tiles .tile-pic{height:80px}main.home .tiles .tile-pic img{max-height:80px}}
