@@ -1400,3 +1400,44 @@ body.en .rtoggle.on i{transform:translateX(22px)}
 .player .pprog{display:none!important}
 .player .ptime{display:none!important}
 @media(max-width:390px){.rcard-ar{font-size:1.3rem}.rpill{padding:10px 16px}.rtab{padding:9px 18px}}
+
+/* ===== v51 Reading fix: place pictures, slim player, settings alignment ===== */
+.rcard .placecol{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:68px!important;min-width:68px!important;max-width:68px!important;flex:0 0 68px!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;box-sizing:border-box!important}
+.rcard .placepic{position:relative!important;display:block!important;width:68px!important;height:68px!important;flex:0 0 68px!important;overflow:hidden!important;border-radius:12px!important;border:1.5px solid var(--gold)!important;box-sizing:border-box!important;background:linear-gradient(150deg,#1595A3,#06283D)}
+.rcard .placepic img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;border:0!important}
+.rcard .placeno{position:absolute!important;top:3px!important;inset-inline-end:3px!important;z-index:3;background:rgba(7,24,43,.85);color:#FFE3A3;border-radius:99px;padding:0 7px;font-size:.72rem;line-height:1.6}
+.rcard .placebadge{display:flex!important;align-items:center!important;justify-content:center!important;width:68px!important;min-width:68px!important;max-width:68px!important;height:30px!important;min-height:30px!important;margin-top:4px!important;padding:0 2px!important;box-sizing:border-box!important;background:#07303a!important;color:#FFE9B0!important;border:1px solid rgba(212,169,78,.85)!important;border-radius:999px!important;font-size:.74rem!important;font-weight:700;line-height:1.7!important;white-space:nowrap!important;text-align:center}
+.rcard-top{align-items:flex-start!important}
+.rcard-top .grow{min-width:0;padding-top:4px}
+.jmed{width:68px!important;height:68px!important;flex-basis:68px!important;border-radius:14px;overflow:hidden;border:1.5px solid var(--gold)}
+.jmedpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jmed svg{width:68px!important;height:68px!important;opacity:.35;z-index:1}
+.jmed b{z-index:2;background:rgba(7,24,43,.85);color:#FFE3A3;border-radius:99px;padding:0 9px;line-height:1.7}
+@media(max-width:390px){.rcard .placecol{width:58px!important;min-width:58px!important;max-width:58px!important;flex-basis:58px!important}.rcard .placepic{width:58px!important;height:58px!important;flex-basis:58px!important}.rcard .placebadge{width:58px!important;min-width:58px!important;max-width:58px!important}.rcard{padding:12px}.rcard-top{gap:8px}.ricon{width:40px;height:40px;min-height:40px}}
+/* slim player: search-bar height only */
+.player.slimplayer{height:52px!important;min-height:52px!important;max-height:52px!important;padding:4px 10px!important;gap:10px!important;border-radius:999px!important;justify-content:center!important;flex-wrap:nowrap!important;overflow:hidden!important}
+.player.slimplayer .playerqari{width:38px!important;height:38px!important;flex:0 0 38px!important;overflow:hidden!important;padding:0!important}
+.player.slimplayer .playerqari img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;border-radius:50%!important}
+.player.slimplayer button{width:40px!important;height:40px!important;min-height:40px!important;flex:0 0 40px!important;padding:0!important}
+.player.slimplayer button.play{width:44px!important;height:44px!important;min-height:44px!important;flex-basis:44px!important}
+.player.slimplayer .ttl,.player.slimplayer .ptime,.player.slimplayer .pprog{display:none!important}
+/* reading arrangement */
+.readbar{display:flex!important;flex-wrap:nowrap!important}
+.readbar .readtitle{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}
+.scriptsel{flex:0 0 auto;white-space:nowrap}
+.readscreen{padding-bottom:76px}
+.readhome{padding-bottom:20px}
+/* settings sheet buttons aligned readable */
+.sheet.readsettings{max-height:88dvh;overflow-y:auto;text-align:start}
+.readsettings .row{display:flex!important;align-items:center!important;gap:10px!important}
+.readsettings h3{margin:4px 0;line-height:1.9}
+.readsettings .setrow{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;text-align:start!important;min-height:56px!important;color:var(--ink)!important;font:inherit!important;cursor:pointer}
+.readsettings .setrow .grow{min-width:0;line-height:1.8}
+.readsettings .chev{font-size:1.4rem;color:var(--mut);flex:0 0 auto}
+.readsettings .rtoggle{width:54px!important;height:32px!important;min-height:32px!important;flex:0 0 54px!important;padding:0!important;direction:ltr!important}
+.readsettings .rtoggle i{top:4px!important;left:4px!important;right:auto!important;inset-inline-start:auto!important;width:24px!important;height:24px!important}
+.readsettings .rtoggle.on i{transform:translateX(22px)!important}
+.readsettings .viewtabs{display:flex!important;gap:10px!important}
+.readsettings .viewtabs .rtab{flex:1 1 0!important;justify-content:center!important;min-height:50px!important;padding:8px 10px!important;white-space:nowrap}
+.readsettings .fontslider{display:block;width:100%!important;margin:4px 0 10px}
+.readsettings .mut.small{margin:14px 2px 6px;line-height:1.8}

@@ -129,14 +129,14 @@ juzzData(){const starts=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,1
   while(n<endN){cnt+=SURAHS[n-1][3]-a+1;n++;a=1}cnt+=endA-a+1;
   return{no:i+1,en:en[i],ar:ar[i],start:st,count:cnt,col:cols[i%cols.length]}})},
 surahCardNew(s){const fav=S.favs.includes(s[0]);const cols=["#C2185B","#6A3FB5","#0E7C86","#1B9E57","#B98A2E","#2563EB"];const col=cols[s[0]%cols.length];const ur=S.lang==="ur";
- return `<div class="card rcard"><div class="rcard-top"><div class="grow"><b class="rcard-name"><span class="num">${s[0]}.</span> ${ur?"سورۃ "+s[2]:s[1]}</b><div class="mut rcard-ayat"><span class="num">${s[3]}</span> ${t("ayahs")} · ${s[4]?t("makki"):t("madani")}</div></div>
+ return `<div class="card rcard"><div class="rcard-top"><span class="placecol ${s[4]?"place-makki":"place-madani"}"><span class="placepic"><img src="assets/${s[4]?"makkah":"madinah"}.webp" alt="${s[4]?t("makki"):t("madani")}" loading="lazy" onerror="this.remove()"><span class="placeno num">${s[0]}</span></span><span class="placebadge">${s[4]?t("makki"):t("madani")}</span></span><div class="grow"><b class="rcard-name"><span class="num">${s[0]}.</span> ${ur?"سورۃ "+s[2]:s[1]}</b><div class="mut rcard-ayat"><span class="num">${s[3]}</span> ${t("ayahs")} · ${s[4]?t("makki"):t("madani")}</div></div>
  <button class="ricon ${fav?"fav":""}" onclick="Views.fav(${s[0]})" aria-label="${ur?"پسندیدہ":"Favourite"}">${icon("heart")}</button>
  <button class="ricon" onclick="Views.downloadSurah(${s[0]})" aria-label="${ur?"ڈاؤن لوڈ":"Download"}">${icon("download")}</button></div>
  <div class="rcard-bot"><button class="rpill rplay" onclick="Player.play(${s[0]},1)">${icon("play")} ${t("play")}</button>
  <button class="rpill rread" onclick="go('read','mushaf',${s[0]})">${icon("read")} ${t("readBtn")}</button>
  <span class="rcard-ar" style="color:${col}">ال${s[2].replace(/^ال/,"")}</span></div></div>`},
 juzzCard(j){const ur=S.lang==="ur";return `<div class="card rcard jcard" onclick="go('read','mushaf',[${j.start[0]},${j.start[1]}])" role="button">
- <span class="jmed" style="color:${j.col}"><svg viewBox="0 0 48 48"><path d="M24 3l5 7 8-2 1 8 8 3-4 7 4 7-8 3-1 8-8-2-5 7-5-7-8 2-1-8-8-3 4-7-4-7 8-3 1-8 8 2z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><b class="num">${j.no}</b></span>
+ <span class="jmed" style="color:${j.col}"><img class="jmedpic" src="assets/${SURAHS[j.start[0]-1][4]?"makkah":"madinah"}.webp" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 48 48"><path d="M24 3l5 7 8-2 1 8 8 3-4 7 4 7-8 3-1 8-8-2-5 7-5-7-8 2-1-8-8-3 4-7-4-7 8-3 1-8 8 2z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><b class="num">${j.no}</b></span>
  <div class="grow"><b class="rcard-name">${ur?"پارہ "+j.no:j.en}</b><div class="mut rcard-ayat"><span class="num">${j.count}</span> ${t("ayahs")}</div>
  <div class="mut small">${ur?"سورۃ "+SURAHS[j.start[0]-1][2]:SURAHS[j.start[0]-1][1]} · ${ur?"آیت":"Ayah"} <span class="num">${j.start[1]}</span></div></div>
  <span class="rcard-ar" style="color:${j.col}">${j.ar}</span></div>`},
