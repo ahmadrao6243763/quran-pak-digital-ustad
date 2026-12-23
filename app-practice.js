@@ -35,7 +35,7 @@ function letterInfo(it){const base=(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0];retu
 
 const TIP_LANGS=[["ar","Arabic"],["en","English"],["id","Indonesian"],["ur","Urdu"]];
 function tipLang(){if(!TIP_LANGS.some(x=>x[0]===S.tipLang))S.tipLang=S.lang==="ur"?"ur":"en";return S.tipLang}
-function attemptsLeft(){const d=new Date().toISOString().slice(0,10);if(S.attemptDay!==d){S.attemptDay=d;S.attempts=6;save()}if(!Number.isFinite(+S.attempts))S.attempts=6;return Math.max(0,+S.attempts)}
+function attemptsLeft(){const n=new Date(),d=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");if(S.attemptDay!==d||!Number.isFinite(+S.attempts)||+S.attempts<=0){S.attemptDay=d;S.attempts=6;save()}return Math.min(6,Math.max(1,+S.attempts))}
 function attemptPill(){return `<span class="attemptpill" title="Attempts"><span class="attemptavatar">👤</span><b class="num attemptCount">${String(attemptsLeft()).padStart(2,"0")}</b></span><button class="infobtn" aria-label="attempts info" onclick="Practice.attemptInfo()">!</button>`}
 const ZONE_TIP={
 "lips":["أغلق الشفتين معاً ثم افتحهما واخرج الصوت بوضوح وهدوء.","Rapatkan kedua bibir, lalu buka dan keluarkan bunyi dengan jelas dan lembut."],
@@ -93,6 +93,37 @@ function micCheck(target,onOk,onBad){
  r.onerror=()=>toast(S.lang==="ur"?"آواز نہیں سنی گئی، دوبارہ کوشش کریں":"Could not hear, try again");
  try{r.start()}catch(e){toast(t("offline"))}}
 
+
+const LETTER_ALIASES={
+"ا":["ا","آ","أ","إ","الف","ألف","اليف","alif","alef","a","aa","ah"],
+"ب":["ب","با","باء","بے","ba","baa","be","b"],
+"ت":["ت","تا","تاء","تے","ta","taa","te","t"],
+"ث":["ث","ثا","ثاء","tha","thaa","sa","saa"],
+"ج":["ج","جیم","جيم","jeem","jim","je","j"],
+"ح":["ح","حا","حاء","حے","ha","haa","he","h"],
+"خ":["خ","خا","خاء","خے","kha","khaa","khe","kh"],
+"د":["د","دال","دے","dal","daal","de","d"],
+"ذ":["ذ","ذال","ذے","dhal","zaal","zal","z"],
+"ر":["ر","را","راء","رے","ra","raa","re","r"],
+"ز":["ز","زا","زاء","زے","zay","zaa","ze","z"],
+"س":["س","سین","سين","seen","sin","se","s"],
+"ش":["ش","شین","شين","sheen","shin","she","sh"],
+"ص":["ص","صاد","صے","sad","saad","swad"],
+"ض":["ض","ضاد","ضے","dad","daad","dhad","zwad"],
+"ط":["ط","طا","طاء","طے","taa","ta","toe","tay"],
+"ظ":["ظ","ظا","ظاء","ظے","zaa","zha","zoe","zay"],
+"ع":["ع","عین","عين","ayn","ain","een","a"],
+"غ":["غ","غین","غين","ghayn","ghain","gheen","gh"],
+"ف":["ف","فا","فاء","فے","fa","faa","fe","f"],
+"ق":["ق","قاف","قے","qaf","qaaf","qe","q"],
+"ک":["ک","ك","کاف","كاف","کے","kaf","kaaf","ke","k"],
+"ل":["ل","لام","لے","lam","laam","le","l"],
+"م":["م","میم","ميم","meem","mim","me","m"],
+"ن":["ن","نون","noon","nun","ne","n"],
+"ہ":["ہ","ه","ہا","ها","ہے","haa","ha","he","h"],
+"و":["و","واو","وے","waw","wao","we","w","oo"],
+"ی":["ی","ي","یا","يا","یے","ya","yaa","ye","y","ee"],
+"ء":["ء","ہمزہ","همزة","hamzah","hamza","hamz"]};
 const VoiceStore={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const q=indexedDB.open("quran-voice",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec");q.onsuccess=()=>{this.db=q.result;res(this.db)};q.onerror=()=>rej(q.error)})},
 async put(k,b){try{const db=await this.open();db.transaction("rec","readwrite").objectStore("rec").put(b,k)}catch(e){}},
 async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}};
@@ -107,41 +138,90 @@ async myVoice(key){let u=this.urls[key];if(!u){const b=await VoiceStore.get(key)
  if(seek)seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/100*a.duration};
  if(pb)pb.onclick=()=>{if(a.paused){a.play();pb.textContent="❚❚"}else{a.pause();pb.textContent="▶"}}},
 fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")},
-norm(x){return (x||"").replace(/[ً-ٰٟۖ-ۭ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^؀-ۿa-z0-9 ]/gi," ").replace(/\s+/g," ").trim()},
+norm(x){return (x||"").toLowerCase().replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ی/g,"ي").replace(/ے/g,"ي").replace(/ة/g,"ه").replace(/ہ/g,"ه").replace(/ھ/g,"ه").replace(/ک/g,"ك").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^؀-ۿa-z0-9 ]/gi," ").replace(/\s+/g," ").trim()},
 score(said,want){said=this.norm(said);want=this.norm(want);if(!said||!want)return 0;const W=want.split(" "),S2=new Set(said.split(" "));let hit=W.filter(w=>S2.has(w)||said.includes(w)).length;let sc=Math.round(hit/W.length*100);if(said.includes(want)||want.includes(said))sc=Math.max(sc,92);return Math.min(100,sc)},
 normWord(w){return this.norm(w).replace(/ء$/,"").replace(/^ال/,"ال")},
 similar(a,b){a=this.normWord(a);b=this.normWord(b);if(!a||!b)return false;if(a===b)return true;if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))return true;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return false;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)>=.72},
 marks(said,cur){const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);const heard=this.norm(said).split(" ").filter(Boolean);
- if(cur.kind==="qaida"){const alts=(cur.alts||[cur.target]).map(x=>this.normWord(x));const ok=heard.some(h=>alts.some(a=>this.similar(h,a)))||alts.some(a=>a&&this.norm(said).includes(a));return{words,marks:words.map(()=>ok),heard:heard.length>0}}
+ if(cur.kind==="qaida"){const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];const alts=[...(cur.alts||[]),cur.target,...(LETTER_ALIASES[base]||[])].map(x=>this.normWord(x)).filter(Boolean);const joined=this.norm(said);const ok=heard.some(h=>alts.some(a=>h===a||this.similar(h,a)))||alts.some(a=>a.length>1&&joined.split(" ").includes(a));return{words,marks:words.map(()=>ok),heard:heard.length>0}}
  // LCS-style alignment so each ayat word is judged in order
  const W=words.map(w=>this.normWord(w)),H=heard.map(h=>this.normWord(h));const m=W.length,n=H.length;
  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i][j]=this.similar(W[i],H[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
  const marks=Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(this.similar(W[i],H[j])){marks[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
  return{words,marks,heard:heard.length>0}},
+bestMarks(cur){const cands=[...(cur.candidates||[]),cur.said||""].map(x=>(x||"").trim()).filter(Boolean);const uniq=[...new Set(cands)];if(!uniq.length)return this.marks("",cur);let best=null;for(const c of uniq){const r=this.marks(c,cur);const sc=r.marks.filter(Boolean).length;if(!best||sc>best.sc)best={...r,sc}}return best},
 scanWords(words,marks,cls){return `<div class="scanbox ${cls||""}" dir="rtl">${words.map((w,i)=>`<span class="scanword" data-i="${i}" data-ok="${marks[i]?1:0}">${waqf(esc(w))}</span>`).join(" ")}</div>`},
-async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",secs:0,paused:false};
- const ui=document.getElementById("recUI");if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"سیکھنا شروع کرنے کے لیے اجازت دیں":"Allow permission to start learning"}</div>`;
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"مائیک کی اجازت نہیں ملی۔ براؤزر میں اجازت دے کر دوبارہ کوشش کریں۔":"Microphone permission denied. Allow it and try again."}</div><button class="btn bigmic" onclick="Recorder.start(Recorder.curCfg)">${icon("mic")}</button>`;this.curCfg=cfg;return}
- this.curCfg=cfg;this.cur.stream=stream;
- const mr=new MediaRecorder(stream);this.cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)this.cur.chunks.push(e.data)};mr.start(200);
+startSR(cur){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(SR){try{const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=true;r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript+" ";this.cur.said=t};r.onerror=()=>{};r.start();this.cur.sr=r}catch(e){}}
- this.cur.t0=Date.now();this.cur.timer=setInterval(()=>{if(!this.cur||this.cur.paused)return;this.cur.secs=Math.floor((Date.now()-this.cur.t0)/1000);const left=Math.max(0,15-this.cur.secs);const t=document.getElementById("recTime");if(t)t.textContent="00:"+String(left).padStart(2,"0");if(left<=0&&!this.cur.sending){this.cur.sending=true;this.send()}},250);
- try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);this.cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(!this.cur||!this.cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
+ if(!SR||cur.srBlocked||cur.stopping||cur.paused)return;
+ try{
+  const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+  r.onresult=e=>{
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const res=e.results[i];
+    for(let j=0;j<res.length;j++){
+     const t=(res[j].transcript||"").trim();if(!t)continue;
+     if(!cur.candidates.includes(t))cur.candidates.push(t);
+     if(res.isFinal&&!cur.finals.includes(t))cur.finals.push(t);
+    }
+   }
+   cur.said=[...cur.finals,...cur.candidates].join(" ");
+   if(cur.finalResolve&&cur.finals.length){const f=cur.finalResolve;cur.finalResolve=null;f()}
+  };
+  r.onerror=e=>{cur.srError=e.error||"";
+   if(e.error==="not-allowed"||e.error==="service-not-allowed")cur.srBlocked=true;
+   if(cur.finalResolve&&(e.error==="no-speech"||e.error==="aborted")){/* keep waiting for onend/restart */}
+  };
+  r.onend=()=>{
+   cur.srOn=false;
+   if(cur.finalResolve){const f=cur.finalResolve;cur.finalResolve=null;f()}
+   if(this.cur===cur&&cur.recording&&!cur.stopping&&!cur.paused&&!cur.srBlocked){
+    clearTimeout(cur.srRestart);
+    cur.srRestart=setTimeout(()=>{if(this.cur===cur&&cur.recording&&!cur.stopping&&!cur.paused)this.startSR(cur)},250);
+   }
+  };
+  r.start();cur.sr=r;cur.srOn=true;
+ }catch(e){cur.srOn=false}
+},
+async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates:[],finals:[],secs:0,paused:false,recording:true,stopping:false,srBlocked:false};const cur=this.cur;
+ const ui=document.getElementById("recUI");if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"سیکھنا شروع کرنے کے لیے اجازت دیں":"Allow permission to start learning"}</div>`;
+ this.curCfg=cfg;
+ // Recognition FIRST: on Android Chrome, MediaRecorder grabbing the mic
+ // first starves SpeechRecognition (empty transcript, 0% result).
+ this.startSR(cur);
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){cur.recording=false;cur.stopping=true;try{cur.sr?.stop()}catch(_){}if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"مائیک کی اجازت نہیں ملی۔ براؤزر میں اجازت دے کر دوبارہ کوشش کریں۔":"Microphone permission denied. Allow it and try again."}</div><button class="btn bigmic" onclick="Recorder.start(Recorder.curCfg)">${icon("mic")}</button>`;return}
+ if(this.cur!==cur){stream.getTracks().forEach(t=>t.stop());return}
+ cur.stream=stream;
+ const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200);
+ if(!cur.srOn&&!cur.srBlocked)this.startSR(cur);
+ cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,15-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent="00:"+String(left).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
+ try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
  if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">00:15</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
  <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 Discard</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ Pause</button><button class="btn sm recsend" onclick="Recorder.send()">➤ Send</button></div>`},
-pause(){if(!this.cur?.mr)return;const b=document.getElementById("recPause");if(this.cur.paused){this.cur.mr.resume();this.cur.t0=Date.now()-this.cur.secs*1000;this.cur.paused=false;if(b)b.innerHTML="❚❚ Pause"}else{this.cur.mr.pause();this.cur.paused=true;if(b)b.innerHTML="▶ Resume"}},
-stopStream(){if(this.cur){clearInterval(this.cur.timer);try{this.cur.sr?.stop()}catch(e){}try{this.cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{this.cur.ctx?.close()}catch(e){}}},
+pause(){if(!this.cur?.mr)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;try{cur.mr.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;try{cur.mr.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
+stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
 idle(cfg){return `<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
-async send(){if(!this.cur?.mr)return;const cur=this.cur;this.last=cur;attemptsLeft();S.attempts=Math.max(0,(+S.attempts||0)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
- const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;this.stopStream();
- const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
- const ur=S.lang==="ur";const{words,marks,heard}=this.marks(cur.said,cur);
- const sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
+async send(){if(!this.cur?.mr||this.cur.sending&&this.cur.sent)return;const cur=this.cur;cur.sent=true;this.last=cur;attemptsLeft();S.attempts=Math.max(1,(+S.attempts||6)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
  if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div></div>`;
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("ok","bad");e.classList.add("checking")});
+ clearInterval(cur.timer);
+ const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
+ // Wait for the final recognition result before scoring: stopping SR
+ // together with the recorder threw away the last words (0% bug).
+ if(cur.sr&&!cur.srBlocked){
+  await new Promise(res=>{
+   let settled=false;const finish=()=>{if(!settled){settled=true;cur.finalResolve=null;res()}};
+   cur.finalResolve=finish;
+   setTimeout(()=>{try{cur.sr.stop()}catch(e){}},700);
+   setTimeout(finish,2200);
+  });
+ }
+ this.stopStream();
+ const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
+ const ur=S.lang==="ur";const{words,marks,heard}=this.bestMarks(cur);
+ const sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
  // Inline processing like reference: screen stays, words/letter scan in place
  const spans=[...document.querySelectorAll(".quran-screen .ayahword")];
  const big=document.querySelector(".qaida-screen .learnbig");
@@ -157,14 +237,14 @@ async send(){if(!this.cur?.mr)return;const cur=this.cur;this.last=cur;attemptsLe
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:`Player.play(${cur.n},${cur.a})`;
- const bar=`<div class="scorebar ${ok?"":"low"}"><i style="width:${sc}%"></i><span class="num" style="left:${Math.max(4,Math.min(96,sc))}%">${sc}%</span></div>`;
+ const bar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
  if(ok){
- document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet successSheet">${this.scanWords(words,marks,"done")}${bar}
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet successSheet">${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}${bar}
  <h2>Good Job!</h2><p class="mut">You're mastering this quickly!</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="${next}">Continue</button></div>
  <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }else{
- document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet"><div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>${this.scanWords(words,marks,"done")}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet"><div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
  <h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
  <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="closeSheet();render()">Try Again</button></div>
  <button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>
