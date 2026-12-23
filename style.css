@@ -1774,3 +1774,55 @@ main.quran-screen{height:100dvh;min-height:0;overflow:hidden}
 .resultSheet .scorefill{position:absolute;left:0;right:0;top:0;bottom:0;inset:0;border-radius:99px;overflow:hidden;background:#eceff1}
 .resultSheet .scorebar .scorefill i{display:block;height:100%;min-width:0;max-width:100%;margin:0;border-radius:99px}
 .resultSheet .scorebar span{inset-inline-end:auto;right:auto;white-space:nowrap}
+
+/* ===== v76 computer/laptop full-screen responsive =====
+   Mobile (under 700px) untouched: same 390px column as before.
+   Tablet/desktop: content uses the full screen width in columns,
+   day and night alike. Pictures stay whole (contain), never cut. */
+@media(min-width:700px){
+  main,main.home{max-width:1280px;margin-inline:auto;padding:18px 28px calc(96px + env(safe-area-inset-bottom))}
+  nav.bottom,body:not(.dark) nav.bottom,body.dark nav.bottom{max-width:780px;left:0;right:0;margin-inline:auto;border-radius:18px 18px 0 0;padding:6px 14px calc(6px + env(safe-area-inset-bottom))}
+  nav.bottom button{font-size:.9rem;min-height:56px}
+  nav.bottom button .icon{width:24px;height:24px;flex-basis:24px}
+  .sheet,.sheet.resultSheet,.sheet.langSheet{max-width:640px}
+  .player.slimplayer{max-width:560px}
+  /* Home: full-width grid, cards side by side */
+  main.home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  main.home>*{min-width:0;margin-top:0}
+  main.home .homehead,main.home .searchwrap,main.home .hero,main.home .nextprayer,main.home .tiles,main.home .sechead,main.home .installBtn{grid-column:1/-1}
+  main.home .hero{aspect-ratio:auto;height:min(38vw,360px)}
+  main.home .hero .txt{width:46%;padding:12px 34px 12px 8px}
+  main.home .hero h1{font-size:clamp(1.9rem,3.6vw,2.7rem)}
+  body.en main.home .hero h1{font-size:clamp(1.6rem,3vw,2.3rem)}
+  main.home .hero .tag{font-size:clamp(.9rem,1.5vw,1.05rem)}
+  main.home .search{min-height:54px}
+  main.home .tiles{gap:16px}
+  main.home .tiles .tile{grid-template-rows:190px auto;padding:12px}
+  main.home .tiles .tile-pic,main.home .tiles .tile-pic img{height:190px!important;max-height:190px!important}
+  main.home .tiles .tile-txt h3{font-size:1.35rem}
+  main.home .nextprayer{padding:12px 18px}
+  main.home .nextprayer .iconchip{width:52px;flex-basis:52px;height:52px}
+  main.home .nextprayer #npName{font-size:1.25rem}
+  main.home .nextprayer #npTime{font-size:1.3rem!important}
+  /* Other pages: lists and boxes in columns */
+  .grid2{grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid4{grid-template-columns:repeat(6,1fr);gap:12px}
+  .ibart{height:130px}
+  main:has(>.rcard){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  main:has(>.rcard)>*{min-width:0;margin-top:0}
+  main:has(>.rcard)>.rcard{height:100%}
+  main:has(>.rcard)>:not(.rcard){grid-column:1/-1}
+  .qaida-grid{grid-template-columns:repeat(6,1fr)}
+  .mushaf,.verse{max-width:920px;margin-inline:auto}
+  .verse .quran{font-size:1.7rem}
+  main.learn-screen{max-width:880px}
+  .fp-top,.fp-ayahcard,.fp-times,.fp-controls,.fp-seek{max-width:760px}
+  .chipsrow{justify-content:center}
+}
+@media(min-width:1100px){
+  main.home{grid-template-columns:repeat(3,1fr)}
+  main:has(>.rcard){grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:repeat(4,1fr)}
+  main.home .tiles .tile{grid-template-rows:220px auto}
+  main.home .tiles .tile-pic,main.home .tiles .tile-pic img{height:220px!important;max-height:220px!important}
+}
