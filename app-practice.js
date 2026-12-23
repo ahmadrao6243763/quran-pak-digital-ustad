@@ -32,6 +32,27 @@ const LETTER_INFO={
 "ی":["Ya","tongue-mid","Raise the middle of the tongue toward the roof of the mouth without touching it.","زبان کا درمیانی حصہ تالو کی طرف اٹھائیں مگر اسے چھوئیں نہیں۔"],
 "ء":["Hamzah","throat-low","Close the lowest part of the throat briefly, then release the sound sharply.","حلق کا سب سے نچلا حصہ لمحہ بھر بند کر کے آواز تیزی سے نکالیں۔"]};
 function letterInfo(it){const base=(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0];return LETTER_INFO[base]||[it.name,"tongue-mid","Listen to the teacher, watch the highlighted place, then repeat slowly and clearly.","استاد کو سنیں، نمایاں جگہ دیکھیں، پھر آہستہ اور صاف دہرائیں۔"]}
+
+const TIP_LANGS=[["ar","Arabic"],["en","English"],["id","Indonesian"],["ur","Urdu"]];
+function tipLang(){if(!TIP_LANGS.some(x=>x[0]===S.tipLang))S.tipLang=S.lang==="ur"?"ur":"en";return S.tipLang}
+function attemptsLeft(){const d=new Date().toISOString().slice(0,10);if(S.attemptDay!==d){S.attemptDay=d;S.attempts=6;save()}if(!Number.isFinite(+S.attempts))S.attempts=6;return Math.max(0,+S.attempts)}
+function attemptPill(){return `<span class="attemptpill" title="Attempts"><span class="attemptavatar">👤</span><b class="num attemptCount">${String(attemptsLeft()).padStart(2,"0")}</b></span><button class="infobtn" aria-label="attempts info" onclick="Practice.attemptInfo()">!</button>`}
+const ZONE_TIP={
+"lips":["أغلق الشفتين معاً ثم افتحهما واخرج الصوت بوضوح وهدوء.","Rapatkan kedua bibir, lalu buka dan keluarkan bunyi dengan jelas dan lembut."],
+"lip-teeth":["لامس باطن الشفة السفلى أطراف الأسنان العليا ودع الهواء يمر بهدوء.","Sentuhkan bagian dalam bibir bawah ke ujung gigi atas dan biarkan udara keluar perlahan."],
+"teeth-edge":["ضع طرف اللسان عند أطراف الأسنان العليا الأمامية واخرج الصوت بلطف.","Letakkan ujung lidah di ujung gigi depan atas dan keluarkan bunyi dengan lembut."],
+"tip-teeth":["ضع طرف اللسان عند أصول الأسنان العليا الأمامية ثم حرره بوضوح.","Letakkan ujung lidah di pangkal gigi depan atas, lalu lepaskan dengan jelas."],
+"sibilant":["قرّب طرف اللسان من الأسنان السفلى ودع الصفير يمر بثبات.","Dekatkan ujung lidah ke gigi bawah dan biarkan bunyi desis keluar dengan stabil."],
+"tongue-tip":["المس بطرف اللسان سقف الفم خلف الأسنان الأمامية واخرج الصوت بوضوح.","Sentuhkan ujung lidah ke langit-langit mulut di belakang gigi depan dan keluarkan bunyi dengan jelas."],
+"tongue-side":["اضغط جانب اللسان على الأضراس العليا ثم اخرج الصوت بثقل ووضوح.","Tekankan sisi lidah ke gigi geraham atas, lalu keluarkan bunyi dengan tebal dan jelas."],
+"tongue-mid":["ارفع وسط اللسان نحو سقف الفم واخرج الصوت صافيا واضحا.","Angkat bagian tengah lidah ke langit-langit mulut dan keluarkan bunyi dengan jernih."],
+"tongue-root":["ارفع أصل اللسان إلى الحنك الرخو واخرج الصوت ثقيلا واضحا.","Angkat pangkal lidah ke langit-langit lunak dan keluarkan bunyi tebal dengan jelas."],
+"throat-top":["اخرج الصوت من أعلى الحلق مع رفع مؤخرة اللسان وهدوء النفس.","Keluarkan bunyi dari tenggorokan atas sambil mengangkat pangkal lidah dengan tenang."],
+"throat-mid":["اضغط بلطف على وسط الحلق واخرج الصوت رقيقا واضحا.","Tekan lembut bagian tengah tenggorokan dan keluarkan bunyi tipis dengan jelas."],
+"throat-low":["دع الصوت يخرج من أسفل الحلق بنفس هادئ دون إطالة زائدة.","Biarkan bunyi keluar dari tenggorokan bawah dengan napas tenang tanpa memanjangkannya berlebihan."]};
+function tipText(it){const info=letterInfo(it),lg=tipLang();if(lg==="en")return info[2];if(lg==="ur")return info[3];const z=ZONE_TIP[info[1]]||ZONE_TIP["tongue-mid"];return lg==="ar"?z[0]:z[1]}
+function quranTip(){const lg=tipLang();return {ar:"استمع إلى القارئ أولاً، ثم اقرأ الآية ببطء كلمة كلمة مع وضوح مخارج الحروف.",en:"Listen to the qari first, then read the ayat slowly, word by word, with clear makhraj.",id:"Dengarkan qari terlebih dahulu, lalu baca ayat perlahan kata demi kata dengan makhraj yang jelas.",ur:"پہلے قاری کو سنیں، پھر آیت آہستہ آہستہ لفظ بہ لفظ واضح مخارج کے ساتھ پڑھیں۔"}[lg]}
+function tipCard(text){const lg=tipLang(),label=TIP_LANGS.find(x=>x[0]===lg)[1];return `<div class="tipcard" dir="ltr"><div class="row"><b class="grow">💡 Pronunciation Tip</b><button class="langpill" onclick="Practice.langSheet()">🌐 ${label}</button></div><p dir="${lg==="ar"||lg==="ur"?"rtl":"ltr"}">${esc(text)}</p></div>`}
 function makhrajSVG(it){const zone=letterInfo(it)[1];const Z={"lips":[40,108],"lip-teeth":[48,104],"teeth-edge":[58,104],"tip-teeth":[70,96],"sibilant":[74,108],"tongue-tip":[82,94],"tongue-side":[108,90],"tongue-mid":[108,80],"tongue-root":[140,84],"throat-top":[158,98],"throat-mid":[162,120],"throat-low":[164,146]};const[x,y]=Z[zone]||Z["tongue-mid"];
 return `<svg viewBox="0 0 220 190" role="img" aria-label="makhraj ${zone}">
 <path d="M62 178 L66 132 Q52 126 46 112 L34 104 L44 94 L36 84 Q30 62 46 42 Q70 12 116 10 Q168 12 184 52 Q194 84 178 112 L172 178 Z" fill="#f7ead2" stroke="#e3cf9f" stroke-width="2"/>
@@ -106,20 +127,21 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",secs:0,pau
  const mr=new MediaRecorder(stream);this.cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)this.cur.chunks.push(e.data)};mr.start(200);
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SR){try{const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=true;r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript+" ";this.cur.said=t};r.onerror=()=>{};r.start();this.cur.sr=r}catch(e){}}
- this.cur.t0=Date.now();this.cur.timer=setInterval(()=>{if(!this.cur||this.cur.paused)return;this.cur.secs=Math.floor((Date.now()-this.cur.t0)/1000);const left=Math.max(0,15-this.cur.secs);const t=document.getElementById("recTime");if(t)t.textContent=this.fmt(left);if(left<=0&&!this.cur.sending){this.cur.sending=true;this.send()}},250);
+ this.cur.t0=Date.now();this.cur.timer=setInterval(()=>{if(!this.cur||this.cur.paused)return;this.cur.secs=Math.floor((Date.now()-this.cur.t0)/1000);const left=Math.max(0,15-this.cur.secs);const t=document.getElementById("recTime");if(t)t.textContent="00:"+String(left).padStart(2,"0");if(left<=0&&!this.cur.sending){this.cur.sending=true;this.send()}},250);
  try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);this.cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(!this.cur||!this.cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
- if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">0:15</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
- <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 ${S.lang==="ur"?"ختم کریں":"Discard"}</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ ${S.lang==="ur"?"روکیں":"Pause"}</button><button class="btn sm recsend" onclick="Recorder.send()">➤ ${S.lang==="ur"?"بھیجیں":"Send"}</button></div>`},
-pause(){if(!this.cur?.mr)return;const b=document.getElementById("recPause");if(this.cur.paused){this.cur.mr.resume();this.cur.t0=Date.now()-this.cur.secs*1000;this.cur.paused=false;if(b)b.innerHTML="❚❚ "+(S.lang==="ur"?"روکیں":"Pause")}else{this.cur.mr.pause();this.cur.paused=true;if(b)b.innerHTML="▶ "+(S.lang==="ur"?"جاری رکھیں":"Resume")}},
+ if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">00:15</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
+ <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 Discard</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ Pause</button><button class="btn sm recsend" onclick="Recorder.send()">➤ Send</button></div>`},
+pause(){if(!this.cur?.mr)return;const b=document.getElementById("recPause");if(this.cur.paused){this.cur.mr.resume();this.cur.t0=Date.now()-this.cur.secs*1000;this.cur.paused=false;if(b)b.innerHTML="❚❚ Pause"}else{this.cur.mr.pause();this.cur.paused=true;if(b)b.innerHTML="▶ Resume"}},
 stopStream(){if(this.cur){clearInterval(this.cur.timer);try{this.cur.sr?.stop()}catch(e){}try{this.cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{this.cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
-idle(cfg){return `<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">${S.lang==="ur"?"ریکارڈ کرنے کے لیے دبائیں":"Click to record voice!"}</div>`},
-async send(){if(!this.cur?.mr)return;const cur=this.cur;const ui=document.getElementById("recUI");
+idle(cfg){return `<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
+async send(){if(!this.cur?.mr)return;const cur=this.cur;this.last=cur;attemptsLeft();S.attempts=Math.max(0,(+S.attempts||0)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
  const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;this.stopStream();
  const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
  const ur=S.lang==="ur";const{words,marks,heard}=this.marks(cur.said,cur);
  const sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
- if(ui)ui.innerHTML=`<div class="processing"><div class="spin"></div><b>${ur?"جانچ ہو رہی ہے…":"Processing…"}</b><div class="mut small">${ur?"تلفظ اور الفاظ جانچے جا رہے ہیں":"Reviewing your pronunciation"}</div></div>`;
+ if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div></div>`;
+ document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("ok","bad");e.classList.add("checking")});
  // Inline processing like reference: screen stays, words/letter scan in place
  const spans=[...document.querySelectorAll(".quran-screen .ayahword")];
  const big=document.querySelector(".qaida-screen .learnbig");
@@ -127,22 +149,36 @@ async send(){if(!this.cur?.mr)return;const cur=this.cur;const ui=document.getEle
  const step=Math.max(90,Math.min(420,2200/Math.max(1,spans.length||1)));
  for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");spans[k].classList.add(marks[k]?"ok":"bad")}
  await new Promise(r=>setTimeout(r,spans.length?350:1400));
- if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=55?"ok":"bad")}
+ if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
- const ok=sc>=55;
+ const ok=sc>=60;document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
  if(cur.kind==="qaida"){const k=cur.lid+":"+cur.idx;if(ok){if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k]}else{S.qaidaWrong[k]=1}save()}
  else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
- document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet">${this.scanWords(words,marks,"done")}<div class="scorebar ${ok?"":"low"}"><i style="width:${sc}%"></i><span class="num">${sc}%</span></div>
- <h2>${ok?(ur?"ماشاء اللہ! بہترین":"Good Job!"):(ur?"دوبارہ کوشش کریں":"Try again")}</h2><p class="mut">${!heard?(ur?"آواز پہچانی نہیں گئی، قاری کو سن کر دوبارہ بولیں":"Voice not recognised — listen and repeat"):ok?(ur?"آپ بہت جلد مہارت حاصل کر رہے ہیں!":"You are mastering this quickly!"):(ur?`${good}/${words.length} الفاظ صحیح — سرخ الفاظ دوبارہ سنیں اور بولیں`:`${good}/${words.length} words right — listen again to the red words`)}</p>
- <div class="row" style="justify-content:center"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 ${ur?"میری آواز":"My voice"}</button><button class="btn" onclick="${next}">${ur?"آگے بڑھیں":"Continue"}</button></div>
+ const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:`Player.play(${cur.n},${cur.a})`;
+ const bar=`<div class="scorebar ${ok?"":"low"}"><i style="width:${sc}%"></i><span class="num" style="left:${Math.max(4,Math.min(96,sc))}%">${sc}%</span></div>`;
+ if(ok){
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet successSheet">${this.scanWords(words,marks,"done")}${bar}
+ <h2>Good Job!</h2><p class="mut">You're mastering this quickly!</p>
+ <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="${next}">Continue</button></div>
  <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
+ }else{
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet"><div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>${this.scanWords(words,marks,"done")}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
+ <h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
+ <div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn" onclick="closeSheet();render()">Try Again</button></div>
+ <button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>
+ <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
+ }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
- if(ui)ui.innerHTML=Recorder.idle(this.curCfg)}
+ if(ui)ui.innerHTML=Recorder.idle(this.curCfg)},
+forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=cur.lid+":"+cur.idx;if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
 };
 
 const Practice={
+langSheet(){const lg=tipLang();document.getElementById("sheet").innerHTML=`<div class="sheetbg langbg" onclick="if(event.target===this)closeSheet()"><div class="sheet langSheet" dir="ltr"><div class="row"><h3 class="grow">Select Language</h3><button class="mvclose" onclick="closeSheet()" aria-label="close">×</button></div>${TIP_LANGS.map(([code,label])=>`<button class="langrow ${code===lg?"sel":""}" onclick="Practice.setTipLang('${code}')"><span>${label}</span><span class="langcheck">${code===lg?"✓":"○"}</span></button>`).join("")}</div></div>`},
+setTipLang(code){S.tipLang=code;save();closeSheet();render()},
+attemptInfo(){toast("Attempts decrease on every Send and refill daily. Learning stays free.")},
 qaidaHome(){const wrong=Object.keys(S.qaidaWrong).length,done=Object.keys(S.qaidaDone).length;
  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${t("qaida")}</h2><span class="pill num pct">${qaidaPct()}%</span></div>
   <div class="arch arch-hero"><div class="arch-hero-art">${bookOpen()}</div><div class="big">ب</div><h2>${t("qaida")}</h2><p>${S.lang==="ur"?"حروف، مخرج اور قواعد — ریکارڈ شدہ آواز کے ساتھ":"Letters, makhraj and rules with recorded voice"}</p></div>
@@ -156,14 +192,14 @@ qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[
  const info=letterInfo(it),ur=S.lang==="ur",done=!!S.qaidaDone[lid+":"+idx];
  let choiceIdx=[idx-1,idx,idx+1];if(idx===0)choiceIdx=[0,1,2];if(idx===l.items.length-1)choiceIdx=[idx-2,idx-1,idx];
  choiceIdx=choiceIdx.filter(i=>i>=0&&i<l.items.length);
- return `<main class="immersive learn-screen qaida-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','qaida')" aria-label="back">${icon("back")}</button><h2>${ur?l.ur:l.en}</h2><span class="pointpill num">◎ ${S.points}</span></div>
+ return `<main class="immersive learn-screen qaida-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','qaida')" aria-label="back">${icon("back")}</button><h2>${ur?l.ur:l.en}</h2>${attemptPill()}</div>
  <div class="learnprogress"><i style="width:${(idx+1)/l.items.length*100}%"></i></div>
- <div class="learncard qaida-card"><span class="resultpill"><i></i>${ur?"نتیجہ":"Result"}</span>
+ <div class="learncard qaida-card"><span class="resultpill ${done?"ok":S.qaidaWrong[lid+":"+idx]?"bad":"ok"}"><i></i>Result</span>
  <div class="qaida-main"><div class="learnbig ${done?"ok":""}">${it.g}</div><div class="makhraj">${makhrajSVG(it)}</div></div>
  <div class="learnfoot"><span class="num">${idx+1}/${l.items.length}</span><b>${ur?it.name:info[0]}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}')">${icon("speaker")}</button></div></div>
- <div class="tipcard" dir="${ur?"rtl":"ltr"}"><div class="row"><b class="grow">💡 ${ur?"تلفظ کی رہنمائی":"Pronunciation Tip"}</b><button class="langpill" onclick="S.lang=S.lang==='ur'?'en':'ur';save();render()">🌐 ${ur?"English":"اردو"}</button></div><p>${ur?info[3]:info[2]}</p></div>
+ ${tipCard(tipText(it))}
  <div class="choiceRow" dir="rtl">${choiceIdx.map(i=>`<button class="choice ${i===idx?"sel":""} ${S.qaidaDone[lid+":"+i]?"done":""}" onclick="Practice.tapQaida(${lid},${i})">${l.items[i].g}${(i===idx||S.qaidaDone[lid+":"+i])?'<span class="greendot"></span>':""}</button>`).join("")}</div>
- <div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,key:"qaida:"+lid+":"+idx,target:it.name,scanText:it.g,alts:[it.g,it.name,info[0],it.ex],label:it.g})}</div></main>`},
+ <div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,key:"qaida:"+lid+":"+idx,target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
 tapQaida(lid,i){const it=QAIDA[lid-1].items[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i])},
 nextQaida(lid,idx){const l=QAIDA[lid-1];if(idx+1<l.items.length)go("learn","qaidaLesson",[lid,idx+1]);else if(lid<QAIDA.length)go("learn","qaidaIntro",lid+1);else go("learn","qaida")},
 markQaida(lid,idx,ok){const k=lid+":"+idx;if(ok){S.qaidaDone[k]=1;delete S.qaidaWrong[k];addPoints(2);save();celebrate(`()=>Practice.nextQaida(${lid},${idx})`,QAIDA[lid-1].items[idx].g)}else{S.qaidaWrong[k]=1;save();playClip(QAIDA[lid-1].items[idx].clip);render()}},
@@ -172,16 +208,17 @@ quranHome(){return `<main><div class="row"><button class="btn ghost sm" onclick=
  ${S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
  ${SURAHS.map(s=>Views.surahCard(s,"learn")).join("")}</main>`},
 quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();
- return `<main class="immersive learn-screen quran-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button><span class="pointpill num">◎ ${S.points}</span></div>
+ return `<main class="immersive learn-screen quran-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button>${attemptPill()}</div>
  <div class="learnprogress"><i style="width:${a/s[3]*100}%"></i></div>
  <div class="card" id="ayahBox"><p class="mut">${t("loading")}</p></div>
  <div class="ayatnav"><button onclick="go('learn','quranAyah',[${n},${Math.max(1,a-1)}])" aria-label="previous">«</button><span>${S.lang==="ur"?"آیت":"Ayat"} <b class="num">${a}/${s[3]}</b></span><button onclick="go('learn','quranAyah',[${n},${Math.min(s[3],a+1)}])" aria-label="next">»</button></div>
+ ${tipCard(quranTip())}
  <div id="recUI" class="recUI"></div></main>`},
 async loadAyah(n,a){const box=document.getElementById("ayahBox");if(!box)return;try{const[v,tr]=await Promise.all([surahText(n),translation(n)]);const ay=v[a-1];const txt=S.script==="uthmani"?ay.text_uthmani:ay.text_indopak;box.classList.add("learncard","ayahlearn");
  const clean=String(txt).replace(/[\uE000-\uF8FF\u200E\u200F\u061C]/g,"").replace(/\u00a0/g," ");
  const wl=[];for(const tok of clean.split(/\s+/).filter(Boolean)){if(/^[\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]+$/.test(tok)&&wl.length)wl[wl.length-1]+=tok;else wl.push(tok)}
  const words=wl.map(w=>`<span class="ayahword">${waqf(esc(w))}</span>`).join(" ");
- box.innerHTML=`<div class="quran" dir="rtl">${words} <span class="med">${a}</span></div><p class="ayah-trans" dir="rtl">${esc(tr[a-1]?.text||"")}</p><div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('quran:${n}:${a}')">🔊 ${S.lang==="ur"?"میری آواز":"My voice"}</button><button class="speakerbtn" aria-label="qari" onclick="Player.play(${n},${a})">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div>`;
+ box.innerHTML=`<span class="resultpill ${S.quranDone[n+":"+a]?"ok":S.quranWrong[n+":"+a]?"bad":"ok"}"><i></i>Result</span><div class="quran" dir="rtl">${words} <span class="med">${a}</span></div><p class="ayah-trans" dir="rtl">${esc(tr[a-1]?.text||"")}</p><div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('quran:${n}:${a}')">🔊 My voice</button><button class="speakerbtn" aria-label="qari" onclick="Player.play(${n},${a})">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div>`;
  box.dataset.txt=wl.join(" ");const ru=document.getElementById("recUI");if(ru)ru.innerHTML=Recorder.idle({kind:"quran",n,a,key:"quran:"+n+":"+a,target:wl.join(" "),scanText:wl.join(" "),label:wl.join(" ")})}catch(e){box.innerHTML=`<p>${t("offline")}</p><button class="btn sm" onclick="Practice.loadAyah(${n},${a})">${S.lang==="ur"?"دوبارہ":"Retry"}</button>`}},
 markAyah(n,a,ok){const k=n+":"+a;if(ok){S.quranDone[k]=1;delete S.quranWrong[k];addPoints(5);save();const s=SURAHS[n-1];celebrate(`()=>go('learn','quranAyah',[${n},${Math.min(s[3],a+1)}])`,S.lang==="ur"?"آیت "+a:"Ayah "+a)}else{S.quranWrong[k]=1;save();Player.play(n,a);toast(S.lang==="ur"?"غلط نشان لگ گیا، قاری سنیں":"Marked wrong, listen to qari")}},
 micAyah(n,a){const box=document.getElementById("ayahBox");const txt=box?.dataset.txt||"";micCheck(txt.split(" ").slice(0,4).join(" "),()=>this.markAyah(n,a,true),()=>this.markAyah(n,a,false))},

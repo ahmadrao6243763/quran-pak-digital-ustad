@@ -1714,3 +1714,43 @@ main.quran-screen{height:100dvh;min-height:0;overflow:hidden}
 .resultGlyph{line-height:1.85;padding:.1em .1em .18em}
 .resultSheet .scanbox{line-height:1.95;padding:10px 6px 16px;overflow:visible}
 @media(max-height:700px){.qaida-screen .learnbig{font-size:3.1rem;line-height:1.7}.qaida-screen .choice{min-height:80px;font-size:1.7rem;line-height:1.7;padding:8px 4px 12px}}
+
+/* ===== v68 inspection / passing result exactly like reference video ===== */
+.attemptpill{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#263238;border:1px solid rgba(90,70,140,.2);border-radius:99px;padding:3px 12px 3px 4px;font-weight:700}
+.attemptavatar{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7b5cc9,#263238 75%);display:grid;place-items:center;font-size:.72rem}
+.infobtn{width:36px;height:36px;border-radius:11px;border:1px solid rgba(90,70,140,.25);background:#fff;color:#263238;font-weight:800;cursor:pointer}
+.resultpill{border:1px solid rgba(90,70,140,.14);background:#fff;border-radius:99px;padding:3px 10px}
+.resultpill i{background:#b0bec5}
+.resultpill.ok i{background:#35c759}
+.resultpill.bad i{background:#e53935}
+.resultpill.checking i{background:#ffb300;animation:micpulse .7s ease-in-out infinite}
+.quran-screen .ayahlearn{position:relative;padding-top:34px}
+.quran-screen .tipcard{flex:0 0 auto}
+.quran-screen .tipcard p{font-size:.86rem;line-height:1.6}
+.sheetbg:has(.langSheet){align-items:flex-end;padding:0}
+.sheet.langSheet{width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;background:#fff;color:#263238;padding:18px 20px calc(18px + env(safe-area-inset-bottom));animation:sheetup .3s ease;text-align:left}
+.langSheet h3{margin:0;font-size:1.15rem}
+.langrow{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;color:#263238;border:0;border-bottom:1px solid #eceff1;padding:17px 2px;font:inherit;font-size:1rem;cursor:pointer;text-align:left}
+.langrow .langcheck{width:26px;height:26px;border-radius:50%;border:1.5px solid #b0bec5;color:#90a4ae;display:grid;place-items:center;font-size:.85rem}
+.langrow.sel .langcheck{background:#35c759;border-color:#35c759;color:#fff;font-weight:800}
+.processing{padding:18px 8px 8px}
+.processing b{color:#0e7c86;font-size:1.05rem}
+.processing .mut{margin-top:4px}
+.sheet.resultSheet{background:#f7f7f5}
+.resultSheet .scanbox{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(60,40,120,.07);min-height:104px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.18em}
+.resultSheet .scanword.ok{color:#159947;background:transparent}
+.resultSheet .scanword.bad{color:#c0392b;background:transparent}
+.resultSheet .scorebar{height:15px;margin:26px 4px 10px;background:#eceff1;overflow:visible}
+.resultSheet .scorebar i{background:repeating-linear-gradient(45deg,#35c759 0 12px,#63dd7c 12px 24px);transition:width .5s ease}
+.resultSheet .scorebar.low i{background:repeating-linear-gradient(45deg,#e53935 0 12px,#ff7961 12px 24px)}
+.resultSheet .scorebar span{top:-27px;transform:translateX(-50%);background:#35c759;color:#fff;border-radius:99px;padding:1px 9px;font-size:.78rem;line-height:1.5}
+.resultSheet .scorebar span::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#35c759;border-bottom:0}
+.resultSheet .scorebar.low span{background:#e53935}
+.resultSheet .scorebar.low span::after{border-top-color:#e53935}
+.resultbtns{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;margin-top:6px}
+.resultbtns .btn{border-radius:99px;padding:14px 18px;font-size:1rem}
+.failtop{display:flex;justify-content:flex-end}
+.skipbtn{background:none;border:0;color:#5e35b1;font:inherit;font-weight:700;cursor:pointer;padding:2px 4px 8px}
+.failspeaker{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(14,124,134,.4);background:#e6f7f8;color:#0e7c86;display:grid;place-items:center;margin:10px auto 0;cursor:pointer}
+.forcetrue{display:block;margin:16px auto 0;background:none;border:0;color:#5e35b1;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+@media(max-height:700px){.quran-screen .tipcard p{display:none}.resultSheet .scanbox{min-height:78px;font-size:2rem}}
