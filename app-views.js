@@ -25,6 +25,7 @@ const Views={
 dispatch(){const{tab,view,arg}=route;
  if(view==="qaida")return Practice.qaidaHome();
  if(view==="qaidaIntro")return Practice.qaidaIntro(arg);
+ if(view==="qaidaGrid")return Practice.qaidaGrid(arg);
  if(view==="qaidaLesson")return Practice.qaidaLesson(arg);
  if(view==="quran")return Practice.quranHome();
  if(view==="quranAyah")return Practice.quranAyah(arg);

@@ -67,22 +67,46 @@ return `<svg viewBox="0 0 220 190" role="img" aria-label="makhraj ${zone}">
 <circle cx="${x}" cy="${y}" r="6" fill="#ffb300" stroke="#fff" stroke-width="2"/>
 </svg>`}
 
+
+const QI=(g,name,clip)=>({g,name:name||g,clip:clip||"",makh:"",ex:g});
+const QW=a=>a.split(" ").filter(Boolean).map(x=>QI(x));
+const L28=LETTERS.slice(0,28);
+const harakat=L28.flatMap(x=>["َ","ِ","ُ"].map(h=>QI(x[0]+h,x[0]+h,x[2])));
+const tanween=L28.flatMap(x=>["ً","ٍ","ٌ"].map(h=>QI(x[0]+h,x[0]+h,x[2])));
+const longV=L28.flatMap(x=>[QI(x[0]+"َا"),QI(x[0]+"ِي"),QI(x[0]+"ُو")]);
 const QAIDA=[
-{id:1,ur:"حروفِ تہجی",en:"Alphabets",med:"ا",col:"#0E7C86",items:LETTERS.map(x=>({g:x[0],name:x[1],clip:x[2],makh:x[3],ex:x[0]+" ـ "+x[1]}))},
-{id:2,ur:"حروف کی شکلیں",en:"Letter shapes",med:"بـ",col:"#19B8C9",items:LETTERS.slice(0,18).map(x=>({g:x[0]+"ـ",name:x[1],clip:x[2],makh:x[3],ex:x[0]}))},
-{id:3,ur:"حرکات — زبر زیر پیش",en:"Harakat",med:"بَ",col:"#D4A94E",items:[["بَ","ba-fatha"],["بِ","ba-kasra"],["بُ","ba-damma"],["مَ","meem-fatha"],["مِ","meem-kasra"],["مُ","meem-damma"],["رَ","ra-fatha"],["رِ","ra-kasra"],["رُ","ra-damma"],["سَ","seen-fatha"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"حرکت کے ساتھ",ex:x[0]}))},
-{id:4,ur:"لمبی آوازیں",en:"Long voices",med:"بَا",col:"#12836F",items:[["بَا","baa"],["بِي","bee"],["بُو","boo"],["مَا","maa"],["مِي","mee"],["مُو","moo"],["نَا","naa"],["نِي","nee"],["نُو","noo"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"مد کے ساتھ",ex:x[0]}))},
-{id:5,ur:"تنوین",en:"Tanween",med:"بً",col:"#B98A2E",items:[["بً","ba-tanween-fath"],["بٍ","ba-tanween-kasr"],["بٌ","ba-tanween-damm"],["مً","meem-tanween-fath"],["مٍ","meem-tanween-kasr"],["مٌ","meem-tanween-damm"],["رً","ra-tanween-fath"],["نً","noon-tanween-fath"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"دو زبر، دو زیر، دو پیش",ex:x[0]}))},
-{id:6,ur:"سکون / جزم",en:"Sukoon",med:"اَبْ",col:"#0E7C86",items:[["اَبْ","ab-sukoon"],["بْ","ba"],["مْ","meem"],["نْ","noon"],["رْ","ra"],["سْ","seen"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"ٹھہر کر",ex:x[0]}))},
-{id:7,ur:"شدہ",en:"Shaddah",med:"رَبِّ",col:"#C0392B",items:[["اَبَّ","abba"],["اِبِّ","ibba"],["اُبُّ","ubba"],["رَبِّ","ra"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"زور سے",ex:x[0]}))},
-{id:8,ur:"الف لام اور را",en:"Alif Laam Ra",med:"ال",col:"#19B8C9",items:[["ال","alif"],["ل","lam"],["ر","ra"],["را","raa" in{}?"ra":"ra"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"قواعد کے ساتھ",ex:x[0]}))},
-{id:9,ur:"غنہ و اخفاء",en:"Ghunnah",med:"نّ",col:"#12836F",items:[["ن","noon"],["م","meem"],["نّ","noon"],["مّ","meem"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"ناک سے آواز",ex:x[0]}))},
-{id:10,ur:"مد",en:"Madd",med:"مَا",col:"#D4A94E",items:[["مَا","maa"],["بَا","baa"],["نَا","naa"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"کھینچ کر",ex:x[0]}))},
-{id:11,ur:"وقف",en:"Waqf",med:"۝",col:"#0E7C86",items:[["ب","ba"],["م","meem"],["ر","ra"],["ن","noon"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"ٹھہرنے کی جگہ",ex:x[0]}))},
-{id:12,ur:"الفاظ کی مشق",en:"Word practice",med:"بَاب",col:"#B98A2E",items:[["بَاب","baa"],["مَا","maa"],["نُور","noor" in{}?"noo":"noo"],["رَبّ","ra"]].map(x=>({g:x[0],name:x[0],clip:x[1],makh:"ملا کر پڑھیں",ex:x[0]}))}];
+{id:1,sec:0,ur:"حروفِ تہجی",en:"Alphabets",med:"اب",items:LETTERS.map(x=>QI(x[0],x[1],x[2]))},
+{id:2,sec:0,ur:"حروف کی شکلیں",en:"Alphabet Shapes",med:"لا",items:LETTERS.map(x=>QI(x[0]+"ـ",x[1],x[2]))},
+{id:3,sec:0,ur:"حرکات",en:"Harakat",med:"اَ",multi:1,items:harakat,ex:QW("دَرَسَ رَتَّ حَبَسَ عَدَلَ فَعَلَ قُتِلَ قَدَرَ قُرِئَ كَسَبَ وَجَدَ كَفَرَ وَسَقَ وَهَبَ وَلَدَ وَقَبَ خَلَقَ رَزَقَ صَدَقَ كَتَبَ ذَهَبَ جَلَسَ فَتَحَ نَصَرَ ضَرَبَ عَلِمَ حَفِظَ سَمِعَ")},
+{id:4,sec:0,ur:"لمبی آوازیں",en:"Long Voices",med:"بَا",multi:1,items:longV.slice(0,84),ex:QW("حَاجَّةٌ تَااللّٰهُ مِنَ اللّٰهِ سُبْحَانَكَ اللّٰهُمَّ قُلِ اللّٰهُمَّ تَجَلّٰى مَالِكِ يَوْمِ الدِّينِ إِيَّاكَ نَعْبُدُ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ وَلَا الضَّالِّينَ قَالُوا سَلَامًا يَا نُوحُ اهْبِطْ بِسَلَامٍ مِنَّا وَبَرَكَاتٍ")},
+{id:5,sec:0,ur:"تنوین",en:"Tanween",med:"اً",multi:1,items:tanween,ex:QW("مً مٍ مٌ نً نٍ نٌ وًا وٍ وٌ هً هٍ هٌ يً يٍ يٌ بً بٍ بٌ تً تٍ تٌ رً رٍ رٌ سً سٍ سٌ")},
+{id:6,sec:0,ur:"سکون",en:"Sukoon",med:"اَبْ",multi:1,items:["اَ","اِ","اُ"].flatMap(a=>["بْ","تْ","ثْ","جْ","حْ","خْ","دْ","ذْ","رْ","زْ","سْ","شْ","صْ","ضْ","طْ","ظْ"].map(x=>QI(a+x))),ex:QW("اَبْ اِبْ اُبْ اَتْ اِتْ اُتْ اَمْ اِمْ اُمْ اَنْ اِنْ اُنْ اَرْ اِرْ اُرْ اَسْ اِسْ اُسْ")},
+{id:7,sec:0,ur:"شدہ",en:"Shaddah",med:"اَبَّ",multi:1,items:["ب","ت","ث","ج"].flatMap(x=>["اَ","اِ","اُ"].map(a=>QI(a+x+"َّ"))),ex:QW("رَبِّ إِنَّ أَنَّ كُلَّ حَقٌّ شَرٌّ مَدَّ رَدَّ حَجَّ صَلَّى زَكَّى تَوَلّٰى")},
+{id:8,sec:1,ur:"قلقلہ حروف",en:"Qalqalah Letters",med:"عَدْنٍ",items:QW("عَدْنٍ عَبْدًا سَبْقًا سَبْحًا حَبْلٌ اِقْرَأْ أَبْقٰى نَفْعًا كَذْحًا قَدْحًا")},
+{id:9,sec:1,ur:"مد",en:"Madd",med:"بَا",multi:1,items:longV.slice(0,42),ex:QW("مَا أَصَابَ مَا أَمَرَ كَمَا أَرْسَلَ إِلٰى أَجَلٍ دَابَّةٍ آيَاتٍ إِيَّاكَ يَشَاؤُا يَدْعُوْا يُغْنِى يَهْدِى حَاجَّةٌ جَاءَ أَوْلِيَاءَ قَالُوا كَانُوا آمَنُوا")},
+{id:10,sec:1,ur:"حروفِ لین",en:"Leen Letters",med:"بَوْ",items:QW("بَوْ بَيْ خَوْفٌ قَوْلٌ يَوْمٌ لَيْلٌ عَيْنٌ بَيْتٌ زَيْتٌ صَيْفٌ مَوْتٌ فَوْقٌ حَوْلٌ شَيْءٌ غَيْبٌ طَيْرٌ خَيْرٌ لَيْسَ")},
+{id:11,sec:1,ur:"بھاری حروف",en:"Heavy Letters",med:"طَبَقٍ",items:QW("طَبَقٍ خَصَّ ضَغْطٍ قِظْ صَدَقَ ضَرَبَ طَلَبَ ظَلَمَ غَلَبَ خَلَقَ قَدَرَ")},
+{id:12,sec:1,ur:"بھاری اور ہلکا الف",en:"Heavy and Light Alif",med:"ثَجَّاجًا",items:QW("صَلَاةٍ صَّ قَّ ثَجَّاجًا تَوَّابًا إِيَّاكَ آيَاتٍ كِذَّابًا فَعَّالٌ مَا أَصَابَ غَسَّاقًا جَاءَ")},
+{id:13,sec:1,ur:"بھاری اور ہلکا لام",en:"Heavy and Light Laam",med:"اللّٰهُ",items:QW("اللّٰهُ بِاللّٰهِ لِلّٰهِ وَاللّٰهُ تَاللّٰهِ فَاللّٰهُ الْحَمْدُ الْعِلْمُ الْقَمَرُ الشَّمْسُ النَّاسُ الْكِتَابُ")},
+{id:14,sec:1,ur:"بھاری اور ہلکی را",en:"Heavy and Light Raa",med:"اَمَرَ",items:QW("اَمَرَ رَبِّ رِزْقٌ رَجُلٌ قُرْآنٌ فِرْعَوْنَ مَرْيَمَ إِبْرَاهِيمَ خَيْرٌ شَرٌّ بَرٌّ حُرٌّ")},
+{id:15,sec:1,ur:"غنہ",en:"Ghunnah",med:"يَظُنُّ",items:QW("يَظُنُّ إِنَّ أَنَّ كَأَنَّ لَكِنَّ ثُمَّ عَمَّ مِمَّا إِمَّا أُمَّةٌ جَنَّةٌ سُنَّةٌ")},
+{id:16,sec:2,ur:"حروفِ مقطعات",en:"Huroof e Muqataat",med:"يٰسٓ",items:QW("نٓ يٰسٓ طٰسٓ صٓ قٓ طٰهٰ الٓرٰ الٓمٓ طٰسٓمٓ حٰمٓ حٰمٓ عٓسٓقٓ كٓهٰيٰعٓصٓ الٓمٓصٓ")},
+{id:17,sec:2,ur:"ملتی جلتی آوازیں",en:"Similar Voices",med:"تَاطَا",items:QW("تَاطَا ثَاسَا ذَازَا حَاهَا سَاصَا دَاضَا قَاكَا عَاأَا غَاخَا فَاوَا")},
+{id:18,sec:2,ur:"وقف",en:"Waqf",med:"أَظْلَمُ",items:QW("أَظْلَمُ الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ الرَّحْمٰنِ الرَّحِيمِ مَالِكِ يَوْمِ الدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ")},
+{id:19,sec:2,ur:"حرکات اور لمبی آوازوں کی مشق",en:"Harakat & Long Voices Exercise",med:"إِبِلٍ",items:QW("إِبِلٍ كَرَةٍ شَرِبَ حَفِظَ عَلِمَ سَمِعَ رُبَعَ رُسُلٌ ثُلُثٌ نُذِرَ كُتُبٌ صُحُفٌ فِيهِ مِنْهُ لَكِنْ خَلَقَ رَزَقَ صَدَقَ كَتَبَ ذَهَبَ جَلَسَ فَتَحَ نَصَرَ ضَرَبَ عَدَلَ فَعَلَ قَدَرَ وَجَدَ كَفَرَ وَهَبَ وَلَدَ وَقَبَ قَالُوا كَانُوا آمَنُوا يَقُولُونَ يَعْلَمُونَ يَعْمَلُونَ كِتَابٌ سَلَامٌ كَلَامٌ نُورٌ بَابٌ دَارٌ مَاءٌ سَمَاءٌ أَرْضٌ شَمْسٌ قَمَرٌ نَجْمٌ بَحْرٌ نَهْرٌ جَبَلٌ شَجَرٌ حَجَرٌ مَطَرٌ رِيحٌ لَيْلٌ نَهَارٌ صَبَاحٌ مَسَاءٌ")},
+{id:20,sec:2,ur:"قلقلہ کی مشق",en:"Qalqalah Exercise",med:"أَتٰى",items:QW("أَتٰى عَدْنٍ عَبْدًا سَبْقًا سَبْحًا حَبْلٌ اِقْرَأْ أَبْقٰى نَفْعًا قَدْحًا يَجْعَلُ يَدْخُلُ يَقْطَعُ يَطْبَعُ يَجْمَعُ")},
+{id:21,sec:2,ur:"مد کی مشق",en:"Madd Exercise",med:"خَافَ",items:QW("خَافَ كَانَ بَارَكَ كُونُوا قُولُوا ذُوقُوا قُومُوا ثُوبُوا قِيلَ حِيلَ سِيقَ آخِى يَطِيرُ جَاءَ أَوْلِيَاءَ قَالُوا كَانُوا آمَنُوا يَقُولُونَ يَعْلَمُونَ صَالِحًا كِتَابًا سَلَامًا كَلَامًا نُورًا بَابًا دَارًا مَاءً سَمَاءً أَرْضًا شَمْسًا قَمَرًا نَجْمًا بَحْرًا نَهْرًا جَبَلًا شَجَرًا حَجَرًا مَطَرًا رِيحًا لَيْلًا نَهَارًا صَبَاحًا مَسَاءً كَبِيرًا صَغِيرًا جَمِيلًا قَرِيبًا بَعِيدًا سَرِيعًا بَطِيئًا قَوِيًّا ضَعِيفًا غَنِيًّا فَقِيرًا عَلِيمًا حَكِيمًا رَحِيمًا كَرِيمًا عَظِيمًا")},
+{id:22,sec:2,ur:"لین کی مشق",en:"Leen Exercise",med:"حَوْلَ",items:QW("دَعَوْا عَتَوْا خَلَوْا طَغَوْا عَلَوْا خَيْرٌ لَيْسَ أَيْنَ إِلَيْهِ لَدَيْهِ عَلَيْهِ إِلَيْكَ عَلَيْكَ قَوْلٌ يَوْمٌ لَيْلٌ عَيْنٌ بَيْتٌ خَوْفٌ")},
+{id:23,sec:2,ur:"بھاری اور ہلکی را کی مشق",en:"Heavy & Light Ra Exercise",med:"غَافِرِ",items:QW("غَافِرِ اَمَرَ رَبِّ رِزْقٌ رَجُلٌ قُرْآنٌ فِرْعَوْنَ مَرْيَمَ إِبْرَاهِيمَ خَيْرٌ شَرٌّ بَرٌّ حُرٌّ نُورٌ دَارٌ")},
+{id:24,sec:2,ur:"غنہ اور غیر غنہ کی مشق",en:"Ghunnah & Non-Ghunnah Exercise",med:"مَنْ",items:QW("مِنْ نَبِيٍّ بُكْرَةً وَأَصِيلًا يَنْهَوْنَ الْأَنْعَامَ جَبَّارًا عَصِيًّا وَلَمْ يَكُنْ لَهُ مِنْ لَدُنْهُ صِنْوَانٌ فَانْصُرْنَا كُنْتُمْ خَيْرَ عَمَلًا صَالِحًا الدُّنْيَا قِنْوَانٌ بُنْيَانٌ هَلُمَّ رِزْقُهُنَّ بَيْنَهُمْ مَعِيشَتَهُمْ عَلَيْكُمْ مِسْكِينٌ بَشَرٌ مِثْلُكُمْ يَعْتَصِمْ بِاللّٰهِ فَاحْكُمْ بَيْنَهُمْ إِنَّ اللّٰهَ مَعَ الصَّابِرِينَ إِنَّ اللّٰهَ غَفُورٌ رَحِيمٌ وَاللّٰهُ عَلِيمٌ حَكِيمٌ إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ وَاتَّقُوا اللّٰهَ لَعَلَّكُمْ تُرْحَمُونَ")}];
+const QSECS=[["Letter Recognition & Indications","حروف کی پہچان اور نشانیاں"],["Word Formations","الفاظ کی بناوٹ"],["Recitation Preparations","تلاوت کی تیاری"]];
+function qItems(l,tab){return tab==="ex"&&l.ex?l.ex:l.items}
+function qKey(lid,tab,i){return lid+":"+(tab==="ex"?"e":"")+i}
+function qStatus(lid,tab,i){const k=qKey(lid,tab,i);if((S.qaidaForce||{})[k])return"force";if(S.qaidaDone[k])return"correct";if((S.qaidaMid||{})[k])return"mid";if(S.qaidaWrong[k])return"wrong";return""}
+
 const qaidaAudio=new Audio();
 function playClip(clip){if(!clip){toast(S.lang==="ur"?"اس حرف کی ریکارڈ شدہ آواز ابھی شامل نہیں ہے":"Recorded voice not included yet");return}qaidaAudio.src="assets/qaida/"+clip+".mp3";qaidaAudio.play().catch(()=>toast(t("offline")))}
-function qaidaPct(){const tot=QAIDA.reduce((a,l)=>a+l.items.length,0);return Math.round(Object.keys(S.qaidaDone).length/tot*100)}
+function qaidaPct(){const tot=QAIDA.reduce((a,l)=>a+l.items.length+(l.ex?l.ex.length:0),0);return Math.round(Object.keys(S.qaidaDone).length/tot*100)}
 function celebrate(nextFn,label){document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet">${bookClosed()}<div class="pill" style="font-size:1.3rem;padding:6px 26px">مَا شَاءَ ٱللَّٰهُ</div><h2>${S.lang==="ur"?"بہترین تلاوت!":"Beautiful recitation!"}</h2><p class="mut">${esc(label||"")}</p><button class="btn big" onclick="closeSheet();(${nextFn})()">${S.lang==="ur"?"اگلا":"Next"}</button><p><button class="btn ghost sm" onclick="closeSheet()">${S.lang==="ur"?"بند کریں":"Close"}</button></p></div></div>`}
 function closeSheet(){document.getElementById("sheet").innerHTML=""}
 function micCheck(target,onOk,onBad){
@@ -235,9 +259,9 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
  const ok=sc>=60;document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
- if(cur.kind==="qaida"){const k=cur.lid+":"+cur.idx;if(ok){if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k]}else{S.qaidaWrong[k]=1}save()}
+ if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaMid=S.qaidaMid||{};if(ok){if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];delete S.qaidaMid[k]}else if(sc>0){S.qaidaMid[k]=1;S.qaidaWrong[k]=1}else{S.qaidaWrong[k]=1;delete S.qaidaMid[k]}save()}
  else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
- const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
+ const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:`Player.play(${cur.n},${cur.a})`;
  const tlog=QLab.timing.totalMs?`<div class="mut small" dir="ltr">voice-check: Quran Lab · total ${QLab.timing.totalMs}ms · automatic tajweed feedback can be wrong, not a ruling</div>`:"";
@@ -257,38 +281,50 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
  if(ui)ui.innerHTML=Recorder.idle(this.curCfg)},
-forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=cur.lid+":"+cur.idx;if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
+forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
 };
 
 const Practice={
 langSheet(){const lg=tipLang();document.getElementById("sheet").innerHTML=`<div class="sheetbg langbg" onclick="if(event.target===this)closeSheet()"><div class="sheet langSheet" dir="ltr"><div class="row"><h3 class="grow">Select Language</h3><button class="mvclose" onclick="closeSheet()" aria-label="close">×</button></div>${TIP_LANGS.map(([code,label])=>`<button class="langrow ${code===lg?"sel":""}" onclick="Practice.setTipLang('${code}')"><span>${label}</span><span class="langcheck">${code===lg?"✓":"○"}</span></button>`).join("")}</div></div>`},
 setTipLang(code){S.tipLang=code;save();closeSheet();render()},
 attemptInfo(){toast("Attempts decrease on every Send and refill daily. Learning stays free.")},
-qaidaHome(){const wrong=Object.keys(S.qaidaWrong).length,done=Object.keys(S.qaidaDone).length;
- return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${t("qaida")}</h2><span class="pill num pct">${qaidaPct()}%</span></div>
-  <div class="arch arch-hero"><div class="arch-hero-art">${bookOpen()}</div><div class="big">ب</div><h2>${t("qaida")}</h2><p>${S.lang==="ur"?"حروف، مخرج اور قواعد — ریکارڈ شدہ آواز کے ساتھ":"Letters, makhraj and rules with recorded voice"}</p></div>
- <div class="card"><div class="bar"><i style="width:${qaidaPct()}%"></i></div><div class="row" style="justify-content:space-around;text-align:center;margin-top:10px"><div><b class="num">${done}</b><div class="mut small">${S.lang==="ur"?"سیکھے الفاظ":"Words learned"}</div></div><div><b class="num">${wrong}</b><div class="mut small">${S.lang==="ur"?"غلطیاں":"Mistakes"}</div></div><div><b class="num">${S.points}</b><div class="mut small">${t("points")}</div></div></div></div>
- ${wrong?`<div class="card row"><div class="grow"><b>${S.lang==="ur"?"غلطی ابھی ٹھیک کریں":"Fix Now"}</b></div><button class="btn sm" onclick="Practice.fixNow()">${S.lang==="ur"?"ٹھیک کریں":"Fix"}</button></div>`:""}
- ${S.qaidaLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b><div class="mut small">${esc(QAIDA[S.qaidaLast[0]-1][S.lang==="ur"?"ur":"en"])}</div></div><button class="btn sm" onclick="go('learn','qaidaLesson',[${S.qaidaLast[0]},${S.qaidaLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
- ${QAIDA.map(l=>{const d=l.items.filter((_,i)=>S.qaidaDone[l.id+":"+i]).length;const p=Math.round(d/l.items.length*100);return `<div class="card lesson"><span class="lessonthumb lessonart" style="background:linear-gradient(145deg,${l.col},#06283D)"><span class="lessonmed">${l.med}</span><span class="thumbmed num">${l.id}</span></span><div class="grow"><b><span class="num">${String(l.id).padStart(2,"0")}</span> · ${S.lang==="ur"?l.ur:l.en}</b><div class="mut small"><span class="num">${d}/${l.items.length}</span> · <span class="num pct">${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div><button class="btn sm" onclick="go('learn','qaidaIntro',${l.id})">${d?S.lang==="ur"?"جاری":"Continue":S.lang==="ur"?"شروع":"Start"}</button></div>`}).join("")}</main>`},
-fixNow(){const k=Object.keys(S.qaidaWrong)[0];if(!k)return;const[a,b]=k.split(":").map(Number);go("learn","qaidaLesson",[a,b])},
-qaidaIntro(id){const l=QAIDA[id-1];return `<main class="immersive qaida-intro"><div class="row"><button class="btn ghost sm" onclick="go('learn','qaida')">${icon("back")}</button><h2 class="grow">${t("qaida")}</h2></div><div class="arch arch-entry"><div class="big" style="font-size:${l.med.length>2?"3.6rem":"5rem"}">${l.med}</div><div class="pill">${S.lang==="ur"?"سبق":"Lesson"} <span class="num">${id}</span></div><h2>${S.lang==="ur"?l.ur:l.en}</h2><p>${S.lang==="ur"?"سن کر دہرائیں، خانہ دباتے ہی ریکارڈ شدہ آواز چلے گی":"Listen and repeat; tapping a box plays the recorded voice"}</p><div class="introgrid">${l.items.slice(0,8).map(x=>`<span><b>${x.g}</b><small>${x.name}</small></span>`).join("")}</div><div class="mut">${S.lang==="ur"?"کل":"Total"} <span class="num">${l.items.length}</span> ${S.lang==="ur"?"خانے":"items"} · ${esc(l.items[0].makh)}</div></div><p class="qaida-start"><button class="btn big" onclick="go('learn','qaidaLesson',[${id},0])">${S.lang==="ur"?"شروع کریں":"Start"}</button></p></main>`},
-qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[lid,idx];save();QLab.preload();
- const info=letterInfo(it),ur=S.lang==="ur",done=!!S.qaidaDone[lid+":"+idx];
- let choiceIdx=[idx-1,idx,idx+1];if(idx===0)choiceIdx=[0,1,2];if(idx===l.items.length-1)choiceIdx=[idx-2,idx-1,idx];
- choiceIdx=choiceIdx.filter(i=>i>=0&&i<l.items.length);
- return `<main class="immersive learn-screen qaida-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','qaida')" aria-label="back">${icon("back")}</button><h2>${ur?l.ur:l.en}</h2>${attemptPill()}</div>
- <div class="learnprogress"><i style="width:${(idx+1)/l.items.length*100}%"></i></div>
- <div class="learncard qaida-card"><span class="resultpill ${done?"ok":S.qaidaWrong[lid+":"+idx]?"bad":"ok"}"><i></i>Result</span>
+qaidaHome(){const ur=S.lang==="ur",wrong=Object.keys(S.qaidaWrong).length,done=Object.keys(S.qaidaDone).length;
+ const card=l=>{const tot=l.items.length+(l.ex?l.ex.length:0);let d=0;l.items.forEach((_,i)=>{if(S.qaidaDone[qKey(l.id,"lesson",i)])d++});(l.ex||[]).forEach((_,i)=>{if(S.qaidaDone[qKey(l.id,"ex",i)])d++});const pc=tot?Math.round(d/tot*100):0;
+ return `<div class="qcard" onclick="go('learn','qaidaGrid',[${l.id},'lesson','all'])" role="button"><div class="qcard-top"><span class="qnum"><b class="num">${String(l.id).padStart(2,"0")}</b><small>LESSON</small></span><div class="grow"><h3>${ur?l.ur:l.en}</h3><p>${l.multi?(ur?"کئی اسباق":"Multiple Lessons"):(ur?"ایک سبق":"Single Lesson")}</p></div></div><div class="qcard-bot">${pc?`<div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${pc}%"></i></div><b class="num">${pc}%</b></div>`:`<span class="qstart">${ur?"شروع":"Start"}</span>`}<span class="qmed">${l.med}</span></div></div>`};
+ const last=S.qaidaLast?QAIDA[S.qaidaLast[0]-1]:null;const lp=last?Math.round((S.qaidaLast[1]+1)/qItems(last,S.qaidaLast[2]).length*100):0;
+ return `<main class="qhome" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn')" aria-label="back">${icon("back")}</button><h2 class="grow">${ur?"قاعدہ سیکھیں":"Learn Qaida"}</h2><span class="qstar">★</span></div>
+ <div class="qoverall"><b>◎ ${ur?"مجموعی پیش رفت":"Overall Progress"}</b><span class="num">${qaidaPct()}%</span><div class="bar"><i style="width:${qaidaPct()}%"></i></div></div>
+ <div class="qstats"><div class="qstat"><span>${ur?"سیکھے الفاظ":"Learned Words"}</span><b class="num">${done}</b></div><div class="qstat"><span>${ur?"غلطیاں":"Mistakes"}</span><div class="row"><b class="num">${wrong||"--"}</b><button class="qfix" ${wrong?"":"disabled"} onclick="Practice.fixNow()">${ur?"ابھی ٹھیک کریں":"Fix Now"}</button></div></div></div>
+ ${last?`<p class="qsec">${ur?"وہیں سے شروع کریں":"Resume Learning"}</p><div class="qresume" onclick="go('learn','qaidaLesson',[${S.qaidaLast[0]},${S.qaidaLast[1]},'${S.qaidaLast[2]||"lesson"}'])" role="button"><div class="row"><b class="grow">${ur?last.ur:last.en}</b><span>›</span></div><div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${lp}%"></i></div><b class="num">${lp}%</b></div></div>`:""}
+ ${QSECS.map((sec,si)=>`<p class="qsec">${ur?sec[1]:sec[0]}</p>`+QAIDA.filter(l=>l.sec===si).map(card).join("")).join("")}
+ <div class="qcert"><b>${ur?"قاعدہ مکمل کرنے کا سرٹیفکیٹ":"Qaida Completion Certificate"}</b><p>${ur?"سرٹیفکیٹ کے لیے 80 فیصد مکمل کریں":"Score 80% to unlock this certificate"}</p><button class="qstart" ${qaidaPct()>=80?"":"disabled"} onclick="toast('${ur?"ماشاء اللہ! قاعدہ مکمل":"MashaAllah! Qaida complete"}')">${ur?"حاصل کریں":"Claim"}</button><span class="qmed">🏅</span></div></main>`},
+fixNow(){const k=Object.keys(S.qaidaWrong)[0];if(!k)return;const m=k.match(/^(\d+):(e)?(\d+)$/);if(m)go("learn","qaidaLesson",[+m[1],+m[3],m[2]?"ex":"lesson"])},
+qaidaIntro(id){return this.qaidaGrid([id,"lesson","all"])},
+qaidaGrid(arg){const[lid,tab,filter]=arg,l=QAIDA[lid-1],ur=S.lang==="ur",items=qItems(l,tab);
+ const counts={all:items.length,correct:0,mid:0,wrong:0,force:0};items.forEach((_,i)=>{const st=qStatus(lid,tab,i);if(st)counts[st]++});
+ const chips=[["all","All","●"],["correct","Correct","●"],["mid","Intermediate","●"],["wrong","Incorrect","●"],["force","Force Correct","○"]];
+ const shown=items.map((it,i)=>[it,i]).filter(([it,i])=>filter==="all"||qStatus(lid,tab,i)===filter);
+ const prev=l.id>1?QAIDA[l.id-2]:null,next=l.id<24?QAIDA[l.id]:null;
+ const botPrev=tab==="ex"?`<button class="qnav prev" onclick="go('learn','qaidaGrid',[${lid},'lesson','all'])"><span>←</span><small>${ur?"سبق پر واپس":"Back to Lesson"}</small></button>`:prev?`<button class="qnav prev" onclick="go('learn','qaidaGrid',[${prev.id},'lesson','all'])"><span>← <b>${prev.med}</b></span><small>${ur?"پچھلا سبق":"Previous lesson"}</small></button>`:`<span class="qnav empty"></span>`;
+ const botNext=l.multi&&tab==="lesson"?`<button class="qnav next" onclick="go('learn','qaidaGrid',[${lid},'ex','all'])"><span><b>${l.ex[0].g}</b> →</span><small>${ur?"مشق شروع کریں":"Start Exercise"}</small></button>`:next?`<button class="qnav next" onclick="go('learn','qaidaGrid',[${next.id},'lesson','all'])"><span><b>${next.med}</b> →</span><small>${ur?"اگلا سبق":"Next lesson"}</small></button>`:`<span class="qnav empty"></span>`;
+ return `<main class="qgridpage" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn','qaida')" aria-label="back">${icon("back")}</button><div class="grow"><h2>${ur?l.ur:l.en}</h2><div class="learnprogress"><i style="width:${items.length?counts.correct/items.length*100:0}%"></i></div></div><button class="infobtn" onclick="toast('${ur?"خانہ دبائیں، سنیں، بولیں اور نتیجہ دیکھیں":"Tap a tile, listen, recite and see your result"}')">?</button></div>
+ ${l.multi?`<div class="qtabs"><button class="${tab==="lesson"?"sel":""}" onclick="go('learn','qaidaGrid',[${lid},'lesson','all'])">📖 ${ur?"سبق":"Lesson"}</button><button class="${tab==="ex"?"sel":""}" onclick="go('learn','qaidaGrid',[${lid},'ex','all'])">✎ ${ur?"مشق":"Exercise"}</button></div>`:""}
+ <div class="qchips">${chips.map(([k,label,dot])=>`<button class="qchip ${k} ${filter===k?"sel":""}" onclick="go('learn','qaidaGrid',[${lid},'${tab}','${k}'])">${dot} ${label} (<span class="num">${counts[k]}</span>)</button>`).join("")}</div>
+ <div class="qgrid" dir="rtl">${shown.map(([it,i])=>{const st=qStatus(lid,tab,i);return `<button class="qtile ${st}" onclick="go('learn','qaidaLesson',[${lid},${i},'${tab}'])">${st==="correct"||st==="force"?'<span class="greendot"></span>':""}${it.g}</button>`}).join("")||`<p class="mut">${ur?"ابھی کوئی خانہ نہیں":"No items yet"}</p>`}</div>
+ <div class="qbotnav">${botPrev}${botNext}</div></main>`},
+qaidaLesson(arg){const[lid,idx,tab0]=arg,tab=tab0||"lesson",l=QAIDA[lid-1],items=qItems(l,tab),it=items[idx];S.qaidaLast=[lid,idx,tab];save();QLab.preload();
+ const info=letterInfo(it),ur=S.lang==="ur",st=qStatus(lid,tab,idx),done=st==="correct"||st==="force";
+ let choiceIdx=[idx-1,idx,idx+1];if(idx===0)choiceIdx=[0,1,2];if(idx===items.length-1)choiceIdx=[idx-2,idx-1,idx];
+ choiceIdx=choiceIdx.filter(i=>i>=0&&i<items.length);
+ return `<main class="immersive learn-screen qaida-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','qaidaGrid',[${lid},'${tab}','all'])" aria-label="back">${icon("back")}</button><div class="grow"><h2>${ur?l.ur:l.en}</h2><div class="learnprogress"><i style="width:${(idx+1)/items.length*100}%"></i></div></div>${attemptPill()}</div>
+ <div class="learncard qaida-card"><span class="resultpill ${done?"ok":st?"bad":"ok"}"><i></i>Result</span>
  <div class="qaida-main"><div class="learnbig ${done?"ok":""}">${it.g}</div><div class="makhraj">${makhrajSVG(it)}</div></div>
- <div class="learnfoot"><span class="num">${idx+1}/${l.items.length}</span><b>${ur?it.name:info[0]}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}')">${icon("speaker")}</button></div></div>
+ <div class="learnfoot"><span class="num">${idx+1}/${items.length}</span><b>${lid===1?info[0].toLowerCase():(ur?it.name:it.g)}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}')">${icon("speaker")}</button></div></div>
  ${tipCard(tipText(it))}
- <div class="choiceRow" dir="rtl">${choiceIdx.map(i=>`<button class="choice ${i===idx?"sel":""} ${S.qaidaDone[lid+":"+i]?"done":""}" onclick="Practice.tapQaida(${lid},${i})">${l.items[i].g}${(i===idx||S.qaidaDone[lid+":"+i])?'<span class="greendot"></span>':""}</button>`).join("")}</div>
- <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,key:"qaida:"+lid+":"+idx,target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
-tapQaida(lid,i){const it=QAIDA[lid-1].items[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i])},
-nextQaida(lid,idx){const l=QAIDA[lid-1];if(idx+1<l.items.length)go("learn","qaidaLesson",[lid,idx+1]);else if(lid<QAIDA.length)go("learn","qaidaIntro",lid+1);else go("learn","qaida")},
-markQaida(lid,idx,ok){const k=lid+":"+idx;if(ok){S.qaidaDone[k]=1;delete S.qaidaWrong[k];addPoints(2);save();celebrate(`()=>Practice.nextQaida(${lid},${idx})`,QAIDA[lid-1].items[idx].g)}else{S.qaidaWrong[k]=1;save();playClip(QAIDA[lid-1].items[idx].clip);render()}},
-micQaida(lid,idx){const it=QAIDA[lid-1].items[idx];micCheck(it.g,()=>this.markQaida(lid,idx,true),()=>this.markQaida(lid,idx,false))},
+ <div class="choiceRow" dir="rtl">${choiceIdx.map(i=>`<button class="choice ${i===idx?"sel":""} ${qStatus(lid,tab,i)==="correct"?"done":""}" onclick="Practice.tapQaida(${lid},${i},'${tab}')">${items[i].g}${(i===idx||qStatus(lid,tab,i)==="correct")?'<span class="greendot"></span>':""}</button>`).join("")}</div>
+ <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,tab,key:"qaida:"+qKey(lid,tab,idx),target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
+tapQaida(lid,i,tab){const it=qItems(QAIDA[lid-1],tab)[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i,tab])},
+nextQaida(lid,idx,tab){tab=tab||"lesson";const l=QAIDA[lid-1],items=qItems(l,tab);if(idx+1<items.length)go("learn","qaidaLesson",[lid,idx+1,tab]);else if(l.multi&&tab==="lesson")go("learn","qaidaGrid",[lid,"ex","all"]);else if(lid<QAIDA.length)go("learn","qaidaGrid",[lid+1,"lesson","all"]);else go("learn","qaida")},
 quranHome(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"قرآن سیکھیں":"Learn Quran"}</h2></div>
  ${S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
  ${SURAHS.map(s=>Views.surahCard(s,"learn")).join("")}</main>`},
