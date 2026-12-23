@@ -101,7 +101,7 @@ function go(tab,view="home",arg=null){route={tab,view,arg};render();window.scrol
 function applyTheme(){const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",dark);document.body.classList.toggle("en",S.lang==="en");document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";document.title=t("title")}
 function nav(){const items=[["learn","home"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""} nav-${k}" aria-label="${t(k)}" onclick="go('${k}')">${icon(i)}<span class="navlabel">${t(k)}</span></button>`).join("")}</nav>`}
 function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah"].includes(route.view);let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
-const App={init(){render()}};
+const App={init(){render();const go2=()=>{try{QLab.preload()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go2,{timeout:3000});else setTimeout(go2,1500)}};
 
 /* ===== v11 premium original Ibadaat artwork (preview match) ===== */
 function artTile(kind){

@@ -220,7 +220,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  let result=null;
  if(blob&&blob.size)try{
   result=await Promise.race([QLab.check(blob,cur),
-   new Promise((_,rej)=>setTimeout(()=>rej(new Error("quranlab-timeout")),180000))]);
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error("quranlab-timeout")),120000))]);
  }catch(e){cur.asrError=QLab.lastError||String((e&&e.message)||e||"quranlab failed")}
  this.stopStream();
  const ur=S.lang==="ur";const{words,marks,heard}=result||{words:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean),marks:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).map(()=>false),heard:false};
@@ -284,7 +284,7 @@ qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[
  <div class="learnfoot"><span class="num">${idx+1}/${l.items.length}</span><b>${ur?it.name:info[0]}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}')">${icon("speaker")}</button></div></div>
  ${tipCard(tipText(it))}
  <div class="choiceRow" dir="rtl">${choiceIdx.map(i=>`<button class="choice ${i===idx?"sel":""} ${S.qaidaDone[lid+":"+i]?"done":""}" onclick="Practice.tapQaida(${lid},${i})">${l.items[i].g}${(i===idx||S.qaidaDone[lid+":"+i])?'<span class="greendot"></span>':""}</button>`).join("")}</div>
- <div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,key:"qaida:"+lid+":"+idx,target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
+ <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,key:"qaida:"+lid+":"+idx,target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
 tapQaida(lid,i){const it=QAIDA[lid-1].items[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i])},
 nextQaida(lid,idx){const l=QAIDA[lid-1];if(idx+1<l.items.length)go("learn","qaidaLesson",[lid,idx+1]);else if(lid<QAIDA.length)go("learn","qaidaIntro",lid+1);else go("learn","qaida")},
 markQaida(lid,idx,ok){const k=lid+":"+idx;if(ok){S.qaidaDone[k]=1;delete S.qaidaWrong[k];addPoints(2);save();celebrate(`()=>Practice.nextQaida(${lid},${idx})`,QAIDA[lid-1].items[idx].g)}else{S.qaidaWrong[k]=1;save();playClip(QAIDA[lid-1].items[idx].clip);render()}},
@@ -298,7 +298,7 @@ quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();QLab.preloa
  <div class="card" id="ayahBox"><p class="mut">${t("loading")}</p></div>
  <div class="ayatnav"><button onclick="go('learn','quranAyah',[${n},${Math.max(1,a-1)}])" aria-label="previous">«</button><span>${S.lang==="ur"?"آیت":"Ayat"} <b class="num">${a}/${s[3]}</b></span><button onclick="go('learn','quranAyah',[${n},${Math.min(s[3],a+1)}])" aria-label="next">»</button></div>
  ${tipCard(quranTip())}
- <div id="recUI" class="recUI"></div></main>`},
+ <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI"></div></main>`},
 async loadAyah(n,a){const box=document.getElementById("ayahBox");if(!box)return;try{const[v,tr]=await Promise.all([surahText(n),translation(n)]);const ay=v[a-1];const txt=S.script==="uthmani"?ay.text_uthmani:ay.text_indopak;box.classList.add("learncard","ayahlearn");
  const clean=String(txt).replace(/[\uE000-\uF8FF\u200E\u200F\u061C]/g,"").replace(/\u00a0/g," ");
  const wl=[];for(const tok of clean.split(/\s+/).filter(Boolean)){if(/^[\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]+$/.test(tok)&&wl.length)wl[wl.length-1]+=tok;else wl.push(tok)}

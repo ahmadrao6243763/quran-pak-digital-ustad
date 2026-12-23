@@ -55,29 +55,47 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
  }
  return{sites,path:P,pathWord:W};
 }};
-const QLab={client:null,model:null,loading:null,lastError:"",timing:{},
-preload(){this.load().catch(()=>{})},
+const QLab={client:null,model:null,loading:null,lastError:"",timing:{},pct:-1,ready:false,
+preload(){setTimeout(()=>this.paint(),50);this.load().catch(()=>{})},
+retry(){this.loading=null;this.lastError="";this.pct=-1;this.preload()},
+paint(){const ur=typeof S!=="undefined"&&S.lang==="ur";
+ const txt=this.ready?(ur?"جانچ تیار ہے ✓":"Checker ready ✓"):this.lastError?(ur?"ڈاؤن لوڈ رک گیا — انٹرنیٹ دیکھ کر دوبارہ کوشش کریں":"Download stopped — check internet and retry"):this.pct>=0?(ur?`جانچنے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${this.pct}% (صرف پہلی بار)`:`Downloading checker… ${this.pct}% (first time only)`):(ur?"جانچنے والا نظام تیار ہو رہا ہے…":"Preparing checker…");
+ document.querySelectorAll("#qlStatus,#procStatus").forEach(el=>{el.innerHTML=txt+(this.lastError&&!this.ready?` <button class="btn sm" onclick="QLab.retry()">${ur?"دوبارہ کوشش":"Retry"}</button>`:"")});
+ const bar=document.getElementById("procBarFill");if(bar)bar.style.width=(this.ready?100:Math.max(2,this.pct))+"%";
+ const bar2=document.getElementById("qlBarFill");if(bar2)bar2.style.width=(this.ready?100:Math.max(2,this.pct))+"%"},
 load(){if(this.model)return Promise.resolve(this.model);if(this.loading)return this.loading;
  this.loading=(async()=>{
   if(!window.QuranLab)throw new Error("Quran Lab loader not loaded");
   const key=(location.hostname==="localhost"||location.hostname==="127.0.0.1")&&window.QURANLAB_DEV_KEY?window.QURANLAB_DEV_KEY:window.QURANLAB_KEY;
-  this.client=await QuranLab.TajweedClient.create({key});
-  this.model=await this.client.model();
-  return this.model})().catch(e=>{this.loading=null;this.lastError=(e&&e.code?e.code+": ":"")+String((e&&e.message)||e);throw e});
+  if(!this.client)this.client=await QuranLab.TajweedClient.create({key});
+  this.paint();
+  let lastProgress=Date.now();
+  const stall=new Promise((_,rej)=>{const iv=setInterval(()=>{if(this.ready){clearInterval(iv);return}
+    if(Date.now()-lastProgress>60000){clearInterval(iv);rej(new Error("download stalled: no progress for 60s"))}},5000)});
+  const work=(async()=>{
+   try{await this.client.prefetch({onProgress:p=>{lastProgress=Date.now();
+     if(p&&p.bytesTotal>0){this.pct=Math.min(100,Math.round(p.bytesDone/p.bytesTotal*100));this.paint()}}})}catch(e){/* model() below surfaces the real error */}
+   this.pct=Math.max(this.pct,99);this.paint();
+   this.model=await this.client.model();this.ready=true;this.pct=100;this.lastError="";this.paint();
+   return this.model})();
+  return Promise.race([work,stall])})().catch(e=>{this.loading=null;this.lastError=(e&&e.code?e.code+": ":"")+String((e&&e.message)||e);this.paint();throw e});
  return this.loading},
-status(txt){const el=document.getElementById("procStatus");if(el)el.textContent=txt},
+status(txt){const el=document.getElementById("procStatus");if(el&&this.ready)el.textContent=txt;else this.paint()},
 async decode16k(blob){const buf=await blob.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
  let audio;try{audio=await ctx.decodeAudioData(buf.slice(0))}finally{try{ctx.close()}catch(e){}}
  const len=Math.max(1,Math.ceil(audio.duration*16000));
  const off=new OfflineAudioContext(1,len,16000);const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
- return (await off.startRendering()).getChannelData(0)},
+ const s=(await off.startRendering()).getChannelData(0);
+ let a=0,b=s.length;while(a<b&&Math.abs(s[a])<0.01)a++;while(b>a&&Math.abs(s[b-1])<0.01)b--;
+ a=Math.max(0,a-1600);b=Math.min(s.length,b+1600);
+ return b-a>1600?s.slice(a,b):s},
 async check(blob,cur){
  const t0=performance.now();
  this.status(S.lang==="ur"?"تجوید جانچنے والا نظام تیار ہو رہا ہے… پہلی بار ڈاؤن لوڈ ہوگا":"Preparing the tajweed checker… first time downloads once");
  const model=await this.load();
  this.status(S.lang==="ur"?"آپ کی آواز سنی جا رہی ہے…":"Listening to your voice…");
  const samples=await this.decode16k(blob);
- const session=model.session({heads:["log_probs","inter1_log_probs","timing_log_probs","attr_qalqalah","gem"]});
+ const session=model.session({heads:["log_probs","inter1_log_probs"]});
  let heardText="";
  const reading=(async()=>{try{for await(const chunk of session.chunks){if(chunk.decoded&&chunk.decoded.text)heardText=chunk.decoded.text}}catch(e){}})();
  session.push(samples);
