@@ -1621,3 +1621,66 @@ main.learn-screen .learnnav{display:flex;justify-content:space-between;align-ite
 .scorebar.low span{color:#c0392b}
 @media(max-height:700px){.qaida-screen .learnbig{font-size:3.6rem}.qaida-screen .makhraj{max-width:118px}.qaida-screen .choice{font-size:1.6rem;padding:5px 4px}main.learn-screen .bigmic{width:64px;height:64px}.scanbox{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.scanbox.scanning::after{animation:none}}
+
+/* ===== v65 reference learning screens (videos) ===== */
+main.learn-screen{background:linear-gradient(180deg,#f3efff,#fbfcff 45%);color:#263238;gap:10px;min-height:calc(100dvh - 150px);padding:10px 14px 96px!important}
+body.dark main.learn-screen{background:linear-gradient(180deg,#17122b,#071c26 55%);color:#eef7f9}
+.learnhead{display:flex;align-items:center;gap:10px}.learnhead h2{font-size:1.05rem;margin:0;padding-bottom:3px;border-bottom:3px solid #35c759}
+.backbtn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(90,70,140,.25);background:#fff;color:#263238;display:grid;place-items:center}
+.pointpill{margin-inline-start:auto;background:#fff;color:#263238;border:1px solid rgba(90,70,140,.2);border-radius:99px;padding:3px 12px;font-weight:700}
+.learnprogress{height:4px;background:rgba(90,70,140,.15);border-radius:99px;overflow:hidden}.learnprogress i{display:block;height:100%;background:#35c759;border-radius:99px}
+main.learn-screen .learncard{background:#fff;color:#263238;border:1.5px solid rgba(53,199,89,.55);border-bottom:6px solid #35c759;border-radius:22px;padding:14px 16px;box-shadow:0 8px 24px rgba(60,40,120,.10)}
+.qaida-card{position:relative;padding-top:30px!important}
+.resultpill{position:absolute;top:10px;left:14px;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#546e7a}.resultpill i{width:8px;height:8px;border-radius:50%;background:#35c759}
+.qaida-main{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:6px}
+.qaida-screen .learnbig{font-size:clamp(4.6rem,20vw,6.4rem);line-height:1.45;text-align:center;color:#263238}
+.qaida-screen .learnbig.ok{color:#159947}.qaida-screen .learnbig.bad{color:#c0392b}
+.qaida-screen .learnbig.scanning-letter{animation:letterscan 1s ease-in-out infinite}
+@keyframes letterscan{0%,100%{text-shadow:0 0 0 rgba(31,208,204,0)}50%{text-shadow:0 0 22px rgba(31,208,204,.85);color:#0e7c86}}
+.qaida-screen .makhraj{width:100%;max-width:none}.qaida-screen .makhraj svg{width:100%;height:auto;display:block}
+.learnfoot{border-top:1px solid #eceff1;padding-top:8px}.learnfoot b{font-size:1.05rem}
+main.learn-screen .speakerbtn{background:#e6f7f8;color:#0e7c86;border-color:rgba(14,124,134,.35);width:42px;height:42px}
+.tipcard{background:#fff;color:#263238;border:1px solid rgba(90,70,140,.16);border-radius:16px;padding:10px 14px;box-shadow:0 4px 14px rgba(60,40,120,.06)}
+.tipcard p{margin:4px 0 2px;line-height:1.65;font-size:.92rem;color:#37474f}
+.langpill{border:1px solid rgba(90,70,140,.25);background:#f7f4ff;color:#37474f;border-radius:99px;padding:3px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.qaida-screen .choiceRow{gap:10px;margin:0}
+.qaida-screen .choice{position:relative;background:#fff;color:#263238;border:1.5px solid rgba(90,70,140,.22);border-radius:18px;font-size:2.3rem;padding:16px 4px 12px;min-height:88px;cursor:pointer}
+.qaida-screen .choice.sel{border:2px solid #7b5cc9;background:#f1ebff;box-shadow:0 6px 18px rgba(109,63,192,.16)}
+.qaida-screen .choice .greendot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#35c759}
+main.learn-screen .recUI{margin-top:auto;text-align:center;padding:6px 2px 0}
+main.learn-screen .bigmic{width:84px;height:84px}
+.recbar{background:#f1ebff;color:#263238;border:1px solid rgba(123,92,201,.3)}
+.recbtns .btn{background:#fff;color:#37474f;border:1px solid rgba(90,70,140,.22);border-radius:14px;padding:12px}
+.recbtns .recdiscard{background:#fdecea!important;color:#c0392b!important}
+.recbtns .recsend{background:#dff7ec!important;color:#087f3f!important}
+.processing{color:#0e7c86;padding:14px}.processing b{font-size:1.05rem}
+.surahname{background:none;border:0;font:inherit;font-weight:700;font-size:1.05rem;color:inherit;cursor:pointer;padding-bottom:3px;border-bottom:3px solid #35c759}
+.quran-screen .ayahlearn{flex:1;display:flex;flex-direction:column;min-height:44dvh;margin:0}
+.quran-screen .ayahlearn .quran{font-size:clamp(1.9rem,8vw,2.5rem);line-height:2.15;text-align:center;color:#159947}
+.ayahword{padding:0 3px;border-radius:8px;transition:background .25s,color .25s}
+.ayahword.scan-now{background:rgba(214,154,54,.35);box-shadow:0 0 0 2px #d69a36}
+.ayahword.bad{color:#c0392b;text-decoration:underline wavy rgba(192,57,43,.65) 2px;text-underline-offset:6px}
+.ayah-trans{text-align:center;color:#546e7a;line-height:2;margin:2px 0}
+.ayah-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:14px}
+.myvoicepill{border:1.5px solid rgba(123,92,201,.45);background:#f7f4ff;color:#5e35b1;border-radius:99px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.ayatnav{display:flex;align-items:center;justify-content:space-between;color:#546e7a}
+body.dark .ayatnav{color:#b0bec5}
+.ayatnav button{width:44px;height:36px;border-radius:12px;border:1px solid rgba(123,92,201,.35);background:#f1ebff;color:#5e35b1;font-size:1.1rem;cursor:pointer}
+.myvoicebar.show{display:flex;background:#f1ebff;border:1px solid rgba(123,92,201,.3);border-radius:99px;padding:7px 10px;margin-top:12px;color:#263238}
+.mvplay,.mvclose{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:#6d3fc0;color:#fff;cursor:pointer}
+.mvclose{background:transparent;color:#78909c;font-size:1.15rem}
+.mvwave{position:relative;flex:1;display:flex;align-items:center;gap:2px;height:36px}
+.mvwave i{flex:1;background:#c5b3ec;border-radius:4px;min-height:6px}.mvwave i.played{background:#6d3fc0}
+.mvwave input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.mvtime{font-size:.78rem;color:#546e7a;white-space:nowrap}
+.sheetbg:has(.resultSheet){align-items:flex-end;padding:0}
+.sheet.resultSheet{width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;background:#fff;color:#263238;border-top:0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:sheetup .3s ease}
+@keyframes sheetup{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.resultSheet .scanbox{border:0;border-bottom:0;background:transparent;margin:0;padding:4px;font-size:2.6rem;line-height:1.9}
+.resultSheet .scorebar{height:14px;background:#eceff1;margin:16px 4px 8px}
+.resultSheet .scorebar span{top:-24px}
+.resultSheet h2{margin:8px 0 2px}.resultSheet .mut{color:#78909c;margin:2px 0 16px}
+.resultSheet .row .btn{border-radius:99px;padding:13px 30px}
+.resultSheet .row .btn.ghost{background:#fff;color:#5e35b1;border:1.5px solid rgba(123,92,201,.5)}
+.resultSheet .row .btn:not(.ghost){background:#6d3fc0;color:#fff}
+@media(max-height:700px){.qaida-screen .learnbig{font-size:3.8rem}.qaida-screen .choice{min-height:68px;font-size:1.9rem;padding:10px 4px}main.learn-screen .bigmic{width:68px;height:68px}.quran-screen .ayahlearn{min-height:38dvh}}
