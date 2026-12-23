@@ -152,14 +152,29 @@ load(){if(this.pipe)return Promise.resolve(this.pipe);if(this.loading)return thi
    try{const w=mod.env.backends&&mod.env.backends.onnx&&mod.env.backends.onnx.wasm;
     if(w){w.numThreads=1;w.proxy=false;w.simd=true;w.wasmPaths=this.WASM_PATHS}}catch(e){}}
   this.stage="model";
-  const pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"q8",decoder_model_merged:"q8"},device:"wasm",
-   progress_callback:p=>{
+  const prog=p=>{
     if(p&&p.file&&(p.status==="progress"||p.status==="done")){
      this.files[p.file]={loaded:p.loaded||0,total:p.total||0};
      let loaded=0,total=0;for(const f of Object.values(this.files)){loaded+=f.loaded;total+=f.total}
      if(total>0)this.status(this.loadMsg(Math.round(loaded/total*100)),loaded/total*100);
-    }}}).catch(e=>{throw this.err("model",e)});
-  this.pipe=pipe;this.failed=false;return pipe;
+    }};
+  /* WebGPU ملے تو بہت تیز؛ نہ ملے تو وہی q8 WASM جو پہلے سے cache میں ہے */
+  let gpu=false;
+  try{if(navigator.gpu){const ad=await navigator.gpu.requestAdapter();gpu=!!ad}}catch(e){gpu=false}
+  let pipe=null;
+  if(gpu){
+   try{pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"fp32",decoder_model_merged:"q4"},device:"webgpu",progress_callback:prog});this.device="webgpu"}
+   catch(e){pipe=null;this.files={}}
+  }
+  if(!pipe){
+   pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:{encoder_model:"q8",decoder_model_merged:"q8"},device:"wasm",
+    progress_callback:prog}).catch(e=>{throw this.err("model",e)});
+   this.device="wasm";
+  }
+  this.pipe=pipe;this.failed=false;
+  /* پہلی جانچ کی تیاری (compile) سبق کے دوران ہی ہو جائے، Send کے بعد نہیں */
+  if(!this.warmed){this.warmed=true;setTimeout(()=>{if(!this.busy)pipe(new Float32Array(8000),{language:"arabic",task:"transcribe",max_new_tokens:1,do_sample:false,num_beams:1,return_timestamps:false}).catch(()=>{})},50)}
+  return pipe;
  })().catch(e=>{this.loading=null;this.failed=true;if(!/^(import|model):/.test(this.lastError))this.err(this.stage||"load",e);throw e});
  return this.loading},
 async decode16k(blob){
@@ -192,21 +207,22 @@ trimNormalize(x){
 async transcribe(blob,cur){
  const pipe=await this.load();
  this.status(S.lang==="ur"?"آپ کی آواز سنی جا رہی ہے…":"Listening to your voice…",100);
- const audio=await this.decode16k(blob).catch(e=>{throw this.err("decode",e)});
+ let audio=await this.decode16k(blob).catch(e=>{throw this.err("decode",e)});
+ /* حرف کے لیے زیادہ سے زیادہ 6 سیکنڈ، آیت کے لیے 30 — خاموشی پہلے ہی کٹی ہوئی ہے */
+ const cap=(cur.kind==="qaida"?6:30)*16000;
+ if(audio.length>cap)audio=audio.slice(0,cap);
  const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).length;
- const opts={language:"arabic",task:"transcribe",repetition_penalty:1.3,no_repeat_ngram_size:3,
-  max_new_tokens:cur.kind==="qaida"?24:Math.min(128,words*8+24)};
- const run=async(o)=>{const out=await pipe(audio,o).catch(e=>{throw this.err("transcribe",e)});return (out&&out.text?out.text:"").trim()};
- const texts=[];
- const ar=await run(opts);if(ar)texts.push(ar);
- if(cur.kind==="qaida"){
-  // حرف کا نام اردو لہجے میں اکثر اردو سیٹنگ سے بہتر پہچانا جاتا ہے
-  const sc=Recorder.marks(ar,cur);
-  if(!sc.marks.some(Boolean)){
-   try{const ur=await run({...opts,language:"urdu"});if(ur&&ur!==ar)texts.push(ur)}catch(e){}
-  }
- }
- return texts}};
+ /* ایک ہی جانچ (دوسری اردو جانچ ختم — وہی دیر کی بڑی وجہ تھی)،
+    greedy، timestamps نہیں، حرف پر صرف 6 tokens */
+ const opts={language:"arabic",task:"transcribe",do_sample:false,num_beams:1,return_timestamps:false,
+  repetition_penalty:1.3,no_repeat_ngram_size:3,
+  max_new_tokens:cur.kind==="qaida"?6:Math.min(96,words*5+10)};
+ this.busy=true;
+ try{
+  const out=await pipe(audio,opts).catch(e=>{throw this.err("transcribe",e)});
+  const ar=(out&&out.text?out.text:"").trim();
+  return ar?[ar]:[];
+ }finally{this.busy=false}}};
 const Recorder={cur:null,urls:{},
 key(){return this.cur?.key||""},
 async myVoice(key){let u=this.urls[key];if(!u){const b=await VoiceStore.get(key);if(!b){toast(S.lang==="ur"?"ابھی آپ کی ریکارڈنگ نہیں ہے":"No recording yet");return}u=this.urls[key]=URL.createObjectURL(b)}
@@ -296,7 +312,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  clearInterval(cur.timer);
  let blob=null;
  if(cur.mr){const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
-  blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob)}
+  blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob)}
  // اصل جانچ: بھیجی گئی ریکارڈنگ Whisper سے transcribe ہوتی ہے۔
  let whisperOk=false;
  if(blob&&blob.size)try{
@@ -322,9 +338,9 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const spans=[...document.querySelectorAll(".quran-screen .ayahword")];
  const big=document.querySelector(".qaida-screen .learnbig");
  if(big)big.classList.add("scanning-letter");
- const step=Math.max(90,Math.min(420,2200/Math.max(1,spans.length||1)));
+ const step=Math.max(60,Math.min(160,1200/Math.max(1,spans.length||1)));
  for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");spans[k].classList.add(marks[k]?"ok":"bad")}
- await new Promise(r=>setTimeout(r,spans.length?350:1400));
+ await new Promise(r=>setTimeout(r,spans.length?200:500));
  if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
  const ok=sc>=60;document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
@@ -365,7 +381,7 @@ qaidaHome(){const wrong=Object.keys(S.qaidaWrong).length,done=Object.keys(S.qaid
  ${QAIDA.map(l=>{const d=l.items.filter((_,i)=>S.qaidaDone[l.id+":"+i]).length;const p=Math.round(d/l.items.length*100);return `<div class="card lesson"><span class="lessonthumb lessonart" style="background:linear-gradient(145deg,${l.col},#06283D)"><span class="lessonmed">${l.med}</span><span class="thumbmed num">${l.id}</span></span><div class="grow"><b><span class="num">${String(l.id).padStart(2,"0")}</span> · ${S.lang==="ur"?l.ur:l.en}</b><div class="mut small"><span class="num">${d}/${l.items.length}</span> · <span class="num pct">${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div><button class="btn sm" onclick="go('learn','qaidaIntro',${l.id})">${d?S.lang==="ur"?"جاری":"Continue":S.lang==="ur"?"شروع":"Start"}</button></div>`}).join("")}</main>`},
 fixNow(){const k=Object.keys(S.qaidaWrong)[0];if(!k)return;const[a,b]=k.split(":").map(Number);go("learn","qaidaLesson",[a,b])},
 qaidaIntro(id){const l=QAIDA[id-1];return `<main class="immersive qaida-intro"><div class="row"><button class="btn ghost sm" onclick="go('learn','qaida')">${icon("back")}</button><h2 class="grow">${t("qaida")}</h2></div><div class="arch arch-entry"><div class="big" style="font-size:${l.med.length>2?"3.6rem":"5rem"}">${l.med}</div><div class="pill">${S.lang==="ur"?"سبق":"Lesson"} <span class="num">${id}</span></div><h2>${S.lang==="ur"?l.ur:l.en}</h2><p>${S.lang==="ur"?"سن کر دہرائیں، خانہ دباتے ہی ریکارڈ شدہ آواز چلے گی":"Listen and repeat; tapping a box plays the recorded voice"}</p><div class="introgrid">${l.items.slice(0,8).map(x=>`<span><b>${x.g}</b><small>${x.name}</small></span>`).join("")}</div><div class="mut">${S.lang==="ur"?"کل":"Total"} <span class="num">${l.items.length}</span> ${S.lang==="ur"?"خانے":"items"} · ${esc(l.items[0].makh)}</div></div><p class="qaida-start"><button class="btn big" onclick="go('learn','qaidaLesson',[${id},0])">${S.lang==="ur"?"شروع کریں":"Start"}</button></p></main>`},
-qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[lid,idx];save();
+qaidaLesson(arg){const[lid,idx]=arg,l=QAIDA[lid-1],it=l.items[idx];S.qaidaLast=[lid,idx];save();WhisperASR.preload();
  const info=letterInfo(it),ur=S.lang==="ur",done=!!S.qaidaDone[lid+":"+idx];
  let choiceIdx=[idx-1,idx,idx+1];if(idx===0)choiceIdx=[0,1,2];if(idx===l.items.length-1)choiceIdx=[idx-2,idx-1,idx];
  choiceIdx=choiceIdx.filter(i=>i>=0&&i<l.items.length);
@@ -384,7 +400,7 @@ micQaida(lid,idx){const it=QAIDA[lid-1].items[idx];micCheck(it.g,()=>this.markQa
 quranHome(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"قرآن سیکھیں":"Learn Quran"}</h2></div>
  ${S.quranLast?`<div class="card row"><div class="grow"><b>${t("resume")}</b></div><button class="btn sm" onclick="go('learn','quranAyah',[${S.quranLast[0]},${S.quranLast[1]}])">${S.lang==="ur"?"شروع":"Start"}</button></div>`:""}
  ${SURAHS.map(s=>Views.surahCard(s,"learn")).join("")}</main>`},
-quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();
+quranAyah(arg){const[n,a]=arg,s=SURAHS[n-1];S.quranLast=[n,a];save();WhisperASR.preload();
  return `<main class="immersive learn-screen quran-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','quran')" aria-label="back">${icon("back")}</button><button class="surahname" onclick="Practice.rukuList(${n})">${S.lang==="ur"?"سورۃ "+s[2]:s[1]} <span>⌄</span></button>${attemptPill()}</div>
  <div class="learnprogress"><i style="width:${a/s[3]*100}%"></i></div>
  <div class="card" id="ayahBox"><p class="mut">${t("loading")}</p></div>
