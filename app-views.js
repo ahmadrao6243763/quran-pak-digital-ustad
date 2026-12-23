@@ -304,7 +304,7 @@ async toggleKeep(n){S.keepScreen=!S.keepScreen;save();
  this.readSettings(n)},
 async transFor(n){if(!S.transOn)return[];
  if(S.transLang==="en"){if(cache["te"+n])return cache["te"+n];
-  const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?translations=20&per_page=300`);if(!r.ok)throw 0;const d=await r.json();
+  const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?translations=84&per_page=300`);if(!r.ok)throw 0;const d=await r.json();
   cache["te"+n]=d.verses.map(v=>({verse:v.verse_number,text:(v.translations?.[0]?.text||"").replace(/<[^>]+>/g,"")}));return cache["te"+n]}
  return translation(n)},
 ayahText(x){return ayahHTML(qText(x),x.verse_number)},
@@ -426,7 +426,7 @@ settings(){return `<main><h2>${t("settings")}</h2>
  <div class="card"><h3>${S.lang==="ur"?"زبان":"Language"}</h3><div class="chips"><button class="chip ${S.lang==="ur"?"on":""}" onclick="S.lang='ur';save();render()">اردو</button><button class="chip ${S.lang==="en"?"on":""}" onclick="S.lang='en';save();render()">English</button></div>
  <h3>${S.lang==="ur"?"شکل":"Appearance"}</h3><div class="chips themechips">${[["system",S.lang==="ur"?"نظام":"System"],["light",S.lang==="ur"?"دن":"Light"],["dark",S.lang==="ur"?"رات":"Dark"]].map(([k,l])=>`<button class="chip ${S.theme===k?"on":""}" onclick="S.theme='${k}';save();render()">${l}</button>`).join("")}</div>
  <h3>${S.lang==="ur"?"قرآن کا رسم الخط":"Quran Script"}</h3><div dir="ltr">${scriptSheetHTML("S.script='KEY';save();render()")}</div>
- <p class="mut small">${S.lang==="ur"?"اردو ترجمہ: آسان ترجمۂ قرآن — مفتی محمد تقی عثمانی":"Urdu: Asan Tarjuma — Mufti Taqi Usmani"}</p>
+ <p class="mut small">${S.lang==="ur"?"ترجمہ: آسان ترجمۂ قرآن — مفتی محمد تقی عثمانی (اردو و انگریزی)":"Translation: Mufti Muhammad Taqi Usmani (Urdu & English)"}</p>
  <button class="btn ghost" onclick="Views.qariSheet()">${S.lang==="ur"?"قاری: "+QARIS[S.qari][1]:"Reciter: "+QARIS[S.qari][2]}</button>
  <h3>${S.lang==="ur"?"نماز کا حساب":"Prayer calculation"}</h3><select onchange="S.prayerMethod=+this.value;save();render()">${[[1,S.lang==="ur"?"کراچی":"Karachi"],[2,"ISNA"],[3,S.lang==="ur"?"مسلم ورلڈ لیگ":"Muslim World League"],[4,S.lang==="ur"?"مکہ":"Makkah"],[5,S.lang==="ur"?"مصر":"Egypt"]].map(([v,l])=>`<option value="${v}" ${S.prayerMethod===v?"selected":""}>${l}</option>`).join("")}</select></div>
  <div class="card"><h3>${S.lang==="ur"?"اطلاعات":"Notifications"}</h3>${[["daily",S.lang==="ur"?"روزانہ یاد دہانی":"Daily reminder"],["prayer",S.lang==="ur"?"نماز":"Prayer"],["streak",S.lang==="ur"?"سلسلہ":"Streak"]].map(([k,l])=>`<div class="row"><span class="grow">${l}</span><button class="chip ${S.notif[k]?"on":""}" onclick="S.notif.${k}=!S.notif.${k};save();render()">${S.notif[k]?(S.lang==="ur"?"چالو":"On"):(S.lang==="ur"?"بند":"Off")}</button></div>`).join("")}
