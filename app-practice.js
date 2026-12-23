@@ -98,9 +98,9 @@ const LETTER_ALIASES={
 "ا":["ا","آ","أ","إ","الف","ألف","اليف","alif","alef","a","aa","ah"],
 "ب":["ب","با","باء","بے","ba","baa","be","b"],
 "ت":["ت","تا","تاء","تے","ta","taa","te","t"],
-"ث":["ث","ثا","ثاء","tha","thaa","sa","saa"],
+"ث":["ث","ثا","ثاء","سا","tha","thaa","sa","saa"],
 "ج":["ج","جیم","جيم","jeem","jim","je","j"],
-"ح":["ح","حا","حاء","حے","ha","haa","he","h"],
+"ح":["ح","حا","حاء","حے","حي","هي","ha","haa","he","h"],
 "خ":["خ","خا","خاء","خے","kha","khaa","khe","kh"],
 "د":["د","دال","دے","dal","daal","de","d"],
 "ذ":["ذ","ذال","ذے","dhal","zaal","zal","z"],
@@ -108,18 +108,18 @@ const LETTER_ALIASES={
 "ز":["ز","زا","زاء","زے","zay","zaa","ze","z"],
 "س":["س","سین","سين","seen","sin","se","s"],
 "ش":["ش","شین","شين","sheen","shin","she","sh"],
-"ص":["ص","صاد","صے","sad","saad","swad"],
-"ض":["ض","ضاد","ضے","dad","daad","dhad","zwad"],
+"ص":["ص","صاد","صے","ساد","سا","sad","saad","swad"],
+"ض":["ض","ضاد","ضے","داد","زاد","dad","daad","dhad","zwad"],
 "ط":["ط","طا","طاء","طے","taa","ta","toe","tay"],
 "ظ":["ظ","ظا","ظاء","ظے","zaa","zha","zoe","zay"],
-"ع":["ع","عین","عين","ayn","ain","een","a"],
+"ع":["ع","عین","عين","اين","ayn","ain","een","a"],
 "غ":["غ","غین","غين","ghayn","ghain","gheen","gh"],
 "ف":["ف","فا","فاء","فے","fa","faa","fe","f"],
-"ق":["ق","قاف","قے","qaf","qaaf","qe","q"],
+"ق":["ق","قاف","قے","كاف","كا","qaf","qaaf","qe","q"],
 "ک":["ک","ك","کاف","كاف","کے","kaf","kaaf","ke","k"],
 "ل":["ل","لام","لے","lam","laam","le","l"],
-"م":["م","میم","ميم","meem","mim","me","m"],
-"ن":["ن","نون","noon","nun","ne","n"],
+"م":["م","میم","ميم","مي","meem","mim","me","m"],
+"ن":["ن","نون","نو","noon","nun","ne","n"],
 "ہ":["ہ","ه","ہا","ها","ہے","haa","ha","he","h"],
 "و":["و","واو","وے","waw","wao","we","w","oo"],
 "ی":["ی","ي","یا","يا","یے","ya","yaa","ye","y","ee"],
@@ -127,6 +127,75 @@ const LETTER_ALIASES={
 const VoiceStore={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const q=indexedDB.open("quran-voice",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec");q.onsuccess=()=>{this.db=q.result;res(this.db)};q.onerror=()=>rej(q.error)})},
 async put(k,b){try{const db=await this.open();db.transaction("rec","readwrite").objectStore("rec").put(b,k)}catch(e){}},
 async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}};
+/* اصل ریکارڈنگ کی جانچ — Whisper (Transformers.js) براؤزر کے اندر۔
+   Browser SpeechRecognition Android پر ناقابلِ اعتماد تھا (0% نتیجہ)،
+   اس لیے بھیجی گئی آواز خود transcribe ہوتی ہے؛ ماڈل پہلی بار
+   ڈاؤن لوڈ ہو کر browser cache میں محفوظ رہتا ہے۔ */
+const WhisperASR={pipe:null,loading:null,failed:false,files:{},
+CDN:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.web.min.js",
+MODEL:"Xenova/whisper-tiny",
+status(txt,pct){const el=document.getElementById("procStatus");if(el)el.textContent=txt;const bar=document.getElementById("procBarFill");if(bar&&pct!=null)bar.style.width=Math.max(2,Math.min(100,pct))+"%"},
+loadMsg(pct){return S.lang==="ur"?`پہلی بار آواز پہچاننے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${pct}% (صرف پہلی بار، پھر موبائل میں محفوظ رہے گا)`:`Downloading the voice-check system… ${pct}% (first time only, then saved on this phone)`},
+preload(){this.load().catch(()=>{})},
+load(){if(this.pipe)return Promise.resolve(this.pipe);if(this.loading)return this.loading;
+ this.loading=(async()=>{
+  const mod=await import(/* @vite-ignore */this.CDN);
+  if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true}
+  const pipe=await mod.pipeline("automatic-speech-recognition",this.MODEL,{dtype:"q8",device:"wasm",
+   progress_callback:p=>{
+    if(p&&p.file&&(p.status==="progress"||p.status==="done")){
+     this.files[p.file]={loaded:p.loaded||0,total:p.total||0};
+     let loaded=0,total=0;for(const f of Object.values(this.files)){loaded+=f.loaded;total+=f.total}
+     if(total>0)this.status(this.loadMsg(Math.round(loaded/total*100)),loaded/total*100);
+    }}});
+  this.pipe=pipe;this.failed=false;return pipe;
+ })().catch(e=>{this.loading=null;this.failed=true;throw e});
+ return this.loading},
+async decode16k(blob){
+ const buf=await blob.arrayBuffer();
+ const AC=window.AudioContext||window.webkitAudioContext;
+ const ctx=new AC();
+ let audio;try{audio=await ctx.decodeAudioData(buf.slice(0))}finally{try{ctx.close()}catch(e){}}
+ const dur=audio.duration,len=Math.max(1,Math.ceil(dur*16000));
+ let mono;
+ try{
+  const off=new OfflineAudioContext(1,len,16000);
+  const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
+  mono=(await off.startRendering()).getChannelData(0);
+ }catch(e){ // linear resample fallback
+  const ch0=audio.getChannelData(0),ch1=audio.numberOfChannels>1?audio.getChannelData(1):ch0;
+  mono=new Float32Array(len);const ratio=audio.sampleRate/16000;
+  for(let i=0;i<len;i++){const j=Math.min(ch0.length-1,Math.floor(i*ratio));mono[i]=(ch0[j]+ch1[j])/2}
+ }
+ return this.trimNormalize(mono)},
+trimNormalize(x){
+ let peak=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>peak)peak=a}
+ if(peak<0.01)return x; // خاموشی — جیسا ہے ویسا
+ const thr=Math.max(0.02,peak*0.08);let a=0,b=x.length-1;
+ while(a<b&&Math.abs(x[a])<thr)a++;while(b>a&&Math.abs(x[b])<thr)b--;
+ const pad=3200; // 0.2s
+ a=Math.max(0,a-pad);b=Math.min(x.length-1,b+pad);
+ const out=new Float32Array(b-a+1),gain=Math.min(12,0.9/peak);
+ for(let i=0;i<out.length;i++)out[i]=Math.max(-1,Math.min(1,x[a+i]*gain));
+ return out},
+async transcribe(blob,cur){
+ const pipe=await this.load();
+ this.status(S.lang==="ur"?"آپ کی آواز سنی جا رہی ہے…":"Listening to your voice…",100);
+ const audio=await this.decode16k(blob);
+ const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).length;
+ const opts={language:"arabic",task:"transcribe",repetition_penalty:1.3,no_repeat_ngram_size:3,
+  max_new_tokens:cur.kind==="qaida"?24:Math.min(128,words*8+24)};
+ const run=async(o)=>{const out=await pipe(audio,o);return (out&&out.text?out.text:"").trim()};
+ const texts=[];
+ const ar=await run(opts);if(ar)texts.push(ar);
+ if(cur.kind==="qaida"){
+  // حرف کا نام اردو لہجے میں اکثر اردو سیٹنگ سے بہتر پہچانا جاتا ہے
+  const sc=Recorder.marks(ar,cur);
+  if(!sc.marks.some(Boolean)){
+   try{const ur=await run({...opts,language:"urdu"});if(ur&&ur!==ar)texts.push(ur)}catch(e){}
+  }
+ }
+ return texts}};
 const Recorder={cur:null,urls:{},
 key(){return this.cur?.key||""},
 async myVoice(key){let u=this.urls[key];if(!u){const b=await VoiceStore.get(key);if(!b){toast(S.lang==="ur"?"ابھی آپ کی ریکارڈنگ نہیں ہے":"No recording yet");return}u=this.urls[key]=URL.createObjectURL(b)}
@@ -140,10 +209,15 @@ async myVoice(key){let u=this.urls[key];if(!u){const b=await VoiceStore.get(key)
 fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")},
 norm(x){return (x||"").toLowerCase().replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ی/g,"ي").replace(/ے/g,"ي").replace(/ة/g,"ه").replace(/ہ/g,"ه").replace(/ھ/g,"ه").replace(/ک/g,"ك").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^؀-ۿa-z0-9 ]/gi," ").replace(/\s+/g," ").trim()},
 score(said,want){said=this.norm(said);want=this.norm(want);if(!said||!want)return 0;const W=want.split(" "),S2=new Set(said.split(" "));let hit=W.filter(w=>S2.has(w)||said.includes(w)).length;let sc=Math.round(hit/W.length*100);if(said.includes(want)||want.includes(said))sc=Math.max(sc,92);return Math.min(100,sc)},
-normWord(w){return this.norm(w).replace(/ء$/,"").replace(/^ال/,"ال")},
-similar(a,b){a=this.normWord(a);b=this.normWord(b);if(!a||!b)return false;if(a===b)return true;if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))return true;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return false;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)>=.72},
+normWord(w){return this.norm(w).replace(/ء$/,"").replace(/(.)\1{2,}/g,"$1")},
+commonPrefix(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i},
+similar(a,b){a=this.normWord(a);b=this.normWord(b);if(!a||!b)return false;if(a===b)return true;if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))return true;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return false;if(this.commonPrefix(a,b)>=3)return true;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)>=.72},
 marks(said,cur){const words=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);const heard=this.norm(said).split(" ").filter(Boolean);
- if(cur.kind==="qaida"){const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];const alts=[...(cur.alts||[]),cur.target,...(LETTER_ALIASES[base]||[])].map(x=>this.normWord(x)).filter(Boolean);const joined=this.norm(said);const ok=heard.some(h=>alts.some(a=>h===a||this.similar(h,a)))||alts.some(a=>a.length>1&&joined.split(" ").includes(a));return{words,marks:words.map(()=>ok),heard:heard.length>0}}
+ if(cur.kind==="qaida"){const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];const alts=[...(cur.alts||[]),cur.target,...(LETTER_ALIASES[base]||[])].map(x=>this.normWord(x)).filter(Boolean);const toks=heard.map(h=>this.normWord(h)).filter(Boolean);
+  // Whisper tiny حرف کے نام کو قریبی لفظ بنا دیتا ہے (جيم→جيب، دال→دار،
+  // با→بااا) — اس لیے شروع کے دو حرف ملنا بھی درست مانا جاتا ہے۔
+  const ok=toks.some(h=>alts.some(a=>h===a||this.similar(h,a)||(a.length>=2&&h.length>=2&&this.commonPrefix(h,a)>=2)||(a.length>=2&&h.startsWith(a))));
+  return{words,marks:words.map(()=>ok),heard:heard.length>0}}
  // LCS-style alignment so each ayat word is judged in order
  const W=words.map(w=>this.normWord(w)),H=heard.map(h=>this.normWord(h));const m=W.length,n=H.length;
  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
@@ -187,6 +261,8 @@ startSR(cur){
 async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates:[],finals:[],secs:0,paused:false,recording:true,stopping:false,srBlocked:false};const cur=this.cur;
  const ui=document.getElementById("recUI");if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"سیکھنا شروع کرنے کے لیے اجازت دیں":"Allow permission to start learning"}</div>`;
  this.curCfg=cfg;
+ // Whisper model download/load in parallel with recording (first time only)
+ WhisperASR.preload();
  // Recognition FIRST: on Android Chrome, MediaRecorder grabbing the mic
  // first starves SpeechRecognition (empty transcript, 0% result).
  this.startSR(cur);
@@ -204,13 +280,21 @@ stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=tr
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
 idle(cfg){return `<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
 async send(){if(!this.cur?.mr||this.cur.sending&&this.cur.sent)return;const cur=this.cur;cur.sent=true;this.last=cur;attemptsLeft();S.attempts=Math.max(1,(+S.attempts||6)-1);save();document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
- if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div></div>`;
+ if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div><div class="mut small" id="procStatus"></div><div class="procbar"><i id="procBarFill"></i></div></div>`;
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("ok","bad");e.classList.add("checking")});
  clearInterval(cur.timer);
  const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
- // Wait for the final recognition result before scoring: stopping SR
- // together with the recorder threw away the last words (0% bug).
- if(cur.sr&&!cur.srBlocked){
+ const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
+ // اصل جانچ: بھیجی گئی ریکارڈنگ Whisper سے transcribe ہوتی ہے۔
+ let whisperOk=false;
+ try{
+  const texts=await Promise.race([WhisperASR.transcribe(blob,cur),
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error("whisper-timeout")),180000))]);
+  for(const t of texts)if(t&&!cur.candidates.includes(t))cur.candidates.unshift(t);
+  whisperOk=texts.length>0;
+ }catch(e){whisperOk=false}
+ if(!whisperOk&&cur.sr&&!cur.srBlocked){
+  // Fallback only: browser SpeechRecognition final result کا انتظار
   await new Promise(res=>{
    let settled=false;const finish=()=>{if(!settled){settled=true;cur.finalResolve=null;res()}};
    cur.finalResolve=finish;
@@ -219,7 +303,6 @@ async send(){if(!this.cur?.mr||this.cur.sending&&this.cur.sent)return;const cur=
   });
  }
  this.stopStream();
- const blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});await VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob);
  const ur=S.lang==="ur";const{words,marks,heard}=this.bestMarks(cur);
  const sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
  // Inline processing like reference: screen stays, words/letter scan in place

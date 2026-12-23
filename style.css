@@ -1762,3 +1762,8 @@ main.quran-screen{height:100dvh;min-height:0;overflow:hidden}
 .resultSheet .scanbox.single{min-height:150px;font-size:5.2rem;line-height:1.45;font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-weight:700;padding:16px 6px 22px}
 .resultSheet .scanbox.single .scanword{padding:0 10px}
 @media(max-height:700px){.resultSheet .scanbox.single{min-height:118px;font-size:4.2rem}}
+
+/* v70 Whisper processing progress */
+.procbar{height:8px;background:rgba(14,124,134,.15);border-radius:99px;margin:10px auto 2px;max-width:320px;overflow:hidden}
+.procbar i{display:block;height:100%;width:2%;background:linear-gradient(90deg,#0e7c86,#35c759);border-radius:99px;transition:width .3s ease}
+#procStatus{min-height:1.2em}
