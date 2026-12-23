@@ -1903,3 +1903,51 @@ body.dark .surahnav{background:#071c26;color:#ffe9b0}
 .surahnav.empty{visibility:hidden}
 .quran-big .bigmic{width:96px;height:96px}
 @media(max-height:700px){.quran-big .ayahlearn{min-height:44dvh}.quran-big .ayahlearn .quran{font-size:clamp(1.7rem,8vw,2.2rem);line-height:2.1}.quran-big .bigmic{width:76px;height:76px}}
+
+/* v79 Quran script fonts: Indo-Pak Noorehuda, Uthmani KFGQPC HAFS */
+@font-face{font-family:"Noorehuda";src:url("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/fonts/noorehuda.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"KFGQPC Uthmanic Script HAFS";src:url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");font-display:swap}
+body[data-script="indopak"] .quran,body[data-script="indopak"] .scanbox,.quran.script-indopak{font-family:"Noorehuda","AlQalam Quran","Scheherazade New",serif;line-height:2.35}
+body[data-script="uthmani"] .quran,body[data-script="uthmani"] .scanbox,.quran.script-uthmani{font-family:"KFGQPC Uthmanic Script HAFS","Amiri Quran","Scheherazade New",serif;line-height:2.25}
+.quran .waqf,.scanbox .waqf{font-family:inherit;font-size:1em;color:inherit}
+.ayah-end{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;vertical-align:middle;margin:0 .12em;line-height:1;unicode-bidi:isolate}
+.ayah-end-waqf{font-size:.52em;line-height:1.1;margin-bottom:.08em}
+.ayah-end-ring{width:1.28em;height:1.28em;border-radius:50%;display:grid;place-items:center;border:1.6px solid currentColor;outline:1px dotted currentColor;outline-offset:2px;background:transparent;color:inherit;font-size:.62em;line-height:1}
+.ayah-end-ring span{transform:translateY(-.04em)}
+.scriptcard{display:block;width:100%;text-align:start;background:var(--card,#fff);color:inherit;border:1.5px solid var(--line,#d9e6e8);border-radius:18px;padding:14px 16px;margin:10px 0;cursor:pointer}
+.scriptcard.on{border-color:#0e7c86;background:rgba(14,124,134,.08)}
+.scriptcard-head{display:flex;align-items:center;gap:10px;font-size:1.05rem}
+.scriptradio{width:22px;height:22px;border-radius:50%;border:2px solid #9db8bd;flex:none;position:relative}
+.scriptcard.on .scriptradio{border-color:#0e7c86}
+.scriptcard.on .scriptradio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#0e7c86}
+.scriptsample{display:block;background:rgba(127,160,165,.12);border-radius:14px;padding:8px 14px;margin-top:10px;font-size:1.7rem;text-align:right}
+
+/* v80 mushaf page: ornate frame, juz + surah banners (page view only) */
+.mushafpage{border:1.5px solid rgba(150,160,155,.55);outline:1px solid rgba(185,138,46,.45);outline-offset:-10px;border-radius:10px;padding:38px 26px 30px;background:linear-gradient(180deg,#FFFDF6,#FBF6E9);box-shadow:0 10px 28px rgba(60,50,20,.14)}
+body.dark .mushafpage{background:linear-gradient(180deg,#0A2E42,#071E30);border-color:rgba(212,169,78,.5)}
+.mushafpage .corner{position:absolute;width:54px;height:54px;pointer-events:none;opacity:.65;color:#8a9a94;
+ background:
+  radial-gradient(circle at 30% 30%,transparent 5px,currentColor 5.5px,transparent 7px),
+  radial-gradient(circle at 62% 18%,transparent 3px,currentColor 3.5px,transparent 5px),
+  radial-gradient(circle at 18% 62%,transparent 3px,currentColor 3.5px,transparent 5px),
+  conic-gradient(from 0deg at 0 0,transparent 0 70deg,currentColor 70deg 74deg,transparent 74deg)}
+.mushafpage .corner.tl{top:4px;left:4px}
+.mushafpage .corner.tr{top:4px;right:4px;transform:scaleX(-1)}
+.mushafpage .corner.bl{bottom:4px;left:4px;transform:scaleY(-1)}
+.mushafpage .corner.br{bottom:4px;right:4px;transform:scale(-1)}
+body.dark .mushafpage .corner{color:#d4a94e}
+.mushafpage .pagepill{top:12px;background:rgba(140,150,145,.18);color:#5c6b66;border-radius:999px;padding:2px 14px;font-size:.8rem;font-weight:600;z-index:2}
+body.dark .mushafpage .pagepill{color:#ffe9b0;background:rgba(212,169,78,.16)}
+.juzbanner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,#7B4BC4,#5B2EA6);color:#fff;border-radius:14px;padding:10px 16px;margin:8px 0 12px;font-family:"Amiri Quran","Scheherazade New",serif;font-size:1.45rem;line-height:1.9;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.surahbanner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,#DFF3F0,#CDEAE6);color:#0A6E78;border-radius:14px;padding:8px 16px;margin:8px 0 10px;box-shadow:inset 0 0 0 1.5px rgba(14,124,134,.25)}
+body.dark .surahbanner{background:linear-gradient(145deg,rgba(23,195,207,.28),rgba(14,124,134,.18));color:#BFF3F5}
+.surahbanner h3{margin:0;font-family:"Amiri Quran","Scheherazade New",serif;font-size:1.55rem;line-height:1.9;font-weight:400}
+.juzbanner .orn,.surahbanner .orn{flex:1;height:34px;max-width:110px;opacity:.55;border-radius:10px;
+ background:
+  radial-gradient(ellipse 26px 13px at 50% 50%,transparent 55%,currentColor 57%,transparent 62%),
+  radial-gradient(circle 4px at 50% 50%,currentColor 3px,transparent 4.5px),
+  radial-gradient(circle 2.5px at 18% 50%,currentColor 2px,transparent 3.5px),
+  radial-gradient(circle 2.5px at 82% 50%,currentColor 2px,transparent 3.5px)}
+.mushaf-flow{text-align:justify;line-height:2.55}
+.mushafpage .bismillah{text-align:center;margin:2px 0 8px}
+@media(max-width:480px){.mushafpage{padding:36px 18px 26px}.juzbanner{font-size:1.25rem}.surahbanner h3{font-size:1.35rem}.juzbanner .orn,.surahbanner .orn{max-width:64px}}
