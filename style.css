@@ -1339,3 +1339,64 @@ body:not(.dark) .surah .placebadge{background:#07303a!important;color:#FFE9B0!im
 .chipsrow>.chip{flex:0 0 auto!important;width:auto!important;max-width:none!important;height:30px!important;min-height:30px!important;max-height:30px!important;padding:0 .75em!important;font-size:.74rem!important;line-height:1.7!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
 .chipsrow>.chip span{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 @media(max-width:390px){.surah .placecol{width:62px!important;min-width:62px!important;max-width:62px!important;flex-basis:62px!important}.surah .placepic{width:62px!important;height:62px!important;flex-basis:62px!important}.surah .placebadge{width:62px!important;min-width:62px!important;max-width:62px!important}}
+
+/* ===== v50 Reading redesign (Ali screenshots/video) ===== */
+.readhome h2,.readtitle{font-family:Poppins,Inter,sans-serif}
+.readhead{align-items:center}.readhead h2{margin:6px 0}
+.ricon{width:44px;height:44px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+.ricon .icon{width:22px;height:22px}.ricon.fav{color:#D64545}.ricon.sm{width:38px;height:38px;min-height:38px}
+.readtabs{gap:10px;align-items:center;margin:8px 0 12px}
+.rtab{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:10px 26px;font-weight:700;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:48px}
+.rtab.on{background:linear-gradient(145deg,#17c3cf,#0e7c86);color:#fff;border-color:transparent}
+.qarisel{display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;color:var(--ink)}
+.qariava{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#1595A3,#07334A);color:#FFE9B0;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--gold)}
+.qarichev{font-size:1.3rem;color:#0e7c86}
+.rcard{border-radius:20px;padding:14px 16px;margin:0 0 12px}
+.rcard-top,.rcard-bot{display:flex;align-items:center;gap:10px}
+.rcard-name{font-size:1.12rem;line-height:1.9}
+.rcard-ayat{font-size:.92rem}
+.rcard-bot{margin-top:10px}
+.rpill{border:0;border-radius:999px;padding:11px 24px;font-weight:700;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px}
+.rpill .icon{width:20px;height:20px}
+.rplay{background:#EFE9F7;color:#6A3FB5}.rread{background:#E0F2F1;color:#0e7c86}
+body.dark .rplay{background:rgba(106,63,181,.28);color:#D9C7FF}
+body.dark .rread{background:rgba(23,195,207,.18);color:#7FE3E8}
+.rcard-ar{margin-inline-start:auto;font-family:"Amiri Quran","Scheherazade New",serif;font-size:1.55rem;line-height:1.9;white-space:nowrap}
+.jcard{display:flex;align-items:center;gap:14px;cursor:pointer}
+.jmed{position:relative;width:52px;height:52px;flex:0 0 52px;display:inline-flex;align-items:center;justify-content:center}
+.jmed svg{position:absolute;inset:0;width:52px;height:52px;opacity:.55}
+.jmed b{font-size:1.05rem}
+.readbar{gap:8px;align-items:center;margin-bottom:10px}
+.readtitle{font-size:1.1rem;text-align:start}
+.scriptsel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.scriptsel .icon{width:18px;height:18px;color:#0e7c86}
+.mushafpage{position:relative;border:2px solid rgba(185,138,46,.55);outline:1px solid rgba(185,138,46,.35);outline-offset:-8px;border-radius:18px;padding:30px 22px 26px;margin:0 0 16px;background:linear-gradient(180deg,#FFFDF4,#FBF3DC)}
+body.dark .mushafpage{background:linear-gradient(180deg,#0A2E42,#071E30)}
+.pagepill{position:absolute;top:8px;inset-inline-start:50%;transform:translateX(50%);font-size:.78rem;color:var(--mut)}
+body.en .pagepill{transform:translateX(-50%)}
+.juzbanner{background:linear-gradient(145deg,#7B4BC4,#5B2EA6);color:#fff;text-align:center;border-radius:12px;padding:8px 10px;font-family:"Amiri Quran",serif;font-size:1.25rem;margin:6px 0 10px}
+.surahbanner{display:flex;align-items:center;justify-content:center;gap:14px;background:#E0F2F1;color:#0A5E6E;border-radius:12px;padding:6px 12px;margin:0 0 8px}
+body.dark .surahbanner{background:rgba(23,195,207,.16);color:#BFF3F5}
+.surahbanner h3{margin:0;font-family:"Amiri Quran",serif;font-size:1.35rem;line-height:1.9}
+.bismillah{text-align:center;font-size:1.6rem;margin:4px 0 10px}
+.mushafpage .quran{text-align:justify;line-height:2.6}
+.ayah.cur{background:rgba(27,158,87,.22);border-radius:8px;box-shadow:0 0 0 3px rgba(27,158,87,.22)}
+.pagetrans{border-top:1px dashed rgba(185,138,46,.6);margin-top:14px;padding-top:8px}
+.ayatcard{border-radius:18px;padding:12px 16px;margin:0 0 12px}
+.ayatcard.cur{border-color:#1B9E57;box-shadow:0 0 0 2px rgba(27,158,87,.35)}
+.ayatline{text-align:end;line-height:2.4;cursor:pointer}
+.ayattrans{margin:8px 0 2px;line-height:1.9;color:var(--mut)}
+.readsettings .setrow{margin:8px 0;padding:12px 14px;border-radius:16px}
+.rtoggle{width:52px;height:30px;border-radius:999px;border:0;background:#C9D4D6;position:relative;cursor:pointer;flex:0 0 auto}
+.rtoggle i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.rtoggle.on{background:#0e9e8e}.rtoggle.on i{transform:translateX(-22px)}
+body.en .rtoggle.on i{transform:translateX(22px)}
+.viewtabs{gap:10px;margin:8px 0 14px}.viewtabs .rtab{flex:1;justify-content:center}
+.fontslider{width:100%;height:34px;accent-color:#0e7c86}
+/* medium finger-size bottom player */
+.player{min-height:64px!important;height:auto!important;padding:8px 12px!important;gap:8px!important;border-radius:999px!important}
+.player button{width:44px!important;height:44px!important;min-height:44px!important}
+.player button.play{width:52px!important;height:52px!important;min-height:52px!important}
+.player .pprog{display:none!important}
+.player .ptime{display:none!important}
+@media(max-width:390px){.rcard-ar{font-size:1.3rem}.rpill{padding:10px 16px}.rtab{padding:9px 18px}}

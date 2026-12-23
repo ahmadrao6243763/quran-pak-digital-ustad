@@ -28,7 +28,7 @@ dispatch(){const{tab,view,arg}=route;
 after(){const{view,arg}=route;
  if(view==="home"||route.tab==="learn"&&view==="home"){this.loadNextPrayer()}
  if(view==="ibadaat"||route.tab==="ibadaat"&&view==="home"){this.loadVerse("verseBox2");this.loadPrayerStrip()}
- if(view==="mushaf")this.loadMushaf(arg);
+ if(view==="mushaf")this.loadMushaf(Array.isArray(arg)?arg[0]:arg,Array.isArray(arg)?arg[1]:1);
  if(view==="quranAyah")Practice.loadAyah(arg[0],arg[1]);
  if(view==="prayer")this.loadPrayer();
  if(view==="qibla")this.startCompass()},
@@ -120,25 +120,112 @@ surahCard(s,mode){const fav=S.favs.includes(s[0]);const cols=["#0E7C86","#0A5E6E
  <div class="acts"><button class="btn sm" onclick="Player.play(${s[0]},1)" aria-label="${t("play")} ${S.lang==="ur"?"سورۃ "+s[2]:s[1]}">${icon("play")} ${t("play")}</button><button class="btn ghost sm" onclick="go('${mode}','${mode==="learn"?"quranAyah":"mushaf"}',${mode==="learn"?`[${s[0]},1]`:s[0]})">${t("readBtn")}</button></div>
  <button class="btn ghost sm favbtn" style="border-radius:50%;width:36px;height:36px;padding:0;color:${fav?"#D64545":"inherit"}" onclick="Views.fav(${s[0]})" aria-label="${S.lang==="ur"?"پسندیدہ":"Favourite"} ${S.lang==="ur"?"سورۃ "+s[2]:s[1]}">${icon("heart")}</button></div>`},
 fav(n){S.favs=S.favs.includes(n)?S.favs.filter(x=>x!==n):[...S.favs,n];save();render()},
-reading(){return `<main><h2>${t("quran")}</h2><div class="search">${icon("search")}<input placeholder="${t("search")}" oninput="Views.filterSurahs(this.value)"></div>
- <div class="chips smallchips chipsrow">${[["indopak","انڈو پاک"],["uthmani","عثمانی"],["tajweedi","تجویدی"]].map(([k,l])=>`<button class="chip ${S.script===k?"on":""}" onclick="S.script='${k}';save();render()">${S.lang==="ur"?l:k}</button>`).join("")}
- <button class="chip qarichip" onclick="Views.qariSheet()"><span>${S.lang==="ur"?QARIS[S.qari][1]:QARIS[S.qari][2]}</span></button>
- <button class="chip" onclick="S.font=S.font>=120?90:S.font+10;save();toast(S.font+'%')">${S.lang==="ur"?"حروف کا سائز":"Font size"} <span class="num">${S.font}%</span></button></div>
- <div id="surahList">${SURAHS.map(s=>this.surahCard(s,"read")).join("")}</div></main>`},
-filterSurahs(q){q=q.trim().toLowerCase();document.getElementById("surahList").innerHTML=SURAHS.filter(s=>!q||s[1].toLowerCase().includes(q)||s[2].includes(q)||s[0]==q).map(s=>this.surahCard(s,"read")).join("")},
-qariSheet(){document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet recitersheet"><h3>${S.lang==="ur"?"قاری منتخب کریں":"Select reciter"}</h3>${QARIS.map((q,i)=>`<button class="card row" style="width:100%;text-align:start" onclick="S.qari=${i};save();closeSheet();render()"><span class="avatar">${icon("user")}</span><span class="grow"><b>${S.lang==="ur"?q[1]:q[2]}</b></span>${i===S.qari?icon("check"):""}</button>`).join("")}<button class="btn ghost" onclick="closeSheet()">${S.lang==="ur"?"بند کریں":"Close"}</button></div></div>`},
-mushaf(n){const s=SURAHS[n-1];S.readLast=n;save();return `<main class="immersive"><div class="row"><button class="btn ghost sm" onclick="Player.close();go('read')">${icon("back")}</button><div class="grow" style="text-align:center"><b>${S.lang==="ur"?"سورۃ "+s[2]:s[1]} · ${s[4]?t("makki"):t("madani")} · <span class="num">${s[3]}</span> ${t("ayahs")}</b></div><button class="btn ghost sm" onclick="Views.qariSheet()">${icon("speaker")}</button></div>
- <div class="chips wrapchips">${[["indopak","انڈو پاک"],["uthmani","عثمانی"],["tajweedi","تجویدی"]].map(([k,l])=>`<button class="chip ${S.script===k?"on":""}" onclick="S.script='${k}';save();render()">${S.lang==="ur"?l:k}</button>`).join("")}<button class="chip" onclick="Views.mushafTrans(${n})">${S.lang==="ur"?"ترجمہ":"Translation"}</button></div>
+_readTab:"surah",_favOnly:false,
+juzzData(){const starts=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+ const en=["Al-Awwal","Ath-Thani","Ath-Thalith","Ar-Rabi'","Al-Khamis","As-Sadis","As-Sabi'","Ath-Thamin","At-Tasi'","Al-'Ashir","Al-Hadi 'Ashar","Ath-Thani 'Ashar","Ath-Thalith 'Ashar","Ar-Rabi' 'Ashar","Al-Khamis 'Ashar","As-Sadis 'Ashar","As-Sabi' 'Ashar","Ath-Thamin 'Ashar","At-Tasi' 'Ashar","Al-'Ishrun","Al-Hadi wal-'Ishrun","Ath-Thani wal-'Ishrun","Ath-Thalith wal-'Ishrun","Ar-Rabi' wal-'Ishrun","Al-Khamis wal-'Ishrun","As-Sadis wal-'Ishrun","As-Sabi' wal-'Ishrun","Ath-Thamin wal-'Ishrun","At-Tasi' wal-'Ishrun","Al-Thalathun"];
+ const ar=["الْجُزْءُ الْأَوَّلُ","الْجُزْءُ الثَّانِي","الْجُزْءُ الثَّالِثُ","الْجُزْءُ الرَّابِعُ","الْجُزْءُ الْخَامِسُ","الْجُزْءُ السَّادِسُ","الْجُزْءُ السَّابِعُ","الْجُزْءُ الثَّامِنُ","الْجُزْءُ التَّاسِعُ","الْجُزْءُ الْعَاشِرُ","الْجُزْءُ الْحَادِي عَشَرَ","الْجُزْءُ الثَّانِي عَشَرَ","الْجُزْءُ الثَّالِثَ عَشَرَ","الْجُزْءُ الرَّابِعَ عَشَرَ","الْجُزْءُ الْخَامِسَ عَشَرَ","الْجُزْءُ السَّادِسَ عَشَرَ","الْجُزْءُ السَّابِعَ عَشَرَ","الْجُزْءُ الثَّامِنَ عَشَرَ","الْجُزْءُ التَّاسِعَ عَشَرَ","الْجُزْءُ الْعِشْرُونَ","الْجُزْءُ الْحَادِي وَالْعِشْرُونَ","الْجُزْءُ الثَّانِي وَالْعِشْرُونَ","الْجُزْءُ الثَّالِثُ وَالْعِشْرُونَ","الْجُزْءُ الرَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الْخَامِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّادِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّامِنُ وَالْعِشْرُونَ","الْجُزْءُ التَّاسِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّلَاثُونَ"];
+ const cols=["#C2185B","#6A3FB5","#0E7C86","#1B9E57","#B98A2E","#2563EB"];
+ return starts.map((st,i)=>{const nx=starts[i+1];let cnt=0;let[n,a]=st;const endN=nx?nx[0]:114,endA=nx?nx[1]-1:SURAHS[113][3];
+  while(n<endN){cnt+=SURAHS[n-1][3]-a+1;n++;a=1}cnt+=endA-a+1;
+  return{no:i+1,en:en[i],ar:ar[i],start:st,count:cnt,col:cols[i%cols.length]}})},
+surahCardNew(s){const fav=S.favs.includes(s[0]);const cols=["#C2185B","#6A3FB5","#0E7C86","#1B9E57","#B98A2E","#2563EB"];const col=cols[s[0]%cols.length];const ur=S.lang==="ur";
+ return `<div class="card rcard"><div class="rcard-top"><div class="grow"><b class="rcard-name"><span class="num">${s[0]}.</span> ${ur?"سورۃ "+s[2]:s[1]}</b><div class="mut rcard-ayat"><span class="num">${s[3]}</span> ${t("ayahs")} · ${s[4]?t("makki"):t("madani")}</div></div>
+ <button class="ricon ${fav?"fav":""}" onclick="Views.fav(${s[0]})" aria-label="${ur?"پسندیدہ":"Favourite"}">${icon("heart")}</button>
+ <button class="ricon" onclick="Views.downloadSurah(${s[0]})" aria-label="${ur?"ڈاؤن لوڈ":"Download"}">${icon("download")}</button></div>
+ <div class="rcard-bot"><button class="rpill rplay" onclick="Player.play(${s[0]},1)">${icon("play")} ${t("play")}</button>
+ <button class="rpill rread" onclick="go('read','mushaf',${s[0]})">${icon("read")} ${t("readBtn")}</button>
+ <span class="rcard-ar" style="color:${col}">ال${s[2].replace(/^ال/,"")}</span></div></div>`},
+juzzCard(j){const ur=S.lang==="ur";return `<div class="card rcard jcard" onclick="go('read','mushaf',[${j.start[0]},${j.start[1]}])" role="button">
+ <span class="jmed" style="color:${j.col}"><svg viewBox="0 0 48 48"><path d="M24 3l5 7 8-2 1 8 8 3-4 7 4 7-8 3-1 8-8-2-5 7-5-7-8 2-1-8-8-3 4-7-4-7 8-3 1-8 8 2z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><b class="num">${j.no}</b></span>
+ <div class="grow"><b class="rcard-name">${ur?"پارہ "+j.no:j.en}</b><div class="mut rcard-ayat"><span class="num">${j.count}</span> ${t("ayahs")}</div>
+ <div class="mut small">${ur?"سورۃ "+SURAHS[j.start[0]-1][2]:SURAHS[j.start[0]-1][1]} · ${ur?"آیت":"Ayah"} <span class="num">${j.start[1]}</span></div></div>
+ <span class="rcard-ar" style="color:${j.col}">${j.ar}</span></div>`},
+reading(){const ur=S.lang==="ur";const tab=this._readTab||"surah";
+ const list=tab==="juzz"?this.juzzData().map(j=>this.juzzCard(j)).join(""):SURAHS.filter(s=>!this._favOnly||S.favs.includes(s[0])).map(s=>this.surahCardNew(s)).join("");
+ return `<main class="readhome"><div class="row readhead"><h2 class="grow">${ur?"قرآن":"Quran"}</h2>
+ <button class="ricon" onclick="document.getElementById('readSearch').focus()" aria-label="${ur?"تلاش":"Search"}">${icon("search")}</button>
+ <button class="ricon ${this._favOnly?"fav":""}" onclick="Views._favOnly=!Views._favOnly;render()" aria-label="${ur?"پسندیدہ":"Favourites"}">${icon("heart")}</button></div>
+ <div class="search"><input id="readSearch" placeholder="${t("search")}" oninput="Views.filterSurahs(this.value)"></div>
+ <div class="row readtabs"><button class="rtab ${tab==="surah"?"on":""}" onclick="Views._readTab='surah';render()">${ur?"سورت":"Surah"}</button>
+ <button class="rtab ${tab==="juzz"?"on":""}" onclick="Views._readTab='juzz';render()">${ur?"پارہ":"Juzz"}</button>
+ <span class="grow"></span>
+ <button class="qarisel" onclick="Views.qariSheet()" aria-label="${ur?"قاری منتخب کریں":"Select reciter"}"><span class="qariava">${icon("user")}</span><span class="qarichev">⌄</span></button></div>
+ <div id="surahList">${list||`<div class="card">${ur?"ابھی کوئی پسندیدہ سورت نہیں":"No favourite surah yet"}</div>`}</div></main>`},
+filterSurahs(q){q=q.trim().toLowerCase();const box=document.getElementById("surahList");if(!box)return;
+ if(this._readTab==="juzz"){box.innerHTML=this.juzzData().filter(j=>!q||j.en.toLowerCase().includes(q)||j.ar.includes(q)||j.no==q).map(j=>this.juzzCard(j)).join("");return}
+ box.innerHTML=SURAHS.filter(s=>(!this._favOnly||S.favs.includes(s[0]))&&(!q||s[1].toLowerCase().includes(q)||s[2].includes(q)||s[0]==q)).map(s=>this.surahCardNew(s)).join("")},
+async downloadSurah(n){const ur=S.lang==="ur";toast(ur?"ڈاؤن لوڈ شروع ہو رہا ہے…":"Download starting…");
+ try{const r=await fetch(`https://cdn.islamic.network/quran/audio-surah/128/${QARIS[S.qari][0]}/${n}.mp3`);if(!r.ok)throw 0;
+  const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`surah-${n}.mp3`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ catch(e){toast(t("offline"))}},
+qariSheet(){document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet recitersheet"><h3>${S.lang==="ur"?"قاری منتخب کریں":"Select reciter"}</h3>${QARIS.map((q,i)=>`<button class="card row" style="width:100%;text-align:start" onclick="S.qari=${i};save();closeSheet();render();if(Player.surah)Player.render()"><span class="avatar">${icon("user")}</span><span class="grow"><b>${S.lang==="ur"?q[1]:q[2]}</b></span>${i===S.qari?icon("check"):""}</button>`).join("")}<button class="btn ghost" onclick="closeSheet()">${S.lang==="ur"?"بند کریں":"Close"}</button></div></div>`},
+mushaf(arg){const n=Array.isArray(arg)?arg[0]:arg;const s=SURAHS[n-1];S.readLast=n;save();const ur=S.lang==="ur";
+ const scr={indopak:ur?"انڈو پاک":"Indopak",uthmani:ur?"عثمانی":"Uthmani",tajweedi:ur?"تجویدی":"Tajweedi"}[S.script];
+ return `<main class="immersive readscreen"><div class="row readbar">
+ <button class="ricon" onclick="Player.close();go('read')" aria-label="${t("back")}">${icon("back")}</button>
+ <b class="grow readtitle">${ur?"سورۃ "+s[2]:s[1]}</b>
+ <button class="scriptsel" onclick="Views.scriptSheet(${n})">${icon("read")}<span>${scr}</span></button>
+ <button class="ricon" onclick="Views.readSettings(${n})" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button></div>
  <div id="mushafBox"><div class="card">${t("loading")}</div></div></main>`},
-async loadMushaf(n){const box=document.getElementById("mushafBox");if(!box)return;Player.show(n,1);
- try{const v=await surahText(n);const s=SURAHS[n-1];const pages={};v.forEach(x=>{(pages[x.page_number]=pages[x.page_number]||[]).push(x)});
- let tr=[];try{tr=await translation(n)}catch(e){}
- box.innerHTML=`<div class="card row surahhero"><span class="sbook">${artImg("quran-book")}</span><div class="grow"><div class="mut"><span class="place-word">${s[4]?t("makki"):t("madani")}</span> · <span class="num">${s[3]}</span> ${t("ayahs")}</div></div><span class="pill">${S.lang==="ur"?"آیت":"Ayah"} <span class="num">1–${s[3]}</span></span></div>`+Object.entries(pages).map(([p,ays])=>`<div class="mushaf" style="margin:14px 0"><span class="pagepill">${S.lang==="ur"?"صفحہ":"Page"} <span class="num">${p}</span></span><div style="text-align:center"><span class="pill">${S.lang==="ur"?"پارہ":"Juz"} <span class="num">${ays[0].juz_number}</span></span></div>
- ${ays[0].verse_number===1?`<div class="banner"><span class="banner-med">✦</span><h3>سُورَةُ ${s[2]}</h3><span class="banner-med">✦</span><span class="pill"><span class="place-word">${s[4]?t("makki"):t("madani")}</span> · ${t("ayahs")} <span class="num">1–${s[3]}</span></span></div>${n!==1&&n!==9?`<div class="quran">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`:""}`:""}
- <div class="quran" style="font-size:${1.85*S.font/100}rem">${ays.map(x=>`<span class="ayah" id="ay-${x.verse_number}" role="button" aria-label="${S.lang==="ur"?"آیت":"Ayah"} ${x.verse_number}" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})">${waqf(S.script==="tajweedi"?tajweed(x.text_uthmani):S.script==="uthmani"?x.text_uthmani:x.text_indopak)} <span class="med" aria-hidden="true">${x.verse_number}</span></span>`).join(" ")}</div></div>`).join("")+
- `${tr.length?`<div class="card transcard translines"><span class="pill">${S.lang==="ur"?"ترجمہ":"Translation"}</span>${tr.slice(0,3).map(x=>`<p><span class="med">${x.verse}</span> ${esc(x.text)}</p>`).join("")}<button class="btn ghost sm" onclick="Views.mushafTrans(${n})">${S.lang==="ur"?"مزید":"More"}</button><p class="mut small">آسان ترجمۂ قرآن — مفتی محمد تقی عثمانی</p></div>`:""}<div class="row" style="justify-content:space-between"><button class="btn ghost sm" ${n<=1?"disabled":""} onclick="go('read','mushaf',${n-1})">${S.lang==="ur"?"پچھلی سورت":"Previous"}</button><button class="btn sm" ${n>=114?"disabled":""} onclick="go('read','mushaf',${n+1})">${S.lang==="ur"?"اگلی سورت":"Next"}</button></div>`;
- window.onAyah=(sn,a)=>{if(sn===n)this.highlight(a)};if(Player.surah===n)this.highlight(Player.ayah,false)}catch(e){box.innerHTML=`<div class="card">${t("offline")} <button class="btn sm" onclick="Views.loadMushaf(${n})">${S.lang==="ur"?"دوبارہ":"Retry"}</button></div>`}},
-highlight(a,scroll=true){document.querySelectorAll(".ayah.cur").forEach(e=>e.classList.remove("cur"));const e=document.getElementById("ay-"+a);if(e){e.classList.add("cur");if(scroll)e.scrollIntoView({block:"center",behavior:"smooth"})}},
+scriptSheet(n){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet"><h3>${ur?"رسم الخط":"Script"}</h3>
+ ${[["indopak","انڈو پاک","Indopak"],["uthmani","عثمانی","Uthmani"],["tajweedi","تجویدی","Tajweedi"]].map(([k,u,e])=>`<button class="card row" style="width:100%;text-align:start" onclick="S.script='${k}';save();closeSheet();render()"><span class="grow"><b>${ur?u:e}</b></span>${S.script===k?icon("check"):""}</button>`).join("")}
+ <button class="btn ghost" onclick="closeSheet()">${ur?"بند کریں":"Close"}</button></div></div>`},
+readSettings(n){const ur=S.lang==="ur";const tog=(on,fn)=>`<button class="rtoggle ${on?"on":""}" onclick="${fn}" aria-label="toggle"><i></i></button>`;
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet readsettings">
+ <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
+ <div class="mut small">${ur?"قرآن کا ترجمہ":"Quran Translation"}</div>
+ <div class="card row setrow"><span class="grow"><b>${ur?"ترجمہ":"Translations"}</b></span>${tog(!!S.transOn,`S.transOn=!S.transOn;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
+ <button class="card row setrow" style="width:100%;text-align:start" onclick="Views.transLangSheet(${n})"><span class="grow"><b>${S.transLang==="en"?"English":(ur?"اردو":"Urdu")}</b></span><span class="chev">›</span></button>
+ <div class="card row setrow"><span class="grow"><b>${ur?"اسکرین آن رکھیں":"Keep Screen On"}</b><div class="mut small">${ur?"اسکرین فعال رہے گی":"The screen will remain active"}</div></span>${tog(!!S.keepScreen,`Views.toggleKeep(${n})`)}</div>
+ <div class="mut small">${ur?"قرآن دیکھیں":"View Quran"}</div>
+ <div class="row viewtabs"><button class="rtab ${S.readView!=="list"?"on":""}" onclick="S.readView='page';save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)">${icon("read")} ${ur?"صفحہ":"Page View"}</button>
+ <button class="rtab ${S.readView==="list"?"on":""}" onclick="S.readView='list';save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)">${icon("chart")} ${ur?"فہرست":"List View"}</button></div>
+ <div class="mut small">${ur?"حروف کا سائز":"Font size"} <span class="num">${S.font}%</span></div>
+ <input class="fontslider" type="range" min="90" max="130" step="5" value="${S.font}" dir="ltr" oninput="S.font=+this.value;save();Views.loadMushaf(${n},Views._readStart||1)" aria-label="${ur?"حروف کا سائز":"Font size"}">
+ </div></div>`},
+transLangSheet(n){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet"><h3>${ur?"قرآن کا ترجمہ":"Quran Translation"}</h3>
+ ${[["en","English"],["ur","اردو"]].map(([k,l])=>`<button class="card row" style="width:100%;text-align:start" onclick="S.transLang='${k}';S.transOn=true;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)"><span class="grow"><b>${l}</b></span>${(S.transLang||"ur")===k?icon("check"):""}</button>`).join("")}</div></div>`},
+async toggleKeep(n){S.keepScreen=!S.keepScreen;save();
+ try{if(S.keepScreen&&navigator.wakeLock)this._wake=await navigator.wakeLock.request("screen");
+ else if(this._wake){await this._wake.release();this._wake=null}}catch(e){toast(S.lang==="ur"?"اس موبائل پر اسکرین آن نہیں رہ سکتی":"Keep screen on is not available here")}
+ this.readSettings(n)},
+async transFor(n){if(!S.transOn)return[];
+ if(S.transLang==="en"){if(cache["te"+n])return cache["te"+n];
+  const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?translations=20&per_page=300`);if(!r.ok)throw 0;const d=await r.json();
+  cache["te"+n]=d.verses.map(v=>({verse:v.verse_number,text:(v.translations?.[0]?.text||"").replace(/<[^>]+>/g,"")}));return cache["te"+n]}
+ return translation(n)},
+ayahText(x){return waqf(S.script==="tajweedi"?tajweed(x.text_uthmani):S.script==="uthmani"?x.text_uthmani:x.text_indopak)},
+async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!box)return;this._readStart=startA;Player.show(n,startA);
+ try{const v=await surahText(n);const s=SURAHS[n-1];let tr=[];try{tr=await this.transFor(n)}catch(e){}
+  const trMap={};tr.forEach(x=>trMap[x.verse]=x.text);
+  const banner=(ays,p)=>`${ays[0].verse_number===1?`<div class="juzbanner">✦ ${this.juzzData()[ays[0].juz_number-1].ar} ✦</div>
+   <div class="surahbanner"><span>✦</span><h3>سُورَةُ ${s[2]}</h3><span>✦</span></div>
+   ${n!==1&&n!==9?`<div class="quran bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`:""}`:""}`;
+  let body="";
+  if(S.readView==="list"){
+   body=v.map(x=>`<div class="card ayatcard" id="aycard-${x.verse_number}">
+    <div class="row"><span class="mut small">${S.lang==="ur"?"آیت":"Ayat"}#<span class="num">${x.verse_number}</span></span><span class="grow"></span>
+    <button class="ricon sm" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})" aria-label="${t("play")}">${icon("play")}</button></div>
+    <div class="quran ayatline" id="ay-${x.verse_number}" style="font-size:${1.7*S.font/100}rem" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})">${this.ayahText(x)} <span class="med">${x.verse_number}</span></div>
+    ${trMap[x.verse_number]?`<p class="ayattrans" dir="${S.transLang==="en"?"ltr":"rtl"}">${esc(trMap[x.verse_number])}</p>`:""}</div>`).join("");
+  }else{
+   const pages={};v.forEach(x=>{(pages[x.page_number]=pages[x.page_number]||[]).push(x)});
+   body=Object.entries(pages).map(([p,ays])=>`<div class="mushaf mushafpage">
+    <div class="pagepill">${S.lang==="ur"?"صفحہ":"Page"} <span class="num">${p}</span></div>
+    ${banner(ays,p)}
+    <div class="quran" style="font-size:${1.85*S.font/100}rem">${ays.map(x=>`<span class="ayah" id="ay-${x.verse_number}" role="button" aria-label="${S.lang==="ur"?"آیت":"Ayah"} ${x.verse_number}" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})">${this.ayahText(x)} <span class="med" aria-hidden="true">${x.verse_number}</span></span>`).join(" ")}</div>
+    ${S.transOn&&tr.length?`<div class="translines pagetrans">${ays.map(x=>trMap[x.verse_number]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}"><span class="med">${x.verse_number}</span> ${esc(trMap[x.verse_number])}</p>`:"").join("")}</div>`:""}
+    </div>`).join("");
+  }
+  box.innerHTML=body+`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" ${n<=1?"disabled":""} onclick="go('read','mushaf',${n-1})">${S.lang==="ur"?"پچھلی سورت":"Previous"}</button><button class="btn sm" ${n>=114?"disabled":""} onclick="go('read','mushaf',${n+1})">${S.lang==="ur"?"اگلی سورت":"Next"}</button></div>`;
+  window.onAyah=(sn,a)=>{if(sn===n)this.highlight(a)};
+  if(startA>1)setTimeout(()=>this.highlight(startA),60);
+  else if(Player.surah===n)this.highlight(Player.ayah,false);
+ }catch(e){box.innerHTML=`<div class="card">${t("offline")} <button class="btn sm" onclick="Views.loadMushaf(${n},${startA})">${S.lang==="ur"?"دوبارہ":"Retry"}</button></div>`}},
+highlight(a,scroll=true){document.querySelectorAll(".ayah.cur,.ayatcard.cur").forEach(e=>e.classList.remove("cur"));
+ const e=document.getElementById("ay-"+a);if(e)e.classList.add("cur");
+ const c=document.getElementById("aycard-"+a);if(c)c.classList.add("cur");
+ const tgt=c||e;if(tgt&&scroll)tgt.scrollIntoView({block:"center",behavior:"smooth"})},
 async mushafTrans(n){try{const tr=await translation(n);document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet translines" style="text-align:start"><h3>${S.lang==="ur"?"آسان ترجمۂ قرآن — مفتی محمد تقی عثمانی":"Asan Tarjuma"}</h3>${tr.map(x=>`<p><span class="med">${x.verse}</span> ${esc(x.text)}</p>`).join("")}<button class="btn big" onclick="closeSheet()">${S.lang==="ur"?"بند کریں":"Close"}</button></div></div>`}catch(e){toast(t("offline"))}},
 ibadaat(){const items=[["prayer",S.lang==="ur"?"نمازیں":"Prayers",S.lang==="ur"?"اوقات اور اذان":"Times & adhan"],["qibla",S.lang==="ur"?"قبلہ":"Qibla",S.lang==="ur"?"درست سمت معلوم کریں":"Find direction"],["tasbih",S.lang==="ur"?"تسبیح":"Tasbih",S.lang==="ur"?"ڈیجیٹل تسبیح":"Digital tasbih"],["duas",S.lang==="ur"?"دعائیں و اذکار":"Duas & Azkar",S.lang==="ur"?"روزمرہ کی دعائیں":"Daily duas"],["calendar",S.lang==="ur"?"اسلامی کیلنڈر":"Calendar",hijri()]];
   return `<main><h2 style="text-align:center">${t("ibadaat")}</h2><p class="mut small" style="text-align:center;margin:0 0 10px">${S.lang==="ur"?"اپنی عبادات کو مکمل کریں":"Complete your worship"}</p>
