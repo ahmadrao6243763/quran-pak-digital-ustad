@@ -1228,3 +1228,24 @@ body:not(.dark) .verse-compact,body.dark .verse-compact{padding:24px 22px 20px}
   .verse .quran,body:not(.dark) .verse .quran{font-size:1.26rem}
   .verse p,body:not(.dark) .verse p{font-size:.92rem}
 }
+
+/* ===== v43 VERSE BACKGROUND PICTURE =====
+   Ali: put a background picture behind the verse. His own mosque
+   pictures whole and uncut (contain, never cropped), soft overlay
+   over them so Arabic + Urdu stay readable. Gold corners/border
+   from v42 kept; day stays in the same cream colour family. */
+.verse,body.dark .verse,body:not(.dark) .verse{
+  overflow:hidden;background-repeat:no-repeat;
+}
+body:not(.dark) .verse{
+  background-image:linear-gradient(165deg,rgba(255,253,244,.84),rgba(253,246,223,.88) 55%,rgba(247,236,208,.92)),url("assets/art/verse-bg-day.webp");
+  background-size:100% 100%,contain;
+  background-position:center,center bottom;
+}
+body.dark .verse{
+  background-image:linear-gradient(170deg,rgba(10,69,82,.76),rgba(5,46,60,.82) 52%,rgba(3,32,44,.88)),url("assets/art/verse-bg-night.webp");
+  background-size:100% 100%,contain;
+  background-position:center,center bottom;
+}
+body:not(.dark) .verse .quran,body:not(.dark) .verse p{text-shadow:0 1px 6px rgba(255,253,244,.9)}
+body.dark .verse .quran,body.dark .verse p{text-shadow:0 1px 8px rgba(0,0,0,.55)}
