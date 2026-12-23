@@ -1423,3 +1423,39 @@ body.dark .fp-ayahcard{background:#071c26}
 .fp-controls .fp-play{width:72px;height:72px;background:#7b2dbe;color:#fff;box-shadow:0 12px 26px rgba(123,45,190,.35)}
 .fp-controls .icon{width:30px;height:30px}.fp-controls .fp-play .icon{width:36px;height:36px}
 .recitersheet .card.sel{outline:2px solid #19b36b}
+
+/* ===== v55 PLAYER: home hero banner on top, Makkah/Madinah below =====
+   Top teal area replaced by Ali's home hero banner (day picture in day,
+   night picture in night), whole and uncut: frame ratio = banner ratio
+   758/296, object-fit:contain. Qari circle overlaps the banner.
+   Lower white area: Makkah picture behind Makki surahs, Madinah picture
+   behind Madani surahs, under a soft veil so ayat/buttons stay readable. */
+.fullplayer{padding:0!important;background:var(--bg,#f4fbfb)}
+body.dark .fullplayer{background:#04121a}
+.fp-banner{position:relative;width:100%;aspect-ratio:758/296;overflow:hidden;background:#06283d}
+body:not(.dark) .fp-banner{background:linear-gradient(180deg,#a8dcf2,#dff4fb)}
+.fp-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+body.dark .fp-banner-day{display:none!important}
+body:not(.dark) .fp-banner-night{display:none!important}
+.fp-banner::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(270deg,rgba(4,18,26,.78) 0%,rgba(4,18,26,.45) 38%,transparent 66%)}
+body:not(.dark) .fp-banner::after{background:linear-gradient(270deg,rgba(4,60,78,.72) 0%,rgba(6,90,110,.38) 38%,transparent 66%)}
+.fp-banner-txt{position:absolute;z-index:2;top:0;bottom:0;right:0;width:54%;padding:6px 16px 8px 4px;display:flex;flex-direction:column;justify-content:center;text-align:right;color:#fff;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(1.25rem,5.8vw,1.55rem);line-height:1.9;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+.fp-banner-txt span{display:block;white-space:nowrap}
+body.en .fp-banner-txt{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;font-size:clamp(1.1rem,5vw,1.35rem);line-height:1.2}
+.fp-banner .fp-top{position:absolute;z-index:3;top:12px;left:14px;right:14px;max-width:none;margin:0}
+.fp-banner .fp-iconbtn,.fp-banner .fp-index{background:rgba(4,24,36,.55);backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.fp-body{position:relative;padding:0 22px calc(28px + env(safe-area-inset-bottom));background-size:cover;background-position:center top;background-repeat:no-repeat}
+.fp-makki .fp-body{background-image:linear-gradient(180deg,rgba(244,251,251,.90),rgba(244,251,251,.82) 45%,rgba(244,251,251,.90)),url("assets/makkah.webp")}
+.fp-madani .fp-body{background-image:linear-gradient(180deg,rgba(244,251,251,.90),rgba(244,251,251,.82) 45%,rgba(244,251,251,.90)),url("assets/madinah.webp")}
+body.dark .fp-makki .fp-body{background-image:linear-gradient(180deg,rgba(4,18,26,.88),rgba(4,18,26,.80) 45%,rgba(4,18,26,.90)),url("assets/makkah.webp")}
+body.dark .fp-madani .fp-body{background-image:linear-gradient(180deg,rgba(4,18,26,.88),rgba(4,18,26,.80) 45%,rgba(4,18,26,.90)),url("assets/madinah.webp")}
+.fp-body .fp-photo{margin:-72px auto 8px;z-index:4;background:#fff}
+.fp-body .fp-surah,.fp-body .fp-qari{text-shadow:0 1px 10px rgba(255,255,255,.85)}
+body.dark .fp-body .fp-surah,body.dark .fp-body .fp-qari{text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.fp-body .fp-ayahcard{background:rgba(255,255,255,.88);backdrop-filter:blur(3px)}
+body.dark .fp-body .fp-ayahcard{background:rgba(7,28,38,.88)}
+.fp-body .fp-times,.fp-body .fp-controls{background:rgba(255,255,255,.72);backdrop-filter:blur(3px);border-radius:999px;padding:4px 14px}
+body.dark .fp-body .fp-times,body.dark .fp-body .fp-controls{background:rgba(4,18,26,.72)}
+.fp-body .fp-seek{filter:drop-shadow(0 1px 4px rgba(255,255,255,.8))}
+body.dark .fp-body .fp-seek{filter:drop-shadow(0 1px 4px rgba(0,0,0,.8))}
+@media(max-width:390px){.fp-body{padding-left:16px;padding-right:16px}.fp-body .fp-photo{width:168px;height:168px;margin-top:-64px}}
