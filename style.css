@@ -1399,3 +1399,27 @@ body.en .rtoggle.on i{transform:translateX(22px)}
 .player.slimplayer button.play{width:44px;height:44px;min-height:44px;flex-basis:44px;background:linear-gradient(160deg,#17c3cf,#0e7c86);color:#fff}
 .player.slimplayer button .icon{width:24px;height:24px}
 @media(max-width:390px){.player.slimplayer .playerqari{display:block!important}}
+
+/* Full recitation player (video reference) */
+.fullplayer{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(180deg,#0e7c86 0 190px,var(--bg,#f4fbfb) 190px);color:var(--ink,#07303a);padding:14px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+body.dark .fullplayer{background:linear-gradient(180deg,#0a5e6e 0 190px,#04121a 190px);color:#eaf7f7}
+.fp-top{display:flex;align-items:center;gap:10px;max-width:560px;margin:auto}
+.fp-iconbtn,.fp-index{border:0;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;padding:9px 14px;font-weight:700;cursor:pointer}
+.fp-index{margin-inline-start:auto}.fp-index .icon{width:18px;height:18px;vertical-align:-3px}
+.fp-photo{position:relative;width:190px;height:190px;margin:34px auto 8px;border-radius:50%;border:5px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.fp-photo>img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.fp-dl{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:#19b36b;color:#fff;display:grid;place-items:center;cursor:pointer}
+.fp-surah{font-size:1.7rem;margin:28px 0 0;line-height:1.8}.fp-qari{opacity:.75;font-weight:600}
+.fp-select{margin:12px auto 18px;border:0;border-radius:999px;padding:8px 18px;background:#efe7fb;color:#5b3a8e;font-weight:700;cursor:pointer}
+.fp-ayahcard{max-width:560px;margin:auto;background:var(--card,#fff);border-radius:18px;padding:22px 18px;box-shadow:0 8px 24px rgba(7,48,58,.12);text-align:center}
+body.dark .fp-ayahcard{background:#071c26}
+.fp-ref{display:inline-block;background:#efe7fb;color:#5b3a8e;border-radius:8px;padding:2px 10px;font-weight:700}
+.fp-ayahcard p{font-size:1.9rem;line-height:2.2;margin:10px 0 0;min-height:64px}
+.fp-seek{width:min(560px,100%);margin:26px auto 4px;display:block;accent-color:#7b2dbe;height:28px}
+.fp-times{max-width:560px;margin:auto;display:flex;justify-content:space-between;opacity:.75;font-weight:600}
+.fp-controls{max-width:560px;margin:14px auto 0;display:flex;align-items:center;justify-content:space-between}
+.fp-controls button{width:52px;height:52px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;display:grid;place-items:center;cursor:pointer}
+.fp-controls button.on,.fp-controls button.fav{color:#7b2dbe;background:#efe7fb}
+.fp-controls .fp-play{width:72px;height:72px;background:#7b2dbe;color:#fff;box-shadow:0 12px 26px rgba(123,45,190,.35)}
+.fp-controls .icon{width:30px;height:30px}.fp-controls .fp-play .icon{width:36px;height:36px}
+.recitersheet .card.sel{outline:2px solid #19b36b}
