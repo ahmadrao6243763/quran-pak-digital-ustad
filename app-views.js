@@ -35,7 +35,7 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="prayer")return this.prayer();
  if(view==="qibla")return this.qibla();
  if(view==="tasbih")return this.tasbih();
- if(view==="duas")return this.duas();
+ if(view==="duas")return this.duas(arg);
  if(view==="calendar")return this.calendar();
  if(view==="streak")return this.streakScreen(arg||0);
  if(view==="reminder")return this.reminderScreen();
@@ -152,7 +152,9 @@ searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push
   [ur?"حساب":"Account","account حساب login داخل sign in رجسٹر",()=>go("settings","account")],
   [ur?"قاری منتخب کریں":"Select Reciter","qari reciter قاری تلاوت آواز voice",()=>{go("read");setTimeout(()=>this.qariSheet(),60)}]];
  F.forEach(([title,keys,act])=>add(title,ur?"ویب سائٹ":"Website",[title,keys],act));
- DUAS.forEach((d,i)=>add(d[0],ur?"دعا":"Dua",[d[0],d[1],d[2],"دعا "+d[0]],()=>{go("ibadaat","duas");setTimeout(()=>{const inp=document.getElementById("duaSearch");if(inp)inp.value=d[0];this.filterDuas(d[0])},60)}));
+ if(typeof DUA_CATS!=="undefined")DUA_CATS.forEach((c,ci)=>{add(ur?c[1]:c[0],ur?"دعائیں و اذکار":"Dua & Azkar",[c[0],c[1],"دعا اذکار dua azkar"],()=>go("ibadaat","duas",[ci]));
+  c[3].forEach((sb,si)=>add(ur?sb[1]:sb[0],ur?c[1]:c[0],[sb[0],sb[1],c[0],c[1],"دعا"],()=>go("ibadaat","duas",[ci,si])))});
+ DUAS.forEach((d,i)=>add(d[0],ur?"دعا":"Dua",[d[0],d[1],d[2],"دعا "+d[0]],()=>go("ibadaat","duas")));
  ADHKAR.forEach((d,i)=>add(d,ur?"تسبیح":"Tasbih",[d,"تسبیح ذکر"],()=>go("ibadaat","tasbih",i)));
  EVENTS.forEach(e=>add(e[2],ur?"اسلامی کیلنڈر":"Islamic Calendar",[e[2]],()=>go("ibadaat","calendar")));
  if(typeof QARIS!=="undefined")QARIS.forEach((q,i)=>add(ur?q[1]:q[2],ur?"قاری":"Reciter",[q[1],q[2],"قاری "+q[1]],()=>{S.qari=i;save();go("read");toast(ur?q[1]:q[2])}));
@@ -406,10 +408,68 @@ tasbih(){const cur=route.arg||0,dhikr=ADHKAR[cur];const bg=[0,1,2,3,4,5,6].inclu
  <p class="mut small">${S.lang==="ur"?"سنت طریقہ: سبحان اللہ 33، الحمد للہ 33، اللہ اکبر 34":"Sunnah: 33 / 33 / 34"}</p></div></main>`},
 tapTasbih(i){const d=ADHKAR[i];S.tasbih[d]=(S.tasbih[d]||0)+1;if(navigator.vibrate)navigator.vibrate(15);save();render()},
 tasbihReset(i){S.tasbih[ADHKAR[i]]=0;save();render()},
-duas(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('ibadaat')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"دعائیں و اذکار":"Duas"}</h2></div>
- <div class="card duashero"><span class="heroimgwrap"><img class="heroimg" src="assets/art/card-duas.webp?v=92" alt="" loading="eager" decoding="async"></span><div><h3>${S.lang==="ur"?"روزمرہ کی مسنون دعائیں":"Daily duas"}</h3><p class="mut small">${S.lang==="ur"?"عربی دعا اور اردو مفہوم کے ساتھ":"Arabic with Urdu meaning"}</p></div></div><div class="searchwrap"><div class="search">${icon("search")}<input id="duaSearch" autocomplete="off" placeholder="${S.lang==="ur"?"دعا یا کوئی بھی چیز تلاش کریں…":"Search dua or anything…"}" oninput="Views.filterDuas(this.value);Views.searchInput(this,'duaResults')" onfocus="Views.searchInput(this,'duaResults')" onkeydown="Views.searchKey(event,'duaResults')"><button type="button" class="micbtn" onclick="Views.voiceSearch('duaSearch','duaResults',this)" aria-label="${S.lang==="ur"?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="duaResults" class="searchresults"></div></div><div id="duaList">${this.duaCards(DUAS)}</div></main>`},
-duaCards(list){return list.length?list.map((d,i)=>`<div class="card duacard">${corner("c-tl")}${corner("c-tr")}<div class="row"><span class="medal duamedal">${icon("hands")}</span><span class="pill">${d[0]}</span><span class="mut small num">${i+1}/${list.length}</span></div><div class="quran" style="font-size:1.55rem">${d[1]}</div><p style="text-align:center">${d[2]}</p></div>`).join(""):`<div class="card" style="text-align:center"><p>${S.lang==="ur"?"دعا نہیں ملی":"No dua found"}</p></div>`},
-filterDuas(q){const nq=this.normQ(q);const box=document.getElementById("duaList");if(box)box.innerHTML=this.duaCards(DUAS.filter(d=>!nq||this.normQ(d.join(" ")).includes(nq)))},
+duaCount(c){return c[3].reduce((a,sb)=>a+sb[2].length,0)},
+duaLang(){return S.duaLang==="en"?"en":"ur"},
+duaHead(title,back){const ur=S.lang==="ur";return `<div class="row"><button class="btn ghost sm" onclick="${back}" aria-label="${t("back")}">${icon("back")}</button><h2 class="grow">${title}</h2><button class="ricon" onclick="Views.duaSettings()" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button></div>`},
+duaSettings(){const ur=S.lang==="ur";const dl=this.duaLang();const fs=+S.duaFont||100;
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet readsettings">
+ <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
+ <div class="mut small">${ur?"رسم الخط":"Script"}</div>
+ <div dir="ltr">${scriptSheetHTML("S.script='KEY';save();Views.duaSettings();render()")}</div>
+ <div class="mut small">${ur?"ترجمہ":"Translation"}</div>
+ <div class="row viewtabs"><button class="rtab ${dl==="ur"?"on":""}" onclick="S.duaLang='ur';save();Views.duaSettings();render()">اردو</button>
+ <button class="rtab ${dl==="en"?"on":""}" onclick="S.duaLang='en';save();Views.duaSettings();render()">English</button></div>
+ <div class="mut small">${ur?"حروف کا سائز":"Font size"} <span class="num">${fs}%</span></div>
+ <input class="fontslider" type="range" min="85" max="145" step="5" value="${fs}" dir="ltr" oninput="S.duaFont=+this.value;save();render()" aria-label="${ur?"حروف کا سائز":"Font size"}">
+ </div></div>`},
+duaFav(id){S.duaFavs=Array.isArray(S.duaFavs)?S.duaFavs:[];const i=S.duaFavs.indexOf(id);if(i>=0)S.duaFavs.splice(i,1);else S.duaFavs.push(id);save();render()},
+duaCard(id){const d=DUA_DATA[id];if(!d)return"";const ur=S.lang==="ur",dl=this.duaLang(),fs=(+S.duaFont||100)/100;
+ const fav=(S.duaFavs||[]).includes(id);
+ const mean=dl==="en"?d[1]:d[2];
+ return `<div class="card duacard2">
+  <div class="row"><span class="duaref" dir="rtl">${esc(d[4])}</span><span class="grow"></span>
+  ${d[3]>1?`<span class="pill num" dir="ltr">×${d[3]}</span>`:""}
+  <button class="ricon duafav ${fav?"on":""}" onclick="Views.duaFav(${id})" aria-label="${ur?"پسندیدہ":"Favorite"}">${icon("heart")}</button></div>
+  <div class="quran dua-ar" dir="rtl" style="font-size:${(1.55*fs).toFixed(2)}rem">${esc(d[0])}</div>
+  ${mean?`<p class="dua-mean" dir="${dl==="en"?"ltr":"rtl"}" style="font-size:${(1*fs).toFixed(2)}rem">${esc(mean)}</p>`:""}
+ </div>`},
+duas(arg){const ur=S.lang==="ur";
+ if(Array.isArray(arg)&&arg.length===2){const c=DUA_CATS[arg[0]],sb=c&&c[3][arg[1]];if(!sb)return this.duas();
+  return `<main>${this.duaHead(ur?sb[1]:sb[0],`go('ibadaat','duas',[${arg[0]}])`)}
+  <div class="mut"><span class="num" dir="ltr">${sb[2].length}</span> ${ur?"دعائیں":"Duas"} · ${ur?c[1]:c[0]}</div>
+  ${sb[2].map(id=>this.duaCard(id)).join("")}</main>`}
+ if(Array.isArray(arg)&&arg.length===1){const c=DUA_CATS[arg[0]];if(!c)return this.duas();
+  return `<main>${this.duaHead(ur?c[1]:c[0],"go('ibadaat','duas')")}
+  <div class="searchwrap"><div class="search">${icon("search")}<input id="duaSearch" autocomplete="off" placeholder="${ur?"تلاش کریں…":"Search…"}" oninput="Views.filterDuas(this.value)"><button type="button" class="micbtn" onclick="Views.voiceSearch('duaSearch','duaResults',this)" aria-label="${ur?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="duaResults" class="searchresults"></div></div>
+  <div id="duaList">${c[3].map((sb,si)=>this.duaSubRow(arg[0],si)).join("")}</div></main>`}
+ const favOnly=arg==="fav";const favs=Array.isArray(S.duaFavs)?S.duaFavs:[];
+ return `<main>${this.duaHead(ur?"دعائیں و اذکار":"Dua & Azkar","go('ibadaat')")}
+ <div class="row viewtabs duatabs"><button class="rtab ${favOnly?"":"on"}" onclick="go('ibadaat','duas')">${ur?"تمام":"All"}</button>
+ <button class="rtab ${favOnly?"on":""}" onclick="go('ibadaat','duas','fav')">${ur?"پسندیدہ":"Favorites"}${favs.length?` <span class="num">(${favs.length})</span>`:""}</button></div>
+ <div class="searchwrap"><div class="search">${icon("search")}<input id="duaSearch" autocomplete="off" placeholder="${ur?"دعا یا کوئی بھی چیز تلاش کریں…":"Search dua or anything…"}" oninput="Views.filterDuas(this.value);Views.searchInput(this,'duaResults')" onfocus="Views.searchInput(this,'duaResults')" onkeydown="Views.searchKey(event,'duaResults')"><button type="button" class="micbtn" onclick="Views.voiceSearch('duaSearch','duaResults',this)" aria-label="${ur?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="duaResults" class="searchresults"></div></div>
+ <div id="duaList">${favOnly?(favs.length?favs.map(id=>this.duaCard(id)).join(""):`<div class="card" style="text-align:center"><p>${ur?"ابھی کوئی پسندیدہ دعا نہیں — دعا پر دل دبائیں":"No favorite duas yet — tap the heart on a dua"}</p></div>`)
+ :DUA_CATS.map((c,ci)=>`<button class="card row duacat" onclick="go('ibadaat','duas',[${ci}])">
+   <span class="duacatimg"><img src="assets/art/${c[2]}.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span>
+   <span class="grow" style="text-align:start"><b>${ur?c[1]:c[0]}</b><div class="mut small"><span class="num" dir="ltr">${this.duaCount(c)}</span> ${ur?"دعائیں":"Duas"}</div></span>
+   <span class="chev">›</span></button>`).join("")}</div>
+ <p class="mut small" style="text-align:center">${ur?"ماخذ: حصن المسلم — سعید بن علی بن وہف القحطانی":"Source: Hisnul Muslim — Sa'id ibn Ali ibn Wahf al-Qahtani"}</p></main>`},
+duaSubRow(ci,si){const ur=S.lang==="ur",sb=DUA_CATS[ci][3][si];
+ return `<button class="card row duasub" onclick="go('ibadaat','duas',[${ci},${si}])">
+ <span class="qnum duanum" style="--pc:100"><b class="num" dir="ltr">${si+1}</b></span>
+ <span class="grow" style="text-align:start"><b>${ur?sb[1]:sb[0]}</b><div class="mut small"><span class="num" dir="ltr">${sb[2].length}</span> ${ur?(sb[2].length===1?"دعا":"دعائیں"):(sb[2].length===1?"Dua":"Duas")}</div></span>
+ <span class="chev">›</span></button>`},
+filterDuas(q){const nq=this.normQ(q);const box=document.getElementById("duaList");if(!box)return;
+ const arg=route.arg;
+ if(Array.isArray(arg)&&arg.length===1){const c=DUA_CATS[arg[0]];
+  const rows=c[3].map((sb,si)=>[sb,si]).filter(([sb])=>!nq||this.normQ(sb[0]+" "+sb[1]).includes(nq));
+  box.innerHTML=rows.length?rows.map(([,si])=>this.duaSubRow(arg[0],si)).join(""):`<div class="card" style="text-align:center"><p>${S.lang==="ur"?"کچھ نہیں ملا":"Nothing found"}</p></div>`;return}
+ if(!nq){render();return}
+ const hits=[];
+ DUA_CATS.forEach((c,ci)=>c[3].forEach((sb,si)=>{
+  const inSub=this.normQ(c[0]+" "+c[1]+" "+sb[0]+" "+sb[1]).includes(nq);
+  sb[2].forEach(id=>{const d=DUA_DATA[id];if(inSub||this.normQ(d[0]+" "+d[1]+" "+d[2]).includes(nq))hits.push(id)})}));
+ const uniq=[...new Set(hits)].slice(0,40);
+ box.innerHTML=uniq.length?uniq.map(id=>this.duaCard(id)).join(""):`<div class="card" style="text-align:center"><p>${S.lang==="ur"?"دعا نہیں ملی":"No dua found"}</p></div>`},
 calendar(){const parts=d=>{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d);const g=n=>+p.find(x=>x.type===n).value;return{d:g("day"),m:g("month"),y:g("year")}};
  const now=new Date(),cur=parts(now);let first=null;for(let o=-40;o<=40;o++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),p=parts(d);if(p.y===cur.y&&p.m===cur.m&&p.d===1){first=d;break}}
  let cells="",days=0;if(first){const start=first.getDay();for(let i=0;i<start;i++)cells+=`<span class="calcell empty"></span>`;for(let i=0;i<31;i++){const d=new Date(first.getFullYear(),first.getMonth(),first.getDate()+i),p=parts(d);if(p.m!==cur.m||p.y!==cur.y)break;days++;const ev=EVENTS.find(e=>e[0]===cur.m&&e[1]===p.d);const today=d.toDateString()===now.toDateString();cells+=`<span class="calcell ${today?"today":""} ${ev?"event":""}" title="${ev?esc(ev[2]):""}"><span class="num" dir="ltr">${p.d}</span>${ev?`<i></i>`:""}</span>`}}
