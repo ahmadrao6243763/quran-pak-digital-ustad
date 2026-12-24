@@ -2436,3 +2436,9 @@ main{padding-bottom:140px!important}
 .makhrajpic.nightpic{display:none}
 body.dark .makhrajpic.daypic{display:none}
 body.dark .makhrajpic.nightpic{display:block}
+
+/* v105 makhraj: no box/side lines, only golden round circle fitted in card, bigger */
+.qaida-main{grid-template-columns:.8fr 1.55fr;gap:4px}
+.qaida-screen .makhraj{width:100%;max-width:none;margin:0 auto}
+.makhrajpic,body.dark .makhrajpic{border:0!important;border-radius:50%;box-shadow:none;background:transparent;aspect-ratio:1/1;object-fit:cover}
+@media(max-height:700px){.qaida-screen .makhraj{max-width:158px}}
