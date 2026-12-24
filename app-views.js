@@ -170,8 +170,8 @@ searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push
    ()=>go("read","mushaf",[j.start[0],j.start[1]])));
  if(typeof QAIDA!=="undefined")QAIDA.forEach(l=>add((ur?"قاعدہ سبق ":"Qaida lesson ")+l.id+" · "+(ur?l.ur:l.en),ur?"نورانی قاعدہ":"Noorani Qaida",
    [l.ur,l.en,"qaida "+l.id,"qaaida "+l.id,"lesson "+l.id,"sabq "+l.id,"سبق "+l.id,"قاعدہ "+l.ur],()=>go("learn","qaidaIntro",l.id)));
- if(typeof LETTERS!=="undefined")LETTERS.forEach(x=>add((ur?"حرف ":"Letter ")+x[0]+" · "+x[1],ur?"قاعدہ سبق 1":"Qaida lesson 1",
-   [x[0],x[1],x[2]||"",x[3],"حرف "+x[1],"حرف "+x[0],"letter "+(x[2]||"")],()=>go("learn","qaidaLesson",[1,LETTERS.indexOf(x)])));
+ if(typeof QAIDA!=="undefined")QAIDA[0].items.forEach((x,i)=>add((ur?"حرف ":"Letter ")+x.g+" · "+x.name,ur?"قاعدہ تختی 1":"Qaida takhti 1",
+   [x.g,x.name,x.clip||"","حرف "+x.name,"حرف "+x.g,"letter "+(x.clip||"")],()=>go("learn","qaidaLesson",[1,i])));
  const F=[
   [ur?"تسبیح":"Tasbih","tasbih tasbeeh ذکر اذکار سبحان الحمد",()=>go("ibadaat","tasbih",0)],
   [ur?"دعائیں و اذکار":"Duas","dua duain دعا دعائیں اذکار azkar adhkar",()=>go("ibadaat","duas")],

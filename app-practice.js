@@ -53,7 +53,7 @@ const ZONE_TIP={
 function tipText(it){const info=letterInfo(it),lg=tipLang();if(lg==="en")return info[2];if(lg==="ur")return info[3];const z=ZONE_TIP[info[1]]||ZONE_TIP["tongue-mid"];return lg==="ar"?z[0]:z[1]}
 function quranTip(){const lg=tipLang();return {ar:"استمع إلى القارئ أولاً، ثم اقرأ الآية ببطء كلمة كلمة مع وضوح مخارج الحروف.",en:"Listen to the qari first, then read the ayat slowly, word by word, with clear makhraj.",id:"Dengarkan qari terlebih dahulu, lalu baca ayat perlahan kata demi kata dengan makhraj yang jelas.",ur:"پہلے قاری کو سنیں، پھر آیت آہستہ آہستہ لفظ بہ لفظ واضح مخارج کے ساتھ پڑھیں۔"}[lg]}
 function tipCard(text){const lg=tipLang(),label=TIP_LANGS.find(x=>x[0]===lg)[1];return `<div class="tipcard" dir="ltr"><div class="row"><b class="grow">💡 Pronunciation Tip</b><button class="langpill" onclick="Practice.langSheet()">🌐 ${label}</button></div><p dir="${lg==="ar"||lg==="ur"?"rtl":"ltr"}">${esc(text)}</p></div>`}
-const MAKHRAJ_IMG={"ا":"alif","ب":"ba","ت":"ta","ث":"tha","ج":"jeem","ح":"ha","خ":"kha","د":"dal","ذ":"dhal","ر":"ra","ز":"zay","س":"seen","ش":"sheen","ص":"sad","ض":"dad","ط":"taa","ظ":"zaa","ع":"ayn","غ":"ghayn","ف":"fa","ق":"qaf","ك":"kaf","ک":"kaf","ل":"lam","م":"meem","ن":"noon","ہ":"haa","ه":"haa","و":"waw","ی":"ya","ي":"ya","ء":"hamzah"};
+const MAKHRAJ_IMG={"ا":"alif","ب":"ba","ت":"ta","ث":"tha","ج":"jeem","ح":"ha","خ":"kha","د":"dal","ذ":"dhal","ر":"ra","ز":"zay","س":"seen","ش":"sheen","ص":"sad","ض":"dad","ط":"taa","ظ":"zaa","ع":"ayn","غ":"ghayn","ف":"fa","ق":"qaf","ك":"kaf","ک":"kaf","ل":"lam","م":"meem","ن":"noon","ہ":"haa","ه":"haa","و":"waw","ی":"ya","ي":"ya","ء":"hamzah","ے":"ya"};
 function makhrajImg(it){const base=(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0];const n=MAKHRAJ_IMG[base];return n?`<span class="makhrajwrap"><img class="makhrajpic daypic" src="assets/art/makhraj-${n}-day.webp?v=105" alt="مخرج ${base}" loading="eager" onerror="this.parentElement.querySelectorAll('img').forEach(i=>i.style.display='none');this.parentElement.querySelector('.makhrajfallback').style.display='block'"><img class="makhrajpic nightpic" src="assets/art/makhraj-${n}.webp?v=105" alt="مخرج ${base}" loading="eager" onerror="this.parentElement.querySelectorAll('img').forEach(i=>i.style.display='none');this.parentElement.querySelector('.makhrajfallback').style.display='block'"><span class="makhrajfallback" style="display:none">${makhrajSVG(it)}</span></span>`:makhrajSVG(it)}
 function makhrajSVG(it){const zone=letterInfo(it)[1];const Z={"lips":[40,108],"lip-teeth":[48,104],"teeth-edge":[58,104],"tip-teeth":[70,96],"sibilant":[74,108],"tongue-tip":[82,94],"tongue-side":[108,90],"tongue-mid":[108,80],"tongue-root":[140,84],"throat-top":[158,98],"throat-mid":[162,120],"throat-low":[164,146]};const[x,y]=Z[zone]||Z["tongue-mid"];
 return `<svg viewBox="0 0 220 190" role="img" aria-label="makhraj ${zone}">
@@ -77,7 +77,7 @@ const harakat=L28.flatMap(x=>["َ","ِ","ُ"].map(h=>QI(x[0]+h,x[0]+h,x[2])));
 const tanween=L28.flatMap(x=>["ً","ٍ","ٌ"].map(h=>QI(x[0]+h,x[0]+h,x[2])));
 const longV=L28.flatMap(x=>[QI(x[0]+"َا"),QI(x[0]+"ِي"),QI(x[0]+"ُو")]);
 const QAIDA=[
-{id:1,sec:0,ur:"حروفِ تہجی",en:"Alphabets",med:"اب",items:LETTERS.map(x=>QI(x[0],x[1],x[2]))},
+{id:1,sec:0,ur:"مفردات",en:"Alphabets",med:"اب",items:[QI("ا","الف","t1-01-alif"),QI("ب","با","t1-02-ba"),QI("ت","تا","t1-03-ta"),QI("ث","ثا","t1-04-tha"),QI("ج","جیم","t1-05-jeem"),QI("ح","حا","t1-06-haa"),QI("خ","خا","t1-07-kha"),QI("د","دال","t1-08-dal"),QI("ذ","ذال","t1-09-dhal"),QI("ر","را","t1-10-ra"),QI("ز","زا","t1-11-zaa"),QI("س","سین","t1-12-seen"),QI("ش","شین","t1-13-sheen"),QI("ص","صاد","t1-14-sad"),QI("ض","ضاد","t1-15-dad"),QI("ط","طا","t1-16-taa"),QI("ظ","ظا","t1-17-zaa-heavy"),QI("ع","عین","t1-18-ayn"),QI("غ","غین","t1-19-ghayn"),QI("ف","فا","t1-20-fa"),QI("ق","قاف","t1-21-qaf"),QI("ک","کاف","t1-22-kaf"),QI("ل","لام","t1-23-lam"),QI("م","میم","t1-24-meem"),QI("ن","نون","t1-25-noon"),QI("و","واو","t1-26-waw"),QI("ہ","ہا","t1-27-ha"),QI("ء","ہمزہ","t1-28-hamzah"),QI("ی","یا","t1-29-ya"),QI("ے","بڑی یا","t1-30-bari-ya")]},
 {id:2,sec:0,ur:"حروف کی شکلیں",en:"Alphabet Shapes",med:"لا",items:LETTERS.map(x=>QI(x[0]+"ـ",x[1],x[2]))},
 {id:3,sec:0,ur:"حرکات",en:"Harakat",med:"اَ",multi:1,items:harakat,ex:QW("دَرَسَ رَتَّ حَبَسَ عَدَلَ فَعَلَ قُتِلَ قَدَرَ قُرِئَ كَسَبَ وَجَدَ كَفَرَ وَسَقَ وَهَبَ وَلَدَ وَقَبَ خَلَقَ رَزَقَ صَدَقَ كَتَبَ ذَهَبَ جَلَسَ فَتَحَ نَصَرَ ضَرَبَ عَلِمَ حَفِظَ سَمِعَ")},
 {id:4,sec:0,ur:"لمبی آوازیں",en:"Long Voices",med:"بَا",multi:1,items:longV.slice(0,84),ex:QW("حَاجَّةٌ تَااللّٰهُ مِنَ اللّٰهِ سُبْحَانَكَ اللّٰهُمَّ قُلِ اللّٰهُمَّ تَجَلّٰى مَالِكِ يَوْمِ الدِّينِ إِيَّاكَ نَعْبُدُ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ وَلَا الضَّالِّينَ قَالُوا سَلَامًا يَا نُوحُ اهْبِطْ بِسَلَامٍ مِنَّا وَبَرَكَاتٍ")},
@@ -171,12 +171,12 @@ function qaidaFallbackClip(text,clip){
  if(c){qaidaAudio.src="assets/qaida/"+c+".mp3";const p=qaidaAudio.play();if(p&&p.catch)p.catch(()=>{})}}
 function playClip(clip,text){
  const seq=++qaidaSaySeq;
- const use=qaidaExactClip(text)||(!text?clip:"")||"";
+ const use=(clip&&clip.startsWith("t1-")?clip:"")||qaidaExactClip(text)||(!text?clip:"")||"";
  if(use){
   try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
   qaidaAudio.pause();qaidaAudio.onended=null;qaidaAudio.src="assets/qaida/"+use+".mp3";
   const p=qaidaAudio.play();
-  if(p&&p.catch)p.catch(()=>{if(seq===qaidaSaySeq&&!qaidaSpeak(text,clip,seq))qaidaFallbackClip(text,clip)});
+  if(p&&p.catch)p.catch(()=>{if(use.startsWith("t1-"))return;if(seq===qaidaSaySeq&&!qaidaSpeak(text,clip,seq))qaidaFallbackClip(text,clip)});
   return}
  const wbw=qaidaWbwClips(text);
  if(wbw){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}qaidaPlayWbw(wbw,text,clip,seq);return}
