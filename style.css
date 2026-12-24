@@ -2117,3 +2117,41 @@ body:not(.dark) .verse-hero{background-image:linear-gradient(180deg,rgba(255,253
 .ibgrid .ib-calendar5{grid-column:1/-1;justify-self:center;width:calc((100% - 12px)/2)}
 .ibgrid .ibcardimg{width:100%;height:100%;object-fit:cover}
 @media(min-width:700px){.ibgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.ibgrid .ib-calendar5{grid-column:auto;justify-self:stretch;width:100%}}
+
+/* v92: tasbih full screen + 7 backgrounds, duas/calendar hero whole
+   picture in fixed frame (no overlap), verse/teacher readable text panel */
+.tasbih-page .tasbihcard{min-height:calc(100dvh - 205px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 14px;background:radial-gradient(420px 300px at 50% 0,rgba(255,217,138,.28),transparent),linear-gradient(165deg,var(--tb1),var(--tb2));color:#FFF7D6;border:1.5px solid rgba(212,169,78,.65)}
+.tasbih-page .tasbihcard.tb6{color:#07303A}
+.tasbih-page .ring{width:min(80vw,340px);height:min(80vw,340px);background:conic-gradient(#FFE9B0,#D4A94E calc(var(--p)*1%),rgba(212,169,78,.22) 0)}
+.tasbih-page .ring>div{width:82%;height:82%;max-width:none;background:radial-gradient(circle at 50% 35%,rgba(255,253,244,.97),rgba(247,236,210,.95));color:#07303A;padding:10px;box-sizing:border-box}
+.tasbih-page .bead{fill:rgba(255,255,255,.28);stroke:rgba(255,233,176,.85)}
+.tasbih-page .bead.on{fill:var(--tacc);stroke:#FFE9B0}
+.tasbih-page .tasbihcard .chip{background:rgba(255,255,255,.12);color:inherit;border:1.5px solid rgba(255,233,176,.65);font-weight:700}
+.tasbih-page .tasbihcard.tb6 .chip{background:rgba(255,255,255,.55);border-color:rgba(6,117,119,.55)}
+.tasbih-page .tasbihcard .chip.on{background:var(--tacc);color:#04222E;border-color:#FFE9B0}
+.tasbih-page .tasbihcard .mut{color:inherit;opacity:.85}
+.tbgs{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font-weight:700}
+.tbg{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,233,176,.75);cursor:pointer;padding:0}
+.tbg.on{outline:3px solid #D4A94E;outline-offset:2px}
+.duashero,.calhero{display:flex;gap:14px;align-items:center;padding:12px;overflow:hidden}
+.heroimgwrap{flex:0 0 38%;max-width:170px;height:150px;border-radius:16px;overflow:hidden;background:#06283D;border:1.5px solid rgba(212,169,78,.7);display:grid;place-items:center}
+.heroimg{width:100%;height:100%;object-fit:contain;display:block}
+.calhero{margin-bottom:14px}
+.calhero h3{margin:4px 0}
+@media(max-width:390px){.heroimgwrap{flex-basis:36%;height:132px}.tasbih-page .ring{width:min(82vw,300px);height:min(82vw,300px)}}
+.verse-hero .verse-in{margin:14px;border-radius:18px;background:rgba(4,24,40,.80);color:#FFF7D6;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+body:not(.dark) .verse-hero .verse-in{background:rgba(255,253,244,.90);color:#07303A}
+.verse-hero .quran,.verse-hero .verse-ur{color:inherit;text-shadow:none;font-weight:600}
+.verse-hero .verse-credit{color:#E9CE8C;text-shadow:none;font-weight:700}
+body:not(.dark) .verse-hero .verse-credit{color:#7A5410;text-shadow:none}
+.verse-ref{text-shadow:none;color:inherit}
+.verse-ref b{color:#7FF0EC}
+body:not(.dark) .verse-ref b{color:#065A5E}
+.verse-learn{background:#067577;color:#fff;border:1.5px solid #FFE9B0;font-weight:800}
+.verse-share{background:rgba(4,32,48,.75);color:#BFF3F5;border:1.5px solid #7FF0EC}
+body:not(.dark) .verse-share{background:#fff;color:#065A5E;border-color:#067577}
+.ib-teacher{background-image:linear-gradient(90deg,rgba(4,24,40,.82),rgba(4,24,40,.68)),url("assets/art/banner-night.webp");color:#FFF7D6}
+body:not(.dark) .ib-teacher{background-image:linear-gradient(90deg,rgba(255,253,244,.92),rgba(238,247,249,.85)),url("assets/art/banner-day.webp");color:#07303A}
+.ib-teacher b,.ib-teacher .mut{text-shadow:none;color:inherit}
+.ib-teacher .mut{opacity:.9}
+.ib-teacher .btn{background:#067577;color:#fff;border:1.5px solid #FFE9B0;font-weight:800}
