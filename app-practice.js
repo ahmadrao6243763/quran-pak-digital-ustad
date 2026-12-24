@@ -107,7 +107,64 @@ function qKey(lid,tab,i){return lid+":"+(tab==="ex"?"e":"")+i}
 function qStatus(lid,tab,i){const k=qKey(lid,tab,i);if((S.qaidaForce||{})[k])return"force";if(S.qaidaDone[k])return"correct";if((S.qaidaMid||{})[k])return"mid";if(S.qaidaWrong[k])return"wrong";return""}
 
 const qaidaAudio=new Audio();
-function playClip(clip){if(!clip){toast(S.lang==="ur"?"اس حرف کی ریکارڈ شدہ آواز ابھی شامل نہیں ہے":"Recorded voice not included yet");return}qaidaAudio.src="assets/qaida/"+clip+".mp3";qaidaAudio.play().catch(()=>toast(t("offline")))}
+/* استاد کی آواز: جہاں اصل ریکارڈنگ موجود ہے وہی چلے گی، باقی ہر حرف/لفظ
+   عربی TTS سے بولا جائے گا — کوئی حرف بغیر آواز نہیں رہے گا۔ */
+const QAIDA_EXACT_CLIPS={"اَبْ":"ab-sukoon","اَبَّ":"abba","اِبَّ":"ibba","اُبَّ":"ubba"};
+const QAIDA_SAY={"نٓ":"نون","يٰسٓ":"يا سين","طٰسٓ":"طا سين","صٓ":"صاد","قٓ":"قاف","طٰهٰ":"طا ها","الٓرٰ":"ألف لام را","الٓمٓ":"ألف لام ميم","طٰسٓمٓ":"طا سين ميم","حٰمٓ":"حا ميم","حٰمٓ عٓسٓقٓ":"حا ميم عين سين قاف","كٓهٰيٰعٓصٓ":"كاف ها يا عين صاد","الٓمٓصٓ":"ألف لام ميم صاد","ء":"همزة"};
+function qaidaNormText(s){return (s||"").trim().replace(/ـ/g,"").replace(/\s+/g," ")}
+function qaidaLetterClip(ch){ch=(ch||"").replace(/[إأآٱ]/g,"ا").replace(/[ىی]/g,"ی").replace(/ك/g,"ک").replace(/ه/g,"ہ");const x=LETTERS.find(l=>l[0]===ch);return x&&x[2]?x[2]:""}
+function qaidaExactClip(text){
+ const s=qaidaNormText(text);if(!s)return "";
+ if(QAIDA_EXACT_CLIPS[s])return QAIDA_EXACT_CLIPS[s];
+ /* حرکات/تنوین کی اصل ریکارڈنگ صرف ان چھ حروف کی موجود ہے */
+ const rec={"ب":"ba","ت":"ta","ر":"ra","س":"seen","م":"meem","ن":"noon"};
+ const recTanween={"ب":"ba","ر":"ra","م":"meem","ن":"noon"};
+ let m=s.match(/^(.)([َُِ])$/u);
+ if(m&&rec[m[1]])return rec[m[1]]+"-"+{"َ":"fatha","ِ":"kasra","ُ":"damma"}[m[2]];
+ m=s.match(/^(.)([ًٌٍ])$/u);
+ if(m&&recTanween[m[1]])return recTanween[m[1]]+"-"+{"ً":"tanween-fath","ٍ":"tanween-kasr","ٌ":"tanween-damm"}[m[2]];
+ /* لمبی آوازوں کی اصل ریکارڈنگ با/ما/نا کی موجود ہے */
+ const longRec={"ب":["baa","bee","boo"],"م":["maa","mee","moo"],"ن":["naa","nee","noo"]};
+ m=s.match(/^(.)َا$/u);if(m&&longRec[m[1]])return longRec[m[1]][0];
+ m=s.match(/^(.)ِ[يی]$/u);if(m&&longRec[m[1]])return longRec[m[1]][1];
+ m=s.match(/^(.)ُو$/u);if(m&&longRec[m[1]])return longRec[m[1]][2];
+ if([...s].length===1&&LETTERS.some(l=>l[0]===s))return qaidaLetterClip(s);
+ return ""}
+function qaidaSayText(text,clip){
+ const s=qaidaNormText(text);
+ if(QAIDA_SAY[s])return QAIDA_SAY[s];
+ if(!s){const x=LETTERS.find(l=>l[2]&&l[2]===clip);return x?x[1].replace(/ی/g,"ي").replace(/ہ/g,"ه"):""}
+ if([...s].length===1){const x=LETTERS.find(l=>l[0]===s);if(x)return x[1].replace(/ی/g,"ي").replace(/ہ/g,"ه").replace(/زہ$/,"زة")}
+ return s.replace(/ی/g,"ي").replace(/ک/g,"ك").replace(/ہ/g,"ه").replace(/ھ/g,"ه")
+  .replace(/بِاللّٰهِ/g,"بالله").replace(/لِلّٰهِ/g,"لله").replace(/اللّٰه/g,"الله")
+  .replace(/ٰ/g,"ا").replace(/[ٓۖ-ۭ]/g,"").replace(/ٱ/g,"ا")}
+let qaidaSaySeq=0;
+function qaidaSpeak(text,clip,seq){
+ const say=qaidaSayText(text,clip);if(!say)return false;
+ try{
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")return false;
+  const u=new SpeechSynthesisUtterance(say);u.lang="ar-SA";u.rate=.72;u.pitch=1;
+  const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+  const v=voices.find(x=>/^ar([-_]|$)/i.test(x.lang||""))||voices.find(x=>/arab/i.test(x.name||""));
+  if(v)u.voice=v;
+  const speak=()=>{if(seq===qaidaSaySeq)speechSynthesis.speak(u)};
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(speak,60)}else speak();
+  return true;
+ }catch(e){return false}}
+function qaidaFallbackClip(text,clip){
+ const bare=qaidaNormText(text).replace(/[ً-ٰٟٓ]/g,"");
+ const c=qaidaLetterClip([...bare][0]||"")||clip||"";
+ if(c){qaidaAudio.src="assets/qaida/"+c+".mp3";const p=qaidaAudio.play();if(p&&p.catch)p.catch(()=>{})}}
+function playClip(clip,text){
+ const seq=++qaidaSaySeq;
+ const use=qaidaExactClip(text)||(!text?clip:"")||"";
+ if(use){
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  qaidaAudio.pause();qaidaAudio.src="assets/qaida/"+use+".mp3";
+  const p=qaidaAudio.play();
+  if(p&&p.catch)p.catch(()=>{if(seq===qaidaSaySeq&&!qaidaSpeak(text,clip,seq))qaidaFallbackClip(text,clip)});
+  return}
+ if(!qaidaSpeak(text,clip,seq))qaidaFallbackClip(text,clip)}
 const duaAudio=new Audio();let duaPlayingId=null;
 function duaAudioBtns(){document.querySelectorAll("[data-dua-audio]").forEach(b=>{const on=+b.dataset.duaAudio===duaPlayingId&&!duaAudio.paused;b.classList.toggle("playing",on);b.setAttribute("aria-pressed",on?"true":"false")})}
 duaAudio.addEventListener("ended",()=>{duaPlayingId=null;duaAudioBtns()});
@@ -271,7 +328,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
- const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:cur.kind==="dua"?`playDua(${cur.id})`:`Player.play(${cur.n},${cur.a})`;
+ const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}','${(cur.scanText||cur.label||cur.target||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')`:cur.kind==="dua"?`playDua(${cur.id})`:`Player.play(${cur.n},${cur.a})`;
  const tlog=QLab.timing.totalMs?`<div class="mut small" dir="ltr">voice-check: Quran Lab · total ${QLab.timing.totalMs}ms · automatic tajweed feedback can be wrong, not a ruling</div>`:"";
  const bar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
  if(ok){
@@ -371,11 +428,11 @@ qaidaLesson(arg){const[lid,idx,tab0]=arg,tab=tab0||"lesson",l=QAIDA[lid-1],items
  return `<main class="immersive learn-screen qaida-screen" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','qaidaGrid',[${lid},'${tab}','all'])" aria-label="back">${icon("back")}</button><div class="grow"><h2>${ur?l.ur:l.en}</h2><div class="learnprogress"><i style="width:${(idx+1)/items.length*100}%"></i></div></div>${attemptPill()}</div>
  <div class="learncard qaida-card"><span class="resultpill ${done?"ok":st?"bad":"ok"}"><i></i>Result</span>
  <div class="qaida-main"><div class="learnbig ${done?"ok":""}">${it.g}</div><div class="makhraj">${makhrajImg(it)}</div></div>
- <div class="learnfoot"><span class="num">${idx+1}/${items.length}</span><b>${lid===1?info[0].toLowerCase():(ur?it.name:it.g)}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}')">${icon("speaker")}</button></div></div>
+ <div class="learnfoot"><span class="num">${idx+1}/${items.length}</span><b>${lid===1?info[0].toLowerCase():(ur?it.name:it.g)}</b><button class="speakerbtn" aria-label="listen" onclick="playClip('${it.clip||""}','${it.g.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">${icon("speaker")}</button></div></div>
  ${tipCard(tipText(it))}
  <div class="choiceRow" dir="rtl">${choiceIdx.map(i=>`<button class="choice ${i===idx?"sel":""} ${qStatus(lid,tab,i)==="correct"?"done":""}" onclick="Practice.tapQaida(${lid},${i},'${tab}')">${items[i].g}${(i===idx||qStatus(lid,tab,i)==="correct")?'<span class="greendot"></span>':""}</button>`).join("")}</div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div><div id="recUI" class="recUI">${Recorder.idle({kind:"qaida",lid,idx,tab,key:"qaida:"+qKey(lid,tab,idx),target:it.name,scanText:it.g,clip:it.clip||"",alts:[it.g,it.name,info[0],it.ex,(it.g||"").replace(/[ً-ٰٟـ]/g,"")[0]],label:it.g})}</div></main>`},
-tapQaida(lid,i,tab){const it=qItems(QAIDA[lid-1],tab)[i];playClip(it.clip);go("learn","qaidaLesson",[lid,i,tab])},
+tapQaida(lid,i,tab){const it=qItems(QAIDA[lid-1],tab)[i];playClip(it.clip,it.g);go("learn","qaidaLesson",[lid,i,tab])},
 nextQaida(lid,idx,tab){tab=tab||"lesson";const l=QAIDA[lid-1],items=qItems(l,tab);if(idx+1<items.length)go("learn","qaidaLesson",[lid,idx+1,tab]);else if(l.multi&&tab==="lesson")go("learn","qaidaGrid",[lid,"ex","all"]);else if(lid<QAIDA.length)go("learn","qaidaGrid",[lid+1,"lesson","all"]);else go("learn","qaida")},
 quranHome(){const ur=S.lang==="ur",done=Object.keys(S.quranDone).length,wrong=Object.keys(S.quranWrong).length,tot=SURAHS.reduce((a,x)=>a+x[3],0),pct=tot?Math.round(done/tot*100):0;
  const surahDone=n=>Object.keys(S.quranDone).filter(k=>k.startsWith(n+":")).length;
