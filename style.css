@@ -2187,3 +2187,6 @@ body.dark .dua-screen .ayahword.bad{color:#ff7a7a}
 .dua-screen .duafav.on{color:#d64545}
 .qhome .duacatimg{width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden}
 .qhome .duacatimg img{width:100%;height:100%;object-fit:cover;display:block}
+
+.duaaudio.playing{background:#0e7c86!important;color:#fff!important;border-color:#d69a36!important;box-shadow:0 0 0 3px rgba(214,154,54,.35)}
+body.dark .duaaudio.playing{background:#1fd0cc!important;color:#04121a!important}

@@ -108,6 +108,11 @@ function qStatus(lid,tab,i){const k=qKey(lid,tab,i);if((S.qaidaForce||{})[k])ret
 
 const qaidaAudio=new Audio();
 function playClip(clip){if(!clip){toast(S.lang==="ur"?"اس حرف کی ریکارڈ شدہ آواز ابھی شامل نہیں ہے":"Recorded voice not included yet");return}qaidaAudio.src="assets/qaida/"+clip+".mp3";qaidaAudio.play().catch(()=>toast(t("offline")))}
+const duaAudio=new Audio();let duaPlayingId=null;
+function duaAudioBtns(){document.querySelectorAll("[data-dua-audio]").forEach(b=>{const on=+b.dataset.duaAudio===duaPlayingId&&!duaAudio.paused;b.classList.toggle("playing",on);b.setAttribute("aria-pressed",on?"true":"false")})}
+duaAudio.addEventListener("ended",()=>{duaPlayingId=null;duaAudioBtns()});
+duaAudio.addEventListener("pause",duaAudioBtns);duaAudio.addEventListener("play",duaAudioBtns);
+function playDua(id){id=+id;if(!id)return;if(duaPlayingId===id&&!duaAudio.paused){duaAudio.pause();return}if(duaPlayingId!==id){duaAudio.src="https://www.hisnmuslim.com/audio/ar/"+id+".mp3";duaPlayingId=id}duaAudio.play().then(duaAudioBtns).catch(()=>{duaPlayingId=null;duaAudioBtns();toast(S.lang==="ur"?"انٹرنیٹ درکار ہے، دوبارہ کوشش کریں":"Internet needed, try again")})}
 function qaidaPct(){const tot=QAIDA.reduce((a,l)=>a+l.items.length+(l.ex?l.ex.length:0),0);return Math.round(Object.keys(S.qaidaDone).length/tot*100)}
 function celebrate(nextFn,label){document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet">${bookClosed()}<div class="pill" style="font-size:1.3rem;padding:6px 26px">مَا شَاءَ ٱللَّٰهُ</div><h2>${S.lang==="ur"?"بہترین تلاوت!":"Beautiful recitation!"}</h2><p class="mut">${esc(label||"")}</p><button class="btn big" onclick="closeSheet();(${nextFn})()">${S.lang==="ur"?"اگلا":"Next"}</button><p><button class="btn ghost sm" onclick="closeSheet()">${S.lang==="ur"?"بند کریں":"Close"}</button></p></div></div>`}
 function closeSheet(){document.getElementById("sheet").innerHTML=""}
@@ -266,7 +271,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
- const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:cur.kind==="dua"?`closeSheet();render()`:`Player.play(${cur.n},${cur.a})`;
+ const speaker=cur.kind==="qaida"?`playClip('${cur.clip||""}')`:cur.kind==="dua"?`playDua(${cur.id})`:`Player.play(${cur.n},${cur.a})`;
  const tlog=QLab.timing.totalMs?`<div class="mut small" dir="ltr">voice-check: Quran Lab · total ${QLab.timing.totalMs}ms · automatic tajweed feedback can be wrong, not a ruling</div>`:"";
  const bar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
  if(ok){
@@ -323,7 +328,7 @@ duaPractice(arg){const[ci,si,pos]=arg,ur=S.lang==="ur",c=DUA_CATS[ci],sb=c&&c[3]
  <div class="card learncard ayahlearn" id="duaBox"><div class="row"><span class="duaref" dir="rtl">${esc(d[4])}</span><span class="grow"></span>${d[3]>1?`<span class="pill num" dir="ltr">×${d[3]}</span>`:""}</div>
  <div class="quran dua-ar" dir="rtl" style="font-size:${(1.55*fs).toFixed(2)}rem">${words}</div>
  ${mean?`<p class="ayah-trans" dir="${dl==="en"?"ltr":"rtl"}"${dl==="en"?' style="text-align:left"':""}>${esc(mean)}</p>`:""}
- <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ${done?"ok":bad?"bad":"ok"}"><i></i>Result</span><button class="speakerbtn duafav ${fav?"on":""}" aria-label="${ur?"پسندیدہ":"Favorite"}" onclick="Views.duaFav(${id})">${icon("heart")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
+ <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ${done?"ok":bad?"bad":"ok"}"><i></i>Result</span><button class="speakerbtn duaaudio" data-dua-audio="${id}" aria-pressed="false" aria-label="${ur?"دعا سنیں":"Listen to dua"}" onclick="playDua(${id})">${icon("speaker")}</button><button class="speakerbtn duafav ${fav?"on":""}" aria-label="${ur?"پسندیدہ":"Favorite"}" onclick="Views.duaFav(${id})">${icon("heart")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
  <div class="ayatnav"><button onclick="Practice.nextDua(${ci},${si},${pos})" aria-label="next">«</button><span>${ur?"دعا":"Dua"} <b class="num">${pos+1}/${sb[2].length}</b></span><button onclick="go('learn','duaPractice',[${ci},${si},${Math.max(0,pos-1)}])" aria-label="previous">»</button></div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
  <div id="recUI" class="recUI">${Recorder.idle({kind:"dua",ci,si,pos,id,key:"dua:"+id,target:d[0],scanText:d[0],label:d[0],maxSecs:60})}</div></main>`},

@@ -437,6 +437,7 @@ duaCard(id){const d=DUA_DATA[id];if(!d)return"";const ur=S.lang==="ur",dl=this.d
  return `<div class="card duacard2">
   <div class="row"><span class="duaref" dir="rtl">${esc(d[4])}</span><span class="grow"></span>
   ${d[3]>1?`<span class="pill num" dir="ltr">×${d[3]}</span>`:""}
+  <button class="ricon duaaudio" data-dua-audio="${id}" aria-pressed="false" onclick="playDua(${id})" aria-label="${ur?"دعا سنیں":"Listen to dua"}">${icon("speaker")}</button>
   <button class="ricon duafav ${fav?"on":""}" onclick="Views.duaFav(${id})" aria-label="${ur?"پسندیدہ":"Favorite"}">${icon("heart")}</button></div>
   <div class="quran dua-ar" dir="rtl" style="font-size:${(1.55*fs).toFixed(2)}rem">${esc(d[0])}</div>
   ${mean?`<p class="dua-mean" dir="${dl==="en"?"ltr":"rtl"}" style="font-size:${(1*fs).toFixed(2)}rem">${esc(mean)}</p>`:""}
