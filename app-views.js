@@ -36,6 +36,10 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="qibla")return this.qibla();
  if(view==="tasbih")return this.tasbih();
  if(view==="duas")return this.duas(arg);
+ if(view==="duaLearn")return Practice.duaHome();
+ if(view==="duaCat")return Practice.duaCat(arg);
+ if(view==="duaList")return Practice.duaList(arg);
+ if(view==="duaPractice")return Practice.duaPractice(arg);
  if(view==="calendar")return this.calendar();
  if(view==="streak")return this.streakScreen(arg||0);
  if(view==="reminder")return this.reminderScreen();
@@ -55,6 +59,7 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
  <div class="card row nextprayer" id="nextPrayer" onclick="go('ibadaat','prayer')" style="cursor:pointer"><span class="iconchip">${artTile("prayer")}</span><div class="grow"><div class="mut small">${t("nextPrayer")}</div><b id="npName">${t("loading")}</b><div class="bar"><i id="npBar" style="width:0%"></i></div><div class="mut small" id="npLeft"></div></div><b class="num" id="npTime" style="font-size:1.3rem"></b></div>
  <div class="tiles"><button class="tile" onclick="go('learn','qaida')"><span class="tile-pic">${bookOpen()}</span><span class="tile-txt"><h3>${t("qaida")}</h3></span></button>
  <button class="tile" onclick="go('learn','quran')"><span class="tile-pic">${bookClosed()}</span><span class="tile-txt"><h3>${t("quran")}</h3></span></button></div>
+ ${this.duaProgressCard()}
  ${this.resumeCards()}
  ${this.homeCards()}
  <div class="card row teacherstrip"><span class="iconchip">${artTile("teacher")}</span><div class="grow"><b>${t("teachers")}</b><div class="mut small">${t("free")}</div></div><button class="btn sm" onclick="go('learn','teachers')">${S.lang==="ur"?"دیکھیں":"View"}</button></div>
@@ -62,19 +67,22 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
 homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
  const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const k=d.toISOString().slice(0,10);const active=(S.history[k]||0)>0;const today=d.toDateString()===now.toDateString();
   return `<span class="streakday ${active?"active":""} ${today?"today":""}"><i>${today?"✦":active?"●":"·"}</i><em>${ur?["پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ","اتوار"][i]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</em></span>`}).join("");
- const correct=Object.keys(S.qaidaDone).length+Object.keys(S.quranDone).length;
- const wrong=Object.keys(S.qaidaWrong).length+Object.keys(S.quranWrong).length;
+ const correct=Object.keys(S.qaidaDone).length+Object.keys(S.quranDone).length+Object.keys(S.duaDone||{}).length;
+ const wrong=Object.keys(S.qaidaWrong).length+Object.keys(S.quranWrong).length+Object.keys(S.duaWrong||{}).length;
  const attempts=correct+wrong;const daysActive=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).length;
  return `<div class="card streakcard" onclick="go('learn','streak',0)" role="button"><div class="row"><h3 class="grow">${ur?"میرا سلسلہ":"My Streak"}</h3><span class="streakpill"><span class="num">${S.streak||0}</span> ${ur?"دن":"Day"}</span><span class="chev">›</span></div><div class="streakweek" dir="ltr">${days}</div></div>
  <div class="card remindcard" onclick="go('learn','reminder')" role="button"><span class="bellicon">${icon("bell")}</span><div class="grow"><h3>${ur?"روزانہ یاد دہانی":"Daily Reminders"}</h3><p class="mut">${ur?"اپنے دن کے مطابق یاد دہانی مقرر کریں۔":"Set reminders that suit your day."} <span class="num" dir="ltr">${S.reminder||"07:00"}</span> · ${S.notif&&S.notif.daily?(ur?"چالو":"On"):(ur?"بند":"Off")}</p></div><span class="chev">›</span></div>
  <div class="card historycard" onclick="go('progress')" role="button"><div class="row"><h3 class="grow">${ur?"سیکھنے کی تاریخ":"Learning History"}</h3><span class="histpills"><span title="${ur?"درست":"Correct"}"><i class="dot g"></i><b class="num">${correct}</b></span><span title="${ur?"غلط":"Wrong"}"><i class="dot o"></i><b class="num">${wrong}</b></span><span title="${ur?"پوائنٹس":"Points"}"><i class="dot r"></i><b class="num">${S.points||0}</b></span></span></div>
  <div class="histnums"><div><b class="num">${daysActive}</b><span>${ur?"فعال دن":"Days Active"}</span></div><div><b class="num">${attempts}</b><span>${ur?"کل کوششیں":"Total Attempts"}</span></div></div></div>`},
- resumeCards(){const ur=S.lang==="ur";let h="";
+ duaProgressCard(){const ur=S.lang==="ur",pc=duaPct(),done=duaDoneN(),tot=duaAllIds().length;
+ return `<div class="card row resumecard duaprogress" onclick="go('learn','duaLearn')" role="button"><span class="resumering" style="--p:${pc}"><b class="num pct">${pc}%</b></span><span class="duacatimg"><img src="assets/art/card-duas.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/duas.webp'"></span><div class="grow"><b>${ur?"دعائیں سیکھیں":"Learn Duas"}</b><div class="mut small">${ur?"صبح و شام اور روزمرہ کی دعائیں":"Morning, evening & daily duas"} · <span class="num" dir="ltr">${done}/${tot}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div><span class="chev">›</span></div>`},
+resumeCards(){const ur=S.lang==="ur";let h="";
   if(S.quranLast){const[n,a]=S.quranLast,s=SURAHS[n-1];const p=s?Math.round(a/s[3]*100):0;
    h+=`<div class="card row resumecard" onclick="go('learn','quranAyah',[${n},${a}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${ur?"سورۃ "+esc(s?s[2]:""):esc(s?s[1]:"")}</b><div class="mut small">${ur?"قرآن":"Quran AI"} · ${ur?"آیت":"Ayah"} <span class="num">${a}/${s?s[3]:""}</span></div></div><span class="chev">›</span></div>`}
   if(S.qaidaLast){const[lid,idx]=S.qaidaLast,l=QAIDA[lid-1];const p=l?Math.round((idx+1)/l.items.length*100):0;
    h+=`<div class="card row resumecard" onclick="go('learn','qaidaLesson',[${lid},${idx}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${esc(l?(ur?l.ur:l.en):"")}</b><div class="mut small">${ur?"قاعدہ":"Qaida AI"} · <span class="num">${idx+1}/${l?l.items.length:""}</span></div></div><span class="chev">›</span></div>`}
-  return h?`<h3 class="sechead">${t("resume")}</h3>${h}`:""},
+  if(S.duaLast){const c=DUA_CATS[S.duaLast[0]],sb=c&&c[3][S.duaLast[1]];if(sb)h+=`<div class="card row resumecard" onclick="go('learn','duaPractice',[${S.duaLast[0]},${S.duaLast[1]},${S.duaLast[2]}])" role="button"><span class="resumering" style="--p:${duaPct()}"><b class="num pct">${duaPct()}%</b></span><div class="grow"><b>${esc(ur?sb[1]:sb[0])}</b><div class="mut small">${ur?"دعائیں":"Duas"} · <span class="num" dir="ltr">${S.duaLast[2]+1}/${sb[2].length}</span></div></div><span class="chev">›</span></div>`}
+ return h?`<h3 class="sechead">${t("resume")}</h3>${h}`:""},
  streakScreen(off){const ur=S.lang==="ur";off=+off||0;
   const active=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).sort();
   let longest=0,run=0,prev=null;

@@ -55,6 +55,43 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
  }
  return{sites,path:P,pathWord:W};
 }};
+
+function duaUnits(model,text){
+ const words=String(text||"").replace(/[()\[\]{}«»"“”]/g," ").split(/\s+/).filter(Boolean);
+ const units=[],wordsOf=[];let wi=-1;
+ const sun="تثدذرزسشصضطظنل";
+ const push=(u)=>{if(u!=null&&u>=2){units.push(u);wordsOf.push(wi)}};
+ const cid=(ch)=>{const map={"ة":"ت","ى":"ا","ؤ":"ء","ئ":"ء","آ":"ء","أ":"ء","إ":"ء","ٱ":"ا"};try{return model.tokens.id(map[ch]||ch)}catch(e){return null}};
+ for(const w of words){
+  const clean=w.replace(/[ـٰٕٓٔۖ-ۭ.,،؛:!?؟﴾﴿]/g,"");
+  if(!clean)continue;wi++;
+  const chars=[...clean];let prevCons=null;
+  for(let i=0;i<chars.length;i++){
+   const ch=chars[i],next=chars[i+1]||"";
+   if(ch==="ً"){push(31);push(cid("ن"));continue}
+   if(ch==="ٌ"){push(33);push(cid("ن"));continue}
+   if(ch==="ٍ"){push(32);push(cid("ن"));continue}
+   if(ch==="َ"){push(31);continue}
+   if(ch==="ِ"){push(32);continue}
+   if(ch==="ُ"){push(33);continue}
+   if(ch==="ّ"){if(prevCons!=null)push(prevCons);continue}
+   if(ch==="ْ"||ch==="ٰ"){if(ch==="ٰ"){if(units.length&&units[units.length-1]===31){units[units.length-1]=34}else push(34)}continue}
+   if(/[ً-ٟ]/.test(ch))continue;
+   if(ch==="ا"||ch==="ى"){
+     if(units.length&&wordsOf[wordsOf.length-1]===wi&&units[units.length-1]===31){units[units.length-1]=34;prevCons=null;continue}
+     if(i===0){prevCons=cid("ء");push(prevCons);continue}
+     push(34);prevCons=null;continue}
+   if(ch==="و"&&units.length&&wordsOf[wordsOf.length-1]===wi&&units[units.length-1]===33){units[units.length-1]=36;prevCons=null;continue}
+   if(ch==="ي"&&units.length&&wordsOf[wordsOf.length-1]===wi&&units[units.length-1]===32){units[units.length-1]=35;prevCons=null;continue}
+   if(ch==="ل"&&i===1&&chars[0]==="ا"&&sun.includes(next))continue;
+   if(ch==="ٱ")continue;
+   const id=cid(ch);if(id!=null){push(id);prevCons=id}
+   if(ch==="آ")push(34);
+  }
+ }
+ return{units,wordsOf,wordCount:wi+1};
+}
+
 const QLab={client:null,model:null,loading:null,lastError:"",timing:{},pct:-1,ready:false,
 preload(){setTimeout(()=>this.paint(),50);this.load().catch(()=>{})},
 retry(){this.loading=null;this.lastError="";this.pct=-1;this.preload()},
@@ -107,6 +144,7 @@ async check(blob,cur){
  if(cur.kind==="quran"){
   const ref=await model.reference.units(cur.n,cur.a);
   units=ref.units;wordsOf=ref.words;wordCount=ref.wordCount;
+ }else if(cur.kind==="dua"){const enc=duaUnits(model,cur.scanText||cur.target||"");if(!enc.units.length)throw new Error("dua text not recognised");units=enc.units;wordsOf=enc.wordsOf;wordCount=enc.wordCount;
  }else{
   const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];
   let id=model.tokens.id(base);

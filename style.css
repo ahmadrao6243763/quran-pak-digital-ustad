@@ -2173,3 +2173,17 @@ body.dark .duaref{color:#c9a7eb}
 .dua-ar{text-align:right;line-height:2.3;padding:.1em 0}
 .dua-mean{text-align:right;line-height:2;color:var(--ink);margin:8px 0 0}
 .dua-mean[dir="ltr"]{text-align:left;line-height:1.75}
+
+/* v94 duas learning dashboard */
+.duaprogress .duacatimg{width:54px;height:54px;flex:0 0 54px;border-radius:14px;overflow:hidden}
+.duaprogress .duacatimg img{width:100%;height:100%;object-fit:contain;display:block}
+.duaprogress .bar{margin-top:6px}
+.dua-screen .ayahword{transition:color .15s,background .15s}
+.dua-screen .ayahword.ok{color:#159947}
+.dua-screen .ayahword.bad{color:#d64545;text-decoration:underline wavy #d64545 2px;text-underline-offset:6px}
+.dua-screen .ayahword.scan-now{background:rgba(212,169,78,.35);border-radius:6px}
+body.dark .dua-screen .ayahword.ok{color:#2ee06f}
+body.dark .dua-screen .ayahword.bad{color:#ff7a7a}
+.dua-screen .duafav.on{color:#d64545}
+.qhome .duacatimg{width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden}
+.qhome .duacatimg img{width:100%;height:100%;object-fit:cover;display:block}
