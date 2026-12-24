@@ -2320,3 +2320,45 @@ body:not(.dark) .calhero .calgreg{color:#6E4A08;text-shadow:0 1px 10px rgba(255,
 .calcorner{position:absolute;top:8px;inset-inline-end:8px;width:46px;height:46px;object-fit:contain;border-radius:10px;border:1.5px solid rgba(212,169,78,.85);background:rgba(255,253,244,.92);padding:2px;box-sizing:border-box;z-index:2}
 .calmonth h3{padding-inline:56px}
 @media(max-width:390px){.calcorner{width:40px;height:40px}.calmonth h3{padding-inline:48px}}
+
+/* v99 Verse card exactly like Ali reference: dark crescent + lanterns on the
+   left, gold ornate corners, writing clear on dark sky; the big mosque dome
+   behind the writing is removed (banner anchored left, dome off-card).
+   Day: same left anchoring on day banner, deep writing on clear sky. */
+.verse-hero{background-color:#051A2E;background-image:linear-gradient(180deg,rgba(5,26,46,0) 55%,rgba(5,26,46,.88) 88%),url("assets/art/banner-night.webp")!important;background-size:100% 100%,auto 80%!important;background-position:center,18% 0!important;background-repeat:no-repeat!important;color:#FFFFFF;border:1.5px solid rgba(212,169,78,.9);box-shadow:inset 0 0 0 5px rgba(4,18,32,.55),inset 0 0 0 6.5px rgba(212,169,78,.55)}
+body:not(.dark) .verse-hero{background-color:#EAF4F7;background-image:linear-gradient(180deg,rgba(234,244,247,0) 55%,rgba(234,244,247,.92) 88%),url("assets/art/banner-day.webp")!important;background-size:100% 100%,auto 80%!important;background-position:center,12% 0!important;background-repeat:no-repeat!important;color:#04303A;box-shadow:inset 0 0 0 5px rgba(255,253,244,.55),inset 0 0 0 6.5px rgba(185,138,46,.6)}
+.verse-hero .verse-in{padding:30px 24px 20px}
+.verse-hero .corner{display:block;width:52px;height:52px;color:#D4A94E;opacity:1;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.verse-hero .corner.c-tl{top:8px;left:8px}
+.verse-hero .corner.c-tr{top:8px;right:8px;transform:scaleX(-1)}
+.verse-hero .corner.c-bl{bottom:8px;left:8px;transform:scaleY(-1)}
+.verse-hero .corner.c-br{bottom:8px;right:8px;transform:scale(-1)}
+body:not(.dark) .verse-hero .corner{color:#B98A2E;filter:none}
+.verse-hero .quran{font-size:1.55rem;line-height:2.3}
+.verse-hero .verse-ur{font-size:1.05rem;line-height:2.15}
+.verse-hero .verse-credit{color:#F3D98B}
+.verse-hero .verse-foot{margin-top:6px}
+.verse-hero .verse-learn{background:#0E9BB5;color:#fff;border:0;border-radius:999px;padding:14px 18px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.verse-hero .verse-share{width:54px;height:54px;background:rgba(4,32,48,.55);border:1.5px solid rgba(143,245,240,.85);color:#DFFBFA}
+body:not(.dark) .verse-hero .verse-share{background:rgba(255,255,255,.75);color:#065A5E;border-color:#067577}
+@media(max-width:390px){.verse-hero .verse-in{padding:26px 18px 16px}.verse-hero .quran{font-size:1.38rem}.verse-hero .corner{width:42px;height:42px}}
+/* Verified teacher strip like the same reference: dark left side, lantern edge */
+.ib-teacher{background-position:10% 50%!important}
+
+/* v99 Qibla inner frame exactly like Ali reference video: white compass face,
+   thin degree tick ring, gold N/NE/E/SE/S/SW/W/NW, light-blue 8-point rose,
+   blue geometric centre, long red/blue needle, original Kaaba picture with
+   pink glow at the tip. Clock-tower style removed. */
+.dial.qclock{width:min(350px,94vw)}
+.qcompass{filter:drop-shadow(0 14px 28px rgba(4,26,42,.35))}
+.qface{fill:#FFFFFF;stroke:#D7E6EC;stroke-width:1.5}
+.qtick{stroke:#8FB4C2;stroke-width:1}
+.qtick.major{stroke:#5B8A9C;stroke-width:1.6}
+.qdegnum{font-family:Poppins,sans-serif;font-size:8px;font-weight:600;fill:#7A97A3}
+.qcard{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;fill:#B8860B}
+.qrose-a{fill:#A9CDDC;stroke:#6FA3B8;stroke-width:1}
+.qrose-b{fill:#E3F0F5;stroke:#6FA3B8;stroke-width:1}
+.qdotted{fill:none;stroke:#9FC0CE;stroke-width:1.4;stroke-dasharray:1 5;stroke-linecap:round}
+.qcenterring{fill:none;stroke:#2C5F8F;stroke-width:1.6}
+.qhub{fill:#FFFFFF;stroke:#A4123F;stroke-width:2}
+.qhubdot{fill:#A4123F}
