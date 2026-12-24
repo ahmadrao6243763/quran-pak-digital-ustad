@@ -96,10 +96,11 @@ const QLab={client:null,model:null,loading:null,lastError:"",timing:{},pct:-1,re
 preload(){setTimeout(()=>this.paint(),50);this.load().catch(()=>{})},
 retry(){this.loading=null;this.lastError="";this.pct=-1;this.preload()},
 paint(){const ur=typeof S!=="undefined"&&S.lang==="ur";
- const txt=this.ready?(ur?"جانچ تیار ہے ✓":"Checker ready ✓"):this.lastError?(ur?"ڈاؤن لوڈ رک گیا — انٹرنیٹ دیکھ کر دوبارہ کوشش کریں":"Download stopped — check internet and retry"):this.pct>=0?(ur?`جانچنے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${this.pct}% (صرف پہلی بار)`:`Downloading checker… ${this.pct}% (first time only)`):(ur?"جانچنے والا نظام تیار ہو رہا ہے…":"Preparing checker…");
+ const txt=this.ready?(ur?"جانچ تیار ہے ✓":"Checker ready ✓"):this.lastError?(ur?"ڈاؤن لوڈ رک گیا — انٹرنیٹ دیکھ کر دوبارہ کوشش کریں":"Download stopped — check internet and retry"):this.pct>=100?(ur?"جانچ تیار ہو رہی ہے…":"Checker finishing…"):this.pct>=0?(ur?`جانچنے والا نظام ڈاؤن لوڈ ہو رہا ہے… ${this.pct}% (صرف پہلی بار)`:`Downloading checker… ${this.pct}% (first time only)`):(ur?"جانچنے والا نظام تیار ہو رہا ہے…":"Preparing checker…");
  document.querySelectorAll("#qlStatus,#procStatus").forEach(el=>{el.innerHTML=txt+(this.lastError&&!this.ready?` <button class="btn sm" onclick="QLab.retry()">${ur?"دوبارہ کوشش":"Retry"}</button>`:"")});
  const bar=document.getElementById("procBarFill");if(bar)bar.style.width=(this.ready?100:Math.max(2,this.pct))+"%";
- const bar2=document.getElementById("qlBarFill");if(bar2)bar2.style.width=(this.ready?100:Math.max(2,this.pct))+"%"},
+ const bar2=document.getElementById("qlBarFill");if(bar2)bar2.style.width=(this.ready?100:Math.max(2,this.pct))+"%";
+ if(this.ready&&!this._hideT){this._hideT=setTimeout(()=>{document.querySelectorAll("#qlStatus").forEach(el=>{el.style.display="none";const pb=el.nextElementSibling;if(pb&&pb.classList.contains("procbar"))pb.style.display="none"})},1800)}},
 load(){if(this.model)return Promise.resolve(this.model);if(this.loading)return this.loading;
  this.loading=(async()=>{
   if(!window.QuranLab)throw new Error("Quran Lab loader not loaded");
