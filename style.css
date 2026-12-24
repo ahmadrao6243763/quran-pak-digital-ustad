@@ -2430,3 +2430,9 @@ main{padding-bottom:140px!important}
 .evdate{white-space:normal;word-spacing:.15em}
 .makhrajwrap{display:block}
 .makhrajfallback svg{width:100%;height:auto;display:block}
+
+/* v104 makhraj pictures: whole, equal square, day/night */
+.makhrajpic{aspect-ratio:1/1;object-fit:contain}
+.makhrajpic.nightpic{display:none}
+body.dark .makhrajpic.daypic{display:none}
+body.dark .makhrajpic.nightpic{display:block}
