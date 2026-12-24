@@ -1979,3 +1979,64 @@ body.dark .quran-big .ayah-bottom .resultpill{background:#0b2c3a;color:#1fd0cc;b
 main.learn-screen .learncard,body.dark main.learn-screen .learncard{border-bottom:1.5px solid #d69a36}
 .quran-big .ayah-bottom{position:static;background:transparent}
 .quran-big .ayah-trans{padding-bottom:6px}
+
+.makhrajpic{width:100%;height:auto;display:block;object-fit:contain;border-radius:14px;border:2px solid #d69a36;box-shadow:0 4px 14px rgba(6,117,119,.25)}
+body.dark .makhrajpic{border-color:#d69a36;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+/* v87 Ibadaat redesign like Ali reference, own teal/gold day+night */
+.ibadaat-page{display:flex;flex-direction:column;gap:14px}
+.ibadaat-page>.card,.ibadaat-page>.ibgrid,.ibadaat-page>.verse-title{margin:0}
+.ibadaat-page .prayerstrip{border:1.5px solid rgba(212,169,78,.75);border-radius:24px}
+.ibadaat-page .prayerstrip .psbg img{object-fit:cover;object-position:center}
+.ibadaat-page .prayerstrip::after{background:linear-gradient(180deg,rgba(4,24,40,.30),rgba(4,24,40,.72))}
+body:not(.dark) .ibadaat-page .prayerstrip::after{background:linear-gradient(180deg,rgba(238,247,249,.10),rgba(6,60,70,.55))}
+.ibadaat-page .ps-in{padding:16px 14px 14px}
+.ibadaat-page .prayerstrip h3{font-size:1.45rem;line-height:1.6;margin:0 0 10px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.ibadaat-page .psrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;direction:ltr}
+.ibadaat-page .psrow>div{min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;border-radius:16px;background:rgba(4,32,48,.62);border:1.5px solid rgba(31,208,204,.55);color:#fff}
+.ibadaat-page .psrow>div.cur{background:linear-gradient(160deg,#F3DC9E,#D9AE54);color:#2A1D04;border-color:#FFE9B0;box-shadow:0 6px 18px rgba(212,169,78,.45)}
+.ibadaat-page .psrow b{font-size:.92rem;line-height:1.5;white-space:nowrap}
+.ibadaat-page .psrow span.num{font-size:.78rem;font-weight:600;white-space:nowrap}
+.ibadaat-page .ps-tag{font-size:.66rem!important;opacity:.9;line-height:1.5}
+.ibadaat-page .psnext{text-align:center;color:#FFF3D6;font-weight:600;margin-top:10px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.ibgrid{grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.ibgrid .ib{height:100%;display:flex;flex-direction:column;align-items:stretch;border-radius:24px;border:1.5px solid rgba(212,169,78,.65);background:linear-gradient(180deg,#0A3448,#061E30);color:#fff;overflow:hidden;padding:0}
+body:not(.dark) .ibgrid .ib{background:linear-gradient(180deg,#FFFFFF,#E7F4F5);color:#07303A;border-color:rgba(6,117,119,.45)}
+.ibgrid .ibart{height:132px;flex:none;display:block;background:radial-gradient(200px 120px at 50% 45%,rgba(31,208,204,.28),transparent 72%)}
+.ibgrid .ibart img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+.ibgrid .ib b{font-size:1.3rem;line-height:1.7;padding:4px 8px 0;text-align:center;color:inherit}
+body.dark .ibgrid .ib b{color:#FFF7D6}
+.ibgrid .ib .sub{font-size:.92rem;line-height:1.8;padding:0 8px 16px;text-align:center;color:#BFE6EA}
+body:not(.dark) .ibgrid .ib .sub{color:#3E6B72}
+.verse-title{font-size:1.35rem;line-height:1.7;margin:2px 2px 0}
+.verse-hero{position:relative;overflow:hidden;border-radius:24px;border:1.5px solid rgba(212,169,78,.85);padding:0;color:#FFF7D6;
+ background-image:linear-gradient(180deg,rgba(4,24,40,.55),rgba(4,24,40,.78)),url("assets/art/banner-night.webp");background-size:cover;background-position:center}
+body:not(.dark) .verse-hero{background-image:linear-gradient(180deg,rgba(255,253,244,.72),rgba(238,247,249,.88)),url("assets/art/banner-day.webp");color:#07303A}
+.verse-hero .verse-in{position:relative;padding:26px 20px 20px;text-align:center}
+.verse-hero .corner{position:absolute;width:44px;height:44px;color:#D4A94E;opacity:.9;pointer-events:none}
+.verse-hero .quran{font-size:1.6rem;line-height:2.25;color:inherit;padding:0 6px}
+.verse-hero .verse-ur{font-size:1.02rem;line-height:2.1;margin:10px 4px 4px;color:inherit}
+.verse-hero .verse-credit{color:#E9CE8C;font-weight:600;line-height:1.7;margin:6px 0 14px}
+body:not(.dark) .verse-hero .verse-credit{color:#8A5A2B}
+.verse-foot{display:flex;align-items:center;gap:12px}
+.verse-ref{display:flex;flex-direction:column;align-items:flex-start;text-align:start;line-height:1.6;min-width:0}
+.verse-ref b{color:#1FD0CC;font-size:1.12rem;white-space:nowrap}
+body:not(.dark) .verse-ref b{color:#067577}
+.verse-learn{flex:1;border-radius:999px;padding:13px 10px;font-size:1rem;white-space:nowrap}
+.verse-share{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:transparent;border:1.5px solid rgba(31,208,204,.8);color:#BFF3F5;cursor:pointer}
+body:not(.dark) .verse-share{color:#067577;border-color:rgba(6,117,119,.7)}
+.verse-share .icon{width:24px;height:24px}
+.ib-teacher{border-radius:22px;border:1.5px solid rgba(212,169,78,.6);padding:18px 16px;background-image:linear-gradient(90deg,rgba(4,24,40,.72),rgba(4,24,40,.45)),url("assets/art/banner-night.webp");background-size:cover;background-position:center;color:#fff}
+body:not(.dark) .ib-teacher{background-image:linear-gradient(90deg,rgba(255,253,244,.9),rgba(238,247,249,.75)),url("assets/art/banner-day.webp");color:#07303A}
+.ib-teacher b{font-size:1.2rem;line-height:1.7}
+.ib-teacher .mut{color:#D7EEF0}body:not(.dark) .ib-teacher .mut{color:#3E6B72}
+.ib-teacher .btn{border-radius:999px;padding:11px 22px}
+.ibadaat-page .ib-calendar{width:100%;display:flex;flex-direction:row;align-items:center;gap:14px;border-radius:22px;border:1.5px solid rgba(212,169,78,.6);padding:12px 16px;text-align:start;overflow:hidden}
+.ibadaat-page .ib-calendar .ibart{flex:0 0 92px;width:92px;height:76px;border-radius:16px;overflow:hidden}
+.ibadaat-page .ib-calendar .ibart img{width:100%;height:100%;object-fit:contain}
+.ibadaat-page .ib-calendar b{flex:1;font-size:1.15rem;line-height:1.8}
+.ibadaat-page .ib-calendar .sub{white-space:nowrap}
+.ib-events{border-radius:22px}
+.ib-events .row{gap:12px;padding:5px 0}
+@media(max-width:390px){.ibgrid .ibart{height:112px}.ibadaat-page .psrow b{font-size:.8rem}.ibadaat-page .psrow span.num{font-size:.68rem}.verse-hero .quran{font-size:1.38rem}.verse-foot{gap:8px}.verse-learn{font-size:.9rem;padding:12px 6px}.verse-share{width:46px;height:46px}}
+@media(min-width:700px){.ibgrid{grid-template-columns:repeat(4,1fr)}}

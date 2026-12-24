@@ -43,7 +43,8 @@ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
 star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
 flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2.2-5C10 9.5 11 10.5 12 10.5c-.6-2.6-.4-5 0-7.5z"/>',
-back:'<path d="m14.5 5-7 7 7 7"/>'};
+back:'<path d="m14.5 5-7 7 7 7"/>',
+share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4"/>'};
 function icon(n,cls="icon"){return _iconSvg(n,cls)}
 
 function lantern(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-34v14" stroke="#FFE3A3" stroke-width="2.4"/><path d="M-7-20h14l4 7H-11z" fill="#B98A2E"/><path d="M-13-13h26l-4 34H-9z" fill="url(#lamp)" stroke="#FFE3A3" stroke-width="2"/><path d="M-7-9v26M0-11v30M7-9v26" stroke="#8A5A2B" stroke-width="1.6" opacity=".65"/><ellipse cx="0" cy="4" rx="7" ry="12" fill="#FFF3C4" opacity=".9"/><path d="M-9 21h18l-4 8h-10z" fill="#B98A2E"/><circle cx="0" cy="33" r="3" fill="#FFE3A3"/></g>`}
