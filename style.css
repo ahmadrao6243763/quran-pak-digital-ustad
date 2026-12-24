@@ -2190,3 +2190,76 @@ body.dark .dua-screen .ayahword.bad{color:#ff7a7a}
 
 .duaaudio.playing{background:#0e7c86!important;color:#fff!important;border-color:#d69a36!important;box-shadow:0 0 0 3px rgba(214,154,54,.35)}
 body.dark .duaaudio.playing{background:#1fd0cc!important;color:#04121a!important}
+
+/* v96 (1) Verse + Verified teacher: hero banner itself is the background,
+   writing directly on it like Ali first reference (night: white/gold on
+   dark banner; day: deep teal on day banner), no inner panel hiding it.
+   Teacher strip smaller, banner scaled down inside it. */
+.verse-hero{background-image:linear-gradient(180deg,rgba(4,24,40,.38),rgba(4,24,40,.55)),url("assets/art/banner-night.webp");background-size:cover;background-position:center;color:#FFF7D6}
+body:not(.dark) .verse-hero{background-image:linear-gradient(180deg,rgba(255,253,244,.42),rgba(238,247,249,.62)),url("assets/art/banner-day.webp");color:#06303A}
+.verse-hero .verse-in{margin:0;border-radius:0;background:transparent;box-shadow:none;padding:24px 20px 18px}
+.verse-hero .quran{color:inherit;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6)}
+body:not(.dark) .verse-hero .quran{text-shadow:0 1px 10px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9)}
+.verse-hero .verse-ur{color:inherit;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+body:not(.dark) .verse-hero .verse-ur{text-shadow:0 1px 10px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9)}
+.verse-hero .verse-credit{color:#FFE3A3;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+body:not(.dark) .verse-hero .verse-credit{color:#7A5410;text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.verse-ref{color:inherit;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:not(.dark) .verse-ref{text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.verse-ref b{color:#7FF0EC}body:not(.dark) .verse-ref b{color:#065A5E}
+.ib-teacher{padding:12px 16px;min-height:0;background-image:linear-gradient(90deg,rgba(4,24,40,.66),rgba(4,24,40,.38)),url("assets/art/banner-night.webp");background-size:118% auto;background-position:center 42%;color:#FFF7D6}
+body:not(.dark) .ib-teacher{background-image:linear-gradient(90deg,rgba(255,253,244,.78),rgba(238,247,249,.52)),url("assets/art/banner-day.webp");background-size:118% auto;background-position:center 42%;color:#06303A}
+.ib-teacher b{font-size:1.08rem;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+body:not(.dark) .ib-teacher b{text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.ib-teacher .mut{color:inherit;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+body:not(.dark) .ib-teacher .mut{text-shadow:0 1px 8px rgba(255,255,255,.95)}
+
+/* v96 (2) Calendar: wide hero-banner strip (front Digital Ustad banner),
+   calendar picture small, Hijri + English dates colours managed */
+.calhero{position:relative;overflow:hidden;border-radius:22px;border:1.5px solid rgba(212,169,78,.8);padding:14px 16px;gap:14px;
+ background-image:linear-gradient(90deg,rgba(4,24,40,.68),rgba(4,24,40,.34)),url("assets/art/banner-night.webp");background-size:cover;background-position:center;color:#FFF7D6}
+body:not(.dark) .calhero{background-image:linear-gradient(90deg,rgba(255,253,244,.80),rgba(238,247,249,.55)),url("assets/art/banner-day.webp");color:#06303A}
+.calhero .heroimgwrap{flex:0 0 76px;width:76px;max-width:76px;height:76px;border-radius:14px;background:rgba(4,24,40,.55)}
+.calhero .heroimg{object-fit:contain}
+.calhero .caldates{flex:1;min-width:0;text-align:center}
+.calhero h3{margin:2px 0;color:inherit;font-size:1.22rem;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+body:not(.dark) .calhero h3{text-shadow:0 1px 10px rgba(255,255,255,.95)}
+.calhero .calgreg{color:#FFE3A3;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+body:not(.dark) .calhero .calgreg{color:#7A5410;text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.calhero .pill{background:#067577;color:#fff;border:1.5px solid #FFE9B0;font-weight:800;margin-top:6px}
+@media(max-width:390px){.calhero .heroimgwrap{flex-basis:64px;width:64px;height:64px}.calhero h3{font-size:1.08rem}}
+
+/* v96 (3) Learn Duas inside Resume Learning, same strip size as the boxes
+   below/above it, hands picture smaller */
+.duaprogress{min-height:0;padding-top:12px;padding-bottom:12px}
+.duaprogress .duahands{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden}
+.duaprogress .duahands img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v96 (4) Qibla like Makkah Clock Tower clock: cream face, gold rim,
+   Arabic numerals, ornate gold clock hand, crescent finial */
+.dial.qclock{width:min(340px,92vw);border:0;background:none;box-shadow:none;overflow:visible;margin-top:14px;margin-bottom:8px}
+.dial.qclock::before{display:none}
+.clocksvg{filter:drop-shadow(0 18px 30px rgba(4,26,42,.45))}
+.clockrim{fill:#07334A;stroke:url(#qgold);stroke-width:3}
+.clockring{fill:none;stroke:rgba(212,169,78,.55);stroke-width:1.4}
+.clockdot{fill:#E9CE8C}
+.clockface{fill:url(#qface);stroke:#B98A2E;stroke-width:2}
+body.dark .clockface{stroke:#D4A94E}
+.clockstar{fill:none;stroke:rgba(185,138,46,.20);stroke-width:1.6}
+.clockinner{fill:none;stroke:rgba(185,138,46,.55);stroke-width:1.4}
+.clockinner2{fill:none;stroke:rgba(14,124,134,.45);stroke-width:1.2;stroke-dasharray:3 5}
+.clocktick{stroke:#7A6A3A;stroke-width:1.3}
+.clocktick.major{stroke:#8A5A2B;stroke-width:3}
+.clocknum{font-family:"Noto Naskh Arabic",serif;font-size:16px;font-weight:700;fill:#07334A}
+.clockcard{font-family:Poppins,sans-serif;font-size:12px;font-weight:800;fill:#0E7C86}
+.clockcrescent{fill:url(#qgold);stroke:#8A5A2B;stroke-width:.8}
+.clockword{font-family:"Noto Nastaliq Urdu",serif;font-size:15px;font-weight:700;fill:#8A5A2B}
+.clockdeg{font-family:Poppins,sans-serif;font-size:14px;font-weight:800;fill:#07334A}
+.clockhand{fill:url(#qhand);stroke:#7A5410;stroke-width:1.6;filter:drop-shadow(0 3px 5px rgba(122,84,16,.55))}
+.clocktail{fill:#0E7C86;stroke:#065A5E;stroke-width:1.2}
+.clockspine{stroke:#7A5410;stroke-width:1.6}
+.clockcounter{fill:url(#qgold);stroke:#7A5410;stroke-width:1.6}
+.kaababand{fill:#D4A94E}
+.clockhub{fill:url(#qgold);stroke:#7A5410;stroke-width:2}
+.clockhub2{fill:#07334A;stroke:#FFE9B0;stroke-width:1.4}
+.clockhubcrescent{fill:#FFE9B0}

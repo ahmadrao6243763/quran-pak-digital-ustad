@@ -59,7 +59,6 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
  <div class="card row nextprayer" id="nextPrayer" onclick="go('ibadaat','prayer')" style="cursor:pointer"><span class="iconchip">${artTile("prayer")}</span><div class="grow"><div class="mut small">${t("nextPrayer")}</div><b id="npName">${t("loading")}</b><div class="bar"><i id="npBar" style="width:0%"></i></div><div class="mut small" id="npLeft"></div></div><b class="num" id="npTime" style="font-size:1.3rem"></b></div>
  <div class="tiles"><button class="tile" onclick="go('learn','qaida')"><span class="tile-pic">${bookOpen()}</span><span class="tile-txt"><h3>${t("qaida")}</h3></span></button>
  <button class="tile" onclick="go('learn','quran')"><span class="tile-pic">${bookClosed()}</span><span class="tile-txt"><h3>${t("quran")}</h3></span></button></div>
- ${this.duaProgressCard()}
  ${this.resumeCards()}
  ${this.homeCards()}
  <div class="card row teacherstrip"><span class="iconchip">${artTile("teacher")}</span><div class="grow"><b>${t("teachers")}</b><div class="mut small">${t("free")}</div></div><button class="btn sm" onclick="go('learn','teachers')">${S.lang==="ur"?"دیکھیں":"View"}</button></div>
@@ -75,14 +74,14 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
  <div class="card historycard" onclick="go('progress')" role="button"><div class="row"><h3 class="grow">${ur?"سیکھنے کی تاریخ":"Learning History"}</h3><span class="histpills"><span title="${ur?"درست":"Correct"}"><i class="dot g"></i><b class="num">${correct}</b></span><span title="${ur?"غلط":"Wrong"}"><i class="dot o"></i><b class="num">${wrong}</b></span><span title="${ur?"پوائنٹس":"Points"}"><i class="dot r"></i><b class="num">${S.points||0}</b></span></span></div>
  <div class="histnums"><div><b class="num">${daysActive}</b><span>${ur?"فعال دن":"Days Active"}</span></div><div><b class="num">${attempts}</b><span>${ur?"کل کوششیں":"Total Attempts"}</span></div></div></div>`},
  duaProgressCard(){const ur=S.lang==="ur",pc=duaPct(),done=duaDoneN(),tot=duaAllIds().length;
- return `<div class="card row resumecard duaprogress" onclick="go('learn','duaLearn')" role="button"><span class="resumering" style="--p:${pc}"><b class="num pct">${pc}%</b></span><span class="duacatimg"><img src="assets/art/card-duas.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/duas.webp'"></span><div class="grow"><b>${ur?"دعائیں سیکھیں":"Learn Duas"}</b><div class="mut small">${ur?"صبح و شام اور روزمرہ کی دعائیں":"Morning, evening & daily duas"} · <span class="num" dir="ltr">${done}/${tot}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div><span class="chev">›</span></div>`},
-resumeCards(){const ur=S.lang==="ur";let h="";
+ return `<div class="card row resumecard duaprogress" onclick="go('learn','duaLearn')" role="button"><span class="resumering" style="--p:${pc}"><b class="num pct">${pc}%</b></span><span class="duacatimg duahands"><img src="assets/art/duas.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span><div class="grow"><b>${ur?"دعائیں سیکھیں":"Learn Duas"}</b><div class="mut small">${ur?"صبح و شام اور روزمرہ کی دعائیں":"Morning, evening & daily duas"} · <span class="num" dir="ltr">${done}/${tot}</span></div></div><span class="chev">›</span></div>`},
+resumeCards(){const ur=S.lang==="ur";let h="",h2="";
   if(S.quranLast){const[n,a]=S.quranLast,s=SURAHS[n-1];const p=s?Math.round(a/s[3]*100):0;
    h+=`<div class="card row resumecard" onclick="go('learn','quranAyah',[${n},${a}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${ur?"سورۃ "+esc(s?s[2]:""):esc(s?s[1]:"")}</b><div class="mut small">${ur?"قرآن":"Quran AI"} · ${ur?"آیت":"Ayah"} <span class="num">${a}/${s?s[3]:""}</span></div></div><span class="chev">›</span></div>`}
   if(S.qaidaLast){const[lid,idx]=S.qaidaLast,l=QAIDA[lid-1];const p=l?Math.round((idx+1)/l.items.length*100):0;
    h+=`<div class="card row resumecard" onclick="go('learn','qaidaLesson',[${lid},${idx}])" role="button"><span class="resumering" style="--p:${p}"><b class="num pct">${p}%</b></span><div class="grow"><b>${esc(l?(ur?l.ur:l.en):"")}</b><div class="mut small">${ur?"قاعدہ":"Qaida AI"} · <span class="num">${idx+1}/${l?l.items.length:""}</span></div></div><span class="chev">›</span></div>`}
-  if(S.duaLast){const c=DUA_CATS[S.duaLast[0]],sb=c&&c[3][S.duaLast[1]];if(sb)h+=`<div class="card row resumecard" onclick="go('learn','duaPractice',[${S.duaLast[0]},${S.duaLast[1]},${S.duaLast[2]}])" role="button"><span class="resumering" style="--p:${duaPct()}"><b class="num pct">${duaPct()}%</b></span><div class="grow"><b>${esc(ur?sb[1]:sb[0])}</b><div class="mut small">${ur?"دعائیں":"Duas"} · <span class="num" dir="ltr">${S.duaLast[2]+1}/${sb[2].length}</span></div></div><span class="chev">›</span></div>`}
- return h?`<h3 class="sechead">${t("resume")}</h3>${h}`:""},
+  if(S.duaLast){const c=DUA_CATS[S.duaLast[0]],sb=c&&c[3][S.duaLast[1]];if(sb)h2+=`<div class="card row resumecard" onclick="go('learn','duaPractice',[${S.duaLast[0]},${S.duaLast[1]},${S.duaLast[2]}])" role="button"><span class="resumering" style="--p:${duaPct()}"><b class="num pct">${duaPct()}%</b></span><div class="grow"><b>${esc(ur?sb[1]:sb[0])}</b><div class="mut small">${ur?"دعائیں":"Duas"} · <span class="num" dir="ltr">${S.duaLast[2]+1}/${sb[2].length}</span></div></div><span class="chev">›</span></div>`}
+ return `<h3 class="sechead">${t("resume")}</h3>${h}${this.duaProgressCard()}${h2}`},
  streakScreen(off){const ur=S.lang==="ur";off=+off||0;
   const active=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).sort();
   let longest=0,run=0,prev=null;
@@ -390,17 +389,32 @@ useLocation(){if(!navigator.geolocation){toast(t("offline"));return}navigator.ge
 async loadPrayer(){try{const tm=await prayerTimes();const st=this.prayerState(tm);
  document.getElementById("prayerList").innerHTML=st.names.map(([k,u])=>`<div class="card row" style="${k===st.cur?"border-color:var(--gold);background:rgba(212,169,78,.18)":k===st.next.k?"border-color:var(--teal);background:rgba(25,184,201,.14)":""}"><span class="icon" style="color:var(--teal)">${icon("mosque","")}</span><b class="grow">${S.lang==="ur"?u:k}${k===st.cur?` <span class="pill">${S.lang==="ur"?"موجودہ":"Current"}</span>`:k===st.next.k?` <span class="pill">${t("nextPrayer")}</span>`:""}</b><b class="num">${tm[k]}</b><button class="btn ghost sm adhanbtn ${(S.adhan&&S.adhan[k])?"":"off"}" aria-pressed="${!!(S.adhan&&S.adhan[k])}" aria-label="${S.lang==="ur"?"اذان":"Adhan"} ${S.lang==="ur"?u:k}" onclick="S.adhan=S.adhan||{};S.adhan['${k}']=!S.adhan['${k}'];save();render()">${S.lang==="ur"?"اذان":"Adhan"} ${(S.adhan&&S.adhan[k])?"✓":"○"}</button></div>`).join("");
  await this.loadNextPrayer()}catch(e){const a=document.getElementById("prayerList");if(a)a.innerHTML=`<div class="card">${t("offline")}</div>`;const b=document.getElementById("pNext");if(b)b.textContent=t("offline")}},
-qibla(){const deg=S.city.toLowerCase().includes("karachi")?268:260;const rad=deg*Math.PI/180,pt=(r,a=deg)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)];const tip=pt(112),tail=pt(-40),kb=pt(126);const perp=[Math.cos(rad),Math.sin(rad)];const b1=[150+perp[0]*13,150+perp[1]*13],b2=[150-perp[0]*13,150-perp[1]*13];
- let ticks="";for(let a=0;a<360;a+=10){const p1=pt(a%30?132:126,a),p2=pt(140,a);ticks+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" class="dialtick ${a%30?"":"major"}"/>`}
- const lab=(txt,r,a,cls)=>{const p=pt(r,a);return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" class="${cls}" text-anchor="middle" dominant-baseline="middle">${txt}</text>`};
+qibla(){const deg=S.city.toLowerCase().includes("karachi")?268:260;const rad=deg*Math.PI/180,pt=(r,a=deg)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)];const tip=pt(116),tail=pt(-54),kb=pt(128);const perp=[Math.cos(rad),Math.sin(rad)];const b1=[150+perp[0]*11,150+perp[1]*11],b2=[150-perp[0]*11,150-perp[1]*11];const c1=[150+perp[0]*5,150+perp[1]*5],c2=[150-perp[0]*5,150-perp[1]*5];
+ let ticks="";for(let a=0;a<360;a+=6){const hr=a%30===0,p1=pt(hr?118:124,a),p2=pt(132,a);ticks+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" class="clocktick ${hr?"major":""}"/>`}
+ let dots="";for(let a=0;a<360;a+=15){const p=pt(141,a);dots+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${a%90===0?2.6:1.5}" class="clockdot"/>`}
+ const nums=["١٢","١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١"].map((n,i)=>{const p=pt(96,i*30);return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" class="clocknum" text-anchor="middle" dominant-baseline="middle">${n}</text>`}).join("");
+ const lab=(txt,a)=>{const p=pt(110,a);return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" class="clockcard" text-anchor="middle" dominant-baseline="middle">${txt}</text>`};
+ const star=[0,45].map(r=>`<rect x="92" y="92" width="116" height="116" class="clockstar" transform="rotate(${r} 150 150)"/>`).join("");
  return `<main><div class="row"><button class="btn ghost sm" onclick="go('ibadaat')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"قبلہ":"Qibla"}</h2></div>
- <div class="card" style="text-align:center"><div class="pill"><bdi>${esc(S.lang==="ur"?({Multan:"ملتان",Karachi:"کراچی",Lahore:"لاہور",Islamabad:"اسلام آباد",Bahawalpur:"بہاولپور",Faisalabad:"فیصل آباد",Peshawar:"پشاور",Quetta:"کوئٹہ"}[S.city]||S.city):S.city)}</bdi> · <span class="num" dir="ltr">${deg}°</span></div>
- <div class="dial" dir="ltr"><svg class="dialsvg" viewBox="0 0 300 300" role="img" aria-label="Qibla ${deg} degrees">${ticks}
- ${lab("N",104,0,"cardinal-svg")}${lab("E",104,90,"cardinal-svg")}${lab("S",104,180,"cardinal-svg")}${lab("W",104,270,"cardinal-svg")}
- ${lab("0°",80,0,"deg-svg")}${lab("90°",80,90,"deg-svg")}${lab("180°",80,180,"deg-svg")}${lab("270°",80,270,"deg-svg")}
- <g id="qiblaRot"><polygon points="${tail[0].toFixed(1)},${tail[1].toFixed(1)} ${b1[0].toFixed(1)},${b1[1].toFixed(1)} ${b2[0].toFixed(1)},${b2[1].toFixed(1)}" class="needle-tail"/><polygon points="${tip[0].toFixed(1)},${tip[1].toFixed(1)} ${b1[0].toFixed(1)},${b1[1].toFixed(1)} ${b2[0].toFixed(1)},${b2[1].toFixed(1)}" class="needle-head"/>
- <g transform="translate(${kb[0].toFixed(1)} ${kb[1].toFixed(1)})"><rect x="-21" y="-21" width="42" height="42" rx="10" class="kaaba-box"/><text y="1" class="kaaba-txt" text-anchor="middle" dominant-baseline="middle">${S.lang==="ur"?"کعبہ":"Kaaba"}</text></g></g>
- <circle cx="150" cy="150" r="26" class="dialhub-svg"/><text x="150" y="151" class="dialhub-txt" text-anchor="middle" dominant-baseline="middle">${deg}°</text></svg></div>
+ <div class="card qiblacard" style="text-align:center"><div class="pill"><bdi>${esc(S.lang==="ur"?({Multan:"ملتان",Karachi:"کراچی",Lahore:"لاہور",Islamabad:"اسلام آباد",Bahawalpur:"بہاولپور",Faisalabad:"فیصل آباد",Peshawar:"پشاور",Quetta:"کوئٹہ"}[S.city]||S.city):S.city)}</bdi> · <span class="num" dir="ltr">${deg}°</span></div>
+ <div class="dial qclock" dir="ltr"><svg class="dialsvg clocksvg" viewBox="0 0 300 300" role="img" aria-label="Qibla ${deg} degrees">
+ <defs><linearGradient id="qgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9B0"/><stop offset=".45" stop-color="#D4A94E"/><stop offset=".75" stop-color="#9A6E1E"/><stop offset="1" stop-color="#E9CE8C"/></linearGradient>
+ <radialGradient id="qface" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#FFFDF4"/><stop offset=".62" stop-color="#F7EBC8"/><stop offset="1" stop-color="#E4CD93"/></radialGradient>
+ <linearGradient id="qhand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A2B"/><stop offset=".5" stop-color="#FFE9B0"/><stop offset="1" stop-color="#B98A2E"/></linearGradient></defs>
+ <circle cx="150" cy="150" r="148" class="clockrim"/><circle cx="150" cy="150" r="141" class="clockring"/>${dots}
+ <circle cx="150" cy="150" r="134" class="clockface"/>${star}
+ <circle cx="150" cy="150" r="82" class="clockinner"/><circle cx="150" cy="150" r="74" class="clockinner2"/>
+ ${ticks}${nums}${lab("N",0)}${lab("E",90)}${lab("S",180)}${lab("W",270)}
+ <path d="M162 6a13 13 0 1 0 8 22A16 16 0 0 1 162 6z" class="clockcrescent"/>
+ <text x="150" y="196" class="clockword" text-anchor="middle">${S.lang==="ur"?"قبلہ":"QIBLA"}</text>
+ <g id="qiblaRot"><polygon points="${tail[0].toFixed(1)},${tail[1].toFixed(1)} ${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)}" class="clocktail"/>
+ <polygon points="${tip[0].toFixed(1)},${tip[1].toFixed(1)} ${b1[0].toFixed(1)},${b1[1].toFixed(1)} ${b2[0].toFixed(1)},${b2[1].toFixed(1)}" class="clockhand"/>
+ <line x1="${tail[0].toFixed(1)}" y1="${tail[1].toFixed(1)}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}" class="clockspine"/>
+ <circle cx="${tail[0].toFixed(1)}" cy="${tail[1].toFixed(1)}" r="9" class="clockcounter"/>
+ <g transform="translate(${kb[0].toFixed(1)} ${kb[1].toFixed(1)})"><rect x="-19" y="-19" width="38" height="38" rx="9" class="kaaba-box"/><rect x="-19" y="-9" width="38" height="7" class="kaababand"/><text y="11" class="kaaba-txt" text-anchor="middle" dominant-baseline="middle">${S.lang==="ur"?"کعبہ":"Kaaba"}</text></g></g>
+ <circle cx="150" cy="150" r="19" class="clockhub"/><circle cx="150" cy="150" r="11" class="clockhub2"/>
+ <path d="M156 141a8 8 0 1 0 4 14A10 10 0 0 1 156 141z" class="clockhubcrescent"/>
+ <text x="150" y="228" class="clockdeg" text-anchor="middle">${deg}°</text></svg></div>
  <p id="qiblaMsg">${S.lang==="ur"?"موبائل سیدھا پکڑیں اور آہستہ گھمائیں":"Hold phone flat and turn slowly"}</p>
  <button class="btn" onclick="Views.compassPerm()">${icon("compass")} ${S.lang==="ur"?"کمپاس چلائیں":"Enable compass"}</button>
  <div class="row" style="margin-top:10px"><input id="qCity" value="${esc(S.city)}"><button class="btn sm" onclick="S.city=document.getElementById('qCity').value.trim()||'Multan';S.lat=null;S.lon=null;save();render()">${S.lang==="ur"?"شہر بدلیں":"Change city"}</button></div></div>
@@ -485,7 +499,7 @@ calendar(){const parts=d=>{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umal
  const wd=S.lang==="ur"?["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"]:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
  const greg=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  return `<main><div class="row"><button class="btn ghost sm" onclick="go('ibadaat')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"اسلامی کیلنڈر":"Islamic Calendar"}</h2></div>
- <div class="card calhero"><span class="heroimgwrap"><img class="heroimg" src="assets/art/card-calendar.webp?v=92" alt="" loading="eager" decoding="async"></span><div style="text-align:center"><h3><bdi>${hijri()}</bdi></h3><div class="mut"><bdi class="num" dir="ltr">${greg}</bdi></div><span class="pill">${S.lang==="ur"?"آج":"Today"}</span></div></div>
+ <div class="card calhero"><span class="heroimgwrap"><img class="heroimg" src="assets/art/card-calendar.webp?v=92" alt="" loading="eager" decoding="async"></span><div class="caldates"><h3><bdi>${hijri()}</bdi></h3><div class="calgreg"><bdi class="num" dir="ltr">${greg}</bdi></div><span class="pill">${S.lang==="ur"?"آج":"Today"}</span></div></div>
  <div class="card"><h3 style="text-align:center"><bdi>${HIJRI_MONTHS[cur.m-1]} <span class="num" dir="ltr">${cur.y}</span>ھ</bdi></h3>
  <div class="calgrid" dir="ltr">${wd.map(w=>`<span class="calhead">${w}</span>`).join("")}${cells}</div></div>
  <h3 class="sechead">${S.lang==="ur"?"اسلامی واقعات":"Islamic events"}</h3>
