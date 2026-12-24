@@ -2362,3 +2362,24 @@ body:not(.dark) .verse-hero .verse-share{background:rgba(255,255,255,.75);color:
 .qcenterring{fill:none;stroke:#2C5F8F;stroke-width:1.6}
 .qhub{fill:#FFFFFF;stroke:#A4123F;stroke-width:2}
 .qhubdot{fill:#A4123F}
+
+
+/* v100 (1) Teacher profile removed from front home, now in Settings as
+   the same strip. (2) Learn Duas: hands picture removed, strip exactly
+   the same width/height/padding as the other Resume Learning boxes,
+   ring button and chevron the same size as theirs.
+   (3) Qibla: clock/compass unchanged, Ali's Makkah picture adjusted
+   over the empty blue background behind the clock. */
+main.home .resumecard{width:100%;box-sizing:border-box;margin-inline:0}
+main.home .duaprogress{min-height:0;padding:16px 15px}
+@media(max-width:390px){main.home .duaprogress{padding:14px 12px}}
+main.home .duaprogress .resumering{width:56px;height:56px;flex:0 0 56px}
+main.home .duaprogress .chev{flex:0 0 auto}
+.settingsteacher{margin:12px 0;border-radius:20px}
+.qiblacard{background-image:linear-gradient(180deg,rgba(3,20,38,.62) 0%,rgba(3,20,38,.18) 26%,rgba(3,20,38,0) 45%,rgba(3,20,38,.55) 100%),url("assets/art/qibla-makkah.webp")!important;background-size:100% 100%,cover!important;background-position:center,center 38%!important;background-repeat:no-repeat!important;color:#FFFFFF;border-color:rgba(212,169,78,.75);overflow:hidden}
+.qiblacard .qiblabig{color:#FF8FAB;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.9)}
+.qiblacard.qibla-ok .qiblabig{color:#4DFF8F;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.9)}
+.qiblacard .qiblasub,.qiblacard #qiblaMsg{color:#FFFFFF;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.9)}
+.qiblacard .qiblapill{background:rgba(4,32,48,.82);color:#BFF3F0;border-color:rgba(143,245,240,.7)}
+.qiblacard .dial.qclock{margin-top:10px}
+.qiblacard input{background:rgba(255,255,255,.94);color:#04303A}
