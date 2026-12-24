@@ -2383,3 +2383,31 @@ main.home .duaprogress .chev{flex:0 0 auto}
 .qiblacard .qiblapill{background:rgba(4,32,48,.82);color:#BFF3F0;border-color:rgba(143,245,240,.7)}
 .qiblacard .dial.qclock{margin-top:10px}
 .qiblacard input{background:rgba(255,255,255,.94);color:#04303A}
+
+/* v102 Islamic Events like Ali's videos: Ibadaat horizontal cards with
+   View all, Calendar / All Events tabs grouped by month, detail page
+   with picture + Urdu/English text. Own teal/gold colours day+night. */
+.evhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 8px}
+.evhead h3{margin:0}
+.evviewall{background:none;border:0;color:var(--teal);font:inherit;font-weight:700;cursor:pointer;padding:6px 2px}
+.evscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.evcard{flex:0 0 78%;max-width:320px;scroll-snap-align:start;display:flex;align-items:center;gap:12px;text-align:start;cursor:pointer;font:inherit;color:inherit;margin:0}
+.evround{width:56px;height:56px;flex:0 0 56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.evcardtxt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.evcardtxt b{line-height:1.5}
+.evdate{font-size:.82rem;opacity:.75}
+.evarrow{color:var(--teal);font-weight:800;flex:0 0 auto}
+.evtabs{display:flex;gap:10px;margin:10px 0 14px}
+.evtab{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:9px 22px;font:inherit;font-weight:700;cursor:pointer}
+.evtab.on{background:linear-gradient(145deg,#19B8C9,#0E7C86);color:#fff;border-color:var(--gold)}
+.evgroup{margin:18px 2px 8px;color:var(--teal)}
+.evrow{width:100%;display:flex;align-items:center;gap:12px;text-align:start;cursor:pointer;font:inherit;color:inherit;margin:0 0 10px;box-sizing:border-box}
+.evrowtxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.evdetail{padding:0;overflow:hidden}
+.evhero{width:100%;height:220px;object-fit:cover;display:block}
+.evdetailtxt{padding:16px 18px 20px}
+.evdetailtxt h3{margin:10px 0 4px;line-height:1.7}
+.evmonth{margin:0 0 10px;color:var(--teal);font-weight:700}
+.evdesc{line-height:2;margin:0}
+button.calcell{font:inherit;color:inherit;cursor:pointer}
+@media(min-width:700px){.evcard{flex-basis:320px}.evhero{height:320px}}
