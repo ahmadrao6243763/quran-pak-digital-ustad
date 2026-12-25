@@ -2446,3 +2446,16 @@ body.dark .makhrajpic.nightpic{display:block}
 /* v119 takhti7 clear khari signs */
 .qtile.qsigntile{font-size:2.7rem;line-height:2.15;min-height:124px;padding-top:16px}
 .learnbig.qsignbig{font-size:5.2rem;line-height:2.1;padding-top:14px}
+
+/* v120 takhti7 signs close/large/attached like takhti */
+.qtile.qsigntile{font-size:2.7rem;line-height:1.25;min-height:122px;padding:18px 4px 14px;overflow:visible}
+.learnbig.qsignbig{font-size:5.2rem;line-height:1.25;padding:.34em .1em .28em;overflow:visible}
+.qaida-screen .choice.qsignchoice{line-height:1.25;padding:18px 4px 14px;overflow:visible}
+.qsignwrap{position:relative;display:inline-block;line-height:1.15;padding:.30em .12em .24em;overflow:visible}
+.qsignbase{display:inline-block;line-height:1.15}
+.qsignmark{position:absolute;left:50%;transform:translateX(-50%);width:.40em;height:.40em;color:#e11d48;pointer-events:none;overflow:visible}
+body.dark .qsignmark{color:#ffd166}
+.qsignmark svg{display:block;width:100%;height:100%;overflow:visible}
+.qsignmark.above{top:-.02em}
+.qsignmark.above.tall{top:-.34em}
+.qsignmark.below{bottom:-.10em}
