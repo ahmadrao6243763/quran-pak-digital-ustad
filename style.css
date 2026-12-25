@@ -2459,3 +2459,16 @@ body.dark .qsignmark{color:#ffd166}
 .qsignmark.above{top:-.02em}
 .qsignmark.above.tall{top:-.34em}
 .qsignmark.below{bottom:-.10em}
+
+/* v121 takhti7 both signs: khari + zabar/zer/pesh, colored, close, not cut */
+.qsignwrap{padding:.42em .16em .36em}
+.qvowelmark{position:absolute;left:72%;transform:translateX(-50%);width:.34em;height:.34em;color:#0284c7;pointer-events:none;overflow:visible}
+body.dark .qvowelmark{color:#38bdf8}
+.qvowelmark svg{display:block;width:100%;height:100%;overflow:visible}
+.qvowelmark.above{top:.16em}
+.qvowelmark.above.tall{top:-.12em}
+.qvowelmark.below{bottom:.10em}
+.qsignmark{left:34%}
+.qtile.qsigntile{padding:22px 4px 18px;min-height:130px}
+.learnbig.qsignbig{padding:.42em .1em .36em}
+.qaida-screen .choice.qsignchoice{padding:22px 4px 18px}
