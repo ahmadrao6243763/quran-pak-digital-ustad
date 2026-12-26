@@ -2495,3 +2495,12 @@ body:not(.dark) .mic,body:not(.dark) .bigmic{background:radial-gradient(circle a
 .avatar:has(>.icon),.bellicon{border:2px solid var(--goldicon)!important;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.28),transparent 65%),var(--card);color:var(--goldicon);display:inline-grid;place-items:center;overflow:visible}
 body.dark .avatar:has(>.icon),body.dark .bellicon{background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.22),transparent 65%),#07334a;color:var(--goldicon2)}
 .avatar:has(>.icon) .icon,.bellicon .icon{width:62%;height:62%}
+
+/* v127 exact golden mic picture everywhere mic, transparent, website bg */
+.icon[data-icon="mic"]{display:inline-grid;place-items:center;line-height:0}
+.icon[data-icon="mic"] .micimg{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.micbtn .icon[data-icon="mic"]{width:18px;height:30px}
+.bigmic .icon[data-icon="mic"],main.learn-screen .bigmic .icon[data-icon="mic"]{width:38px;height:66px}
+.quran-big .bigmic .icon[data-icon="mic"]{width:42px;height:72px}
+.mic .icon[data-icon="mic"]{width:34px;height:60px}
+@media(max-height:700px){main.learn-screen .bigmic .icon[data-icon="mic"],.quran-big .bigmic .icon[data-icon="mic"]{width:32px;height:56px}}

@@ -152,5 +152,5 @@ function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mos
 function bookOpen(){return btnImg("qaida")}
 function bookClosed(){return btnImg("quran")}
 function artTile(kind){const m={prayer:"prayer",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return m[kind]?btnImg(m[kind]):artImg("teacher")}
-const _iconSvg=function(n,cls="icon"){return `<span class="${cls}" data-icon="${n}"><svg viewBox="0 0 24 24">${ICONS[n]||ICONS.home}</svg></span>`};
+const _iconSvg=function(n,cls="icon"){if(n==="mic")return `<span class="${cls}" data-icon="mic"><img class="micimg" src="assets/art/mic-gold.webp?v=127" alt="" loading="eager" decoding="async"></span>`;return `<span class="${cls}" data-icon="${n}"><svg viewBox="0 0 24 24">${ICONS[n]||ICONS.home}</svg></span>`};
 function icon(n,cls="icon"){return _iconSvg(n,cls)}
