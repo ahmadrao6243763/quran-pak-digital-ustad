@@ -2811,19 +2811,21 @@ main.home .tiles.home-banners .tile.home-banner{background:transparent!important
 main.home .tiles.home-banners .home-banner-name{color:var(--ink);text-shadow:none}
 body.dark main.home .tiles.home-banners .home-banner-name{color:#fff;text-shadow:0 2px 7px rgba(0,0,0,.45)}
 
-/* v157: Ali's new lantern/mosque Qaida & Quran buttons (name plate blank in
-   picture, dynamic Urdu/English name overlaid in plate) + golden jali frame
-   on hero banner and long strips site-wide. Jali sits behind writing
-   (children z-index above), centre transparent, so text/design not hidden. */
-main.home .tiles.home-banners .tile.home-banner{position:relative;overflow:hidden;border-radius:18px;background:transparent!important;box-shadow:0 10px 24px rgba(4,18,26,.28)!important;padding:0!important}
-main.home .tiles.home-banners .home-banner img{width:100%;height:auto;aspect-ratio:640/510;object-fit:fill;border-radius:18px}
-main.home .tiles.home-banners .home-banner-name{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);width:64%;padding:0;margin:0;color:#fff!important;text-align:center;white-space:nowrap;text-shadow:0 2px 7px rgba(0,0,0,.55);z-index:2;pointer-events:none}
-html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.95rem,7.2cqw,1.45rem);line-height:1.75}
-html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.82rem,6.2cqw,1.25rem);line-height:1.3}
-main.home .hero,.nextprayer,.streakcard,.remindcard,.historycard,.resumecard,.verse-hero,.ib-teacher,.teacherstrip,.calhero,.evhero,.duashero,.learnhead,.progresshero,.prayerbox,.fp-banner,.prayerstrip{position:relative}
-main.home .hero::before,.nextprayer::before,.streakcard::before,.remindcard::before,.historycard::before,.resumecard::before,.verse-hero::before,.ib-teacher::before,.teacherstrip::before,.calhero::before,.evhero::before,.duashero::before,.learnhead::before,.progresshero::before,.prayerbox::before,.fp-banner::before,.prayerstrip::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:url("assets/art/jali-frame.png?v=158") center/100% 100% no-repeat;opacity:.96}
-main.home .hero>*{z-index:2}
-.nextprayer>*,.streakcard>*,.remindcard>*,.historycard>*,.resumecard>*,.verse-hero>*,.ib-teacher>*,.teacherstrip>*,.calhero>*,.evhero>*,.duashero>*,.learnhead>*,.progresshero>*,.prayerbox>*,.fp-banner>*,.prayerstrip>*{position:relative;z-index:2}
+/* v159: all jali/golden-line frames removed at Ali's direction; previous design restored, Quran/Qaida button background kept. */
 
-/* v158: no white behind buttons/jali; website colour shows through */
-main.home .tiles.home-banners .tile.home-banner,main.home .tiles.home-banners .home-banner img{background-color:transparent!important}
+/* v160: Qaida/Quran buttons keep Ali's mosque-arch background, jali removed
+   from the buttons too; live name centred in the plaque (Urdu/English). */
+main.home .tiles.home-banners .tile.home-banner{position:relative;display:block;padding:0!important;background:transparent!important;box-shadow:none!important;container-type:inline-size}
+main.home .tiles.home-banners .home-banner img{display:block;width:100%;height:auto;aspect-ratio:864/654;object-fit:cover;border-radius:18px}
+main.home .tiles.home-banners .home-banner-name{position:absolute;left:50%;top:91%;transform:translate(-50%,-50%);width:92%;padding:0;margin:0;color:#fff!important;text-align:center;white-space:nowrap;text-shadow:0 2px 7px rgba(0,0,0,.5);pointer-events:none;z-index:2}
+html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:11cqw;line-height:1.9}
+html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:8.6cqw;line-height:1.25}
+/* v161: Ali's two new wide mosque pictures adjusted small to the home
+   button size, whole picture visible (no crop), equal side by side;
+   live name below on the website colour, Urdu/English by language. */
+main.home .tiles.home-banners .tile.home-banner{position:relative;display:block;padding:0!important;background:transparent!important;box-shadow:none!important;container-type:inline-size;overflow:visible}
+main.home .tiles.home-banners .home-banner img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:center;border-radius:18px}
+main.home .tiles.home-banners .home-banner-name{position:static;transform:none;display:block;width:100%;padding:4px 4px 8px;margin:0;color:var(--ink)!important;text-align:center;white-space:nowrap;text-shadow:none;pointer-events:none}
+body.dark main.home .tiles.home-banners .home-banner-name{color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.45)}
+html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(1.05rem,10cqw,1.6rem);line-height:1.9}
+html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.95rem,8.2cqw,1.35rem);line-height:1.3}
