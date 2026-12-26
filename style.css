@@ -2548,3 +2548,62 @@ body.dark[data-color="slate"]{--cream:#10161D;--ink:#EFF4F8;--mut:#AFC0CF;--card
 .colorrow .sw{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid var(--gold)}
 .colorrow .ck{margin-inline-start:auto;color:var(--teal);font-size:1.15rem}
 body.dark .colorrow .ck{color:var(--glow)}
+
+/* v135 theme audit (Ali): every card/panel follows chosen color.
+   Semantic colors stay: correct=green, wrong=red, gold accents, chosen tasbih bg, pictures. */
+.card,body.dark .card,.historycard,body.dark .historycard,.streakcard,.remindcard,.teacher,body.dark .teacher,.tile,body.dark .tile,main.home .tile,.surah,body.dark .surah,.rcard,.progresshero,.resumecard,.qoverall,.qstat,.qcard,.qcert,.qtile,.scriptcard,.searchitem,.learncard,main.learn-screen .learncard,body.dark main.learn-screen .learncard,.tipcard,body.dark .tipcard,.scanbox,.resultSheet .scanbox,.sheet,body.dark .sheet,.sheet.resultSheet,.sheet.langSheet,nav.bottom,body.dark nav.bottom,body:not(.dark) nav.bottom{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 92%,var(--glow) 8%),var(--card) 58%,color-mix(in srgb,var(--card) 90%,var(--gold) 10%));color:var(--ink);border-color:var(--line)}
+.histpills>span,body.dark .histpills>span{background:color-mix(in srgb,var(--panel) 72%,transparent);color:var(--ink)}
+body:not(.dark) .histpills>span{background:color-mix(in srgb,var(--teal) 12%,var(--card))}
+.streakpill{background:color-mix(in srgb,var(--glow) 18%,transparent);color:var(--teal)}
+body.dark .streakpill,.streakday.done i,body.dark .streakcell.today em{color:var(--glow)}
+.streakday i{border-color:color-mix(in srgb,var(--teal) 38%,transparent);color:color-mix(in srgb,var(--teal) 55%,transparent)}
+body.dark .streakday i{border-color:color-mix(in srgb,var(--glow) 42%,transparent);color:color-mix(in srgb,var(--mut) 80%,transparent)}
+.chip,.pill,.btn.ghost,body:not(.dark) .btn.ghost,.favbtn,body:not(.dark) .favbtn,.search,input,select,textarea,.lbox,body:not(.dark) .lbox,.qchip,body.dark .qchip,.evtab,.rtab,.scriptsel,.ricon,.colorrow,.langrow,.backbtn,.pointpill,.attemptpill,.infobtn,.resultpill,.langpill,.myvoicepill,body.dark .myvoicepill,.ayatnav button,body.dark .ayatnav button,.surahnav,body.dark .surahnav,.qfix,.qstart,.speakerbtn,main.learn-screen .speakerbtn,body.dark main.learn-screen .speakerbtn,.failspeaker,.qiblapill,.qiblacard .qiblapill{background:var(--card);color:var(--ink);border-color:var(--line)}
+.chip.on,.qchip.sel,.evtab.on,.rtab.on{background:linear-gradient(145deg,var(--glow),var(--teal));color:#fff;border-color:var(--gold)}
+.btn{background:linear-gradient(90deg,var(--glow),var(--teal));border-color:var(--glow);color:#fff}
+body:not(.dark) .arch-speaker{background:linear-gradient(90deg,var(--glow),var(--teal))!important}
+.choice,.qaida-screen .choice,body.dark .qaida-screen .choice{background:var(--card);color:var(--ink);border-color:var(--line)}
+.choice.sel,.qaida-screen .choice.sel,body.dark .qaida-screen .choice.sel{background:color-mix(in srgb,var(--glow) 16%,var(--card));border-color:var(--teal)}
+main.learn-screen{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 14%,var(--cream)),var(--cream) 48%);color:var(--ink)}
+body.dark main.learn-screen{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 12%,var(--navy)),var(--navy) 58%);color:var(--ink)}
+.recbar,body.dark .recbar,.myvoicebar.show,.recbtns .btn,body.dark .recbtns .btn,.resultSheet .row .btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.resultSheet .row .btn:not(.ghost),.mvplay,.mvclose{background:var(--teal);color:#fff}
+.mvwave i{background:color-mix(in srgb,var(--glow) 38%,transparent)}.mvwave i.played{background:var(--teal)}
+.recwave i{background:var(--teal)}
+.qresume,.qnav.next{background:linear-gradient(135deg,var(--teal),var(--panel));color:#fff}
+.qnav.prev{background:color-mix(in srgb,var(--glow) 16%,var(--card));color:var(--ink)}
+body.dark .qoverall,body.dark .qstat,body.dark .qcard,body.dark .qcert,body.dark .qtile{color:var(--ink)}
+.qnum,body.dark .qnum,.qnum b,body.dark .qnum b{background:var(--card);color:var(--ink)}
+.surahbanner,body.dark .surahbanner{background:linear-gradient(145deg,color-mix(in srgb,var(--glow) 20%,var(--card)),color-mix(in srgb,var(--teal) 16%,var(--card)));color:var(--ink)}
+.juzbanner{background:linear-gradient(145deg,var(--teal),var(--panel));color:#fff}
+body.dark .mushafpage{background:linear-gradient(180deg,var(--panel),var(--navy));color:var(--ink)}
+.fullplayer,body.dark .fullplayer{background:var(--cream);color:var(--ink)}
+body.dark .fullplayer{background:var(--navy)}
+.fp-body .fp-ayahcard,body.dark .fp-body .fp-ayahcard,.fp-ayahcard,body.dark .fp-ayahcard{background:var(--card);color:var(--ink)}
+.fp-body .fp-times,.fp-body .fp-controls,body.dark .fp-body .fp-times,body.dark .fp-body .fp-controls,.fp-body .fp-surah,.fp-body .fp-qari,body.dark .fp-body .fp-surah,body.dark .fp-body .fp-qari{background:var(--card);color:var(--ink)}
+.fp-body .fp-select,.fp-select,.fp-ref{background:color-mix(in srgb,var(--glow) 16%,var(--card));color:var(--ink)}
+.fp-controls .fp-play{background:var(--teal);color:#fff;box-shadow:0 12px 26px color-mix(in srgb,var(--teal) 38%,transparent)}
+.fp-controls button.on,.fp-controls button.fav{color:var(--teal);background:color-mix(in srgb,var(--glow) 16%,var(--card))}
+body:not(.dark) .fp-banner,body:not(.dark) main.home .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 38%,#fff),color-mix(in srgb,var(--glow) 14%,#fff))}
+.ibgrid .ib,body:not(.dark) .ibgrid .ib{background:var(--panel);color:#fff}
+.ibgrid .ibart{background:radial-gradient(170px 100px at 50% 42%,color-mix(in srgb,var(--glow) 34%,transparent),transparent 72%),linear-gradient(165deg,var(--panel),var(--navy))}
+.ibadaat-page .psrow>div{background:color-mix(in srgb,var(--navy) 82%,transparent);border-color:color-mix(in srgb,var(--glow) 65%,transparent)}
+.ibadaat-page .psrow>div.next{background:color-mix(in srgb,var(--teal) 88%,transparent)}
+.ibadaat-page .psnext{background:color-mix(in srgb,var(--navy) 80%,transparent)}
+.verse-hero .verse-in{background:color-mix(in srgb,var(--navy) 82%,transparent);color:#fff}
+body:not(.dark) .verse-hero .verse-in{background:color-mix(in srgb,#fff 88%,var(--glow) 12%);color:var(--ink)}
+.verse-hero .verse-learn{background:var(--teal)}
+.qiblacard input{background:color-mix(in srgb,#fff 94%,var(--glow) 6%);color:#123}
+.placepic,.placebadge{background:var(--panel)!important}
+.placeno,.surah .placeno,.rcard .placeno,.jmed b{background:color-mix(in srgb,var(--navy) 88%,transparent)!important}
+#toast{background:var(--panel);color:#fff}
+.switch.on{background:var(--teal)}
+.rtoggle.on{background:var(--teal)}
+body:not(.dark) .introgrid span{background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)}
+body:not(.dark) .miccard .btn.ghost{background:var(--card)!important;color:var(--teal)!important}
+.miniring>div,body.dark .miniring>div,.resumering::before,.streakday i::before{background:var(--card)}
+.dial,body.dark .dial{background:radial-gradient(circle,var(--card) 55%,color-mix(in srgb,var(--glow) 22%,transparent))}
+.verse-hero{background-color:var(--navy)!important;background-image:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--navy) 90%,transparent) 88%),url("assets/art/banner-night.webp")!important}
+body:not(.dark) .verse-hero{background-color:var(--cream)!important;background-image:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--cream) 92%,transparent) 88%),url("assets/art/banner-day.webp")!important;color:var(--ink)}
+.ib-teacher,.calhero{background-image:linear-gradient(90deg,color-mix(in srgb,var(--navy) 72%,transparent),color-mix(in srgb,var(--navy) 38%,transparent)),url("assets/art/banner-night.webp")}
+body:not(.dark) .ib-teacher,body:not(.dark) .calhero{background-image:linear-gradient(90deg,color-mix(in srgb,#fff 82%,var(--glow) 18%),color-mix(in srgb,#fff 58%,var(--glow) 14%)),url("assets/art/banner-day.webp");color:var(--ink)}
