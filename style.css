@@ -2648,3 +2648,25 @@ html[lang="ur"] nav.bottom button{min-height:66px;gap:0;padding-block:4px}
 html[lang="ur"] nav.bottom .navlabel{line-height:1.95;padding-block:.08em}
 html[lang="ur"] .tile h3,html[lang="ur"] .surah b,html[lang="ur"] .evcardtxt b,html[lang="ur"] .duacat b,html[lang="ur"] .duasub b{line-height:2;padding-block:.12em}
 html[lang="ur"] .psrow b{line-height:1.95}
+
+/* v141 Quran page exactly like Ali Muzzammil white page: gold patterned sides, ornate teal top corners, page arch, surah plaque; colors follow theme. Ibadaat ayah up. */
+.mushafpage{position:relative;overflow:hidden;border-radius:6px;padding:158px 30px 34px;background:linear-gradient(180deg,#fff,#fffdf6);color:#17302A;border:14px solid transparent;border-image:repeating-linear-gradient(45deg,var(--gold) 0 6px,#8a5a12 6px 8px,#f3d98b 8px 14px) 14;outline:2px solid var(--panel);outline-offset:-16px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+body.dark .mushafpage{background:linear-gradient(180deg,var(--card),var(--panel));color:var(--ink)}
+.mushafpage::before{content:"";position:absolute;inset:0 0 auto;height:148px;background:
+ radial-gradient(circle 34px at 42px 48px,color-mix(in srgb,var(--glow) 85%,#fff) 0 12px,var(--gold) 13px 17px,transparent 18px),
+ radial-gradient(circle 34px at calc(100% - 42px) 48px,color-mix(in srgb,var(--glow) 85%,#fff) 0 12px,var(--gold) 13px 17px,transparent 18px),
+ radial-gradient(circle 7px at 86px 30px,var(--glow) 0 5px,transparent 6px),radial-gradient(circle 7px at calc(100% - 86px) 30px,var(--glow) 0 5px,transparent 6px),
+ radial-gradient(circle 6px at 112px 66px,var(--gold) 0 4px,transparent 5px),radial-gradient(circle 6px at calc(100% - 112px) 66px,var(--gold) 0 4px,transparent 5px),
+ linear-gradient(180deg,var(--panel),var(--navy));clip-path:polygon(0 0,100% 0,100% 72%,88% 72%,82% 92%,72% 100%,28% 100%,18% 92%,12% 72%,0 72%);border-bottom:3px solid var(--gold);z-index:0}
+.mushafpage>*{position:relative;z-index:1}
+.mushafpage .corner{width:76px;height:110px;opacity:.9;color:var(--gold);z-index:1}
+.mushafpage .corner.tl{top:0;left:0}.mushafpage .corner.tr{top:0;right:0}.mushafpage .corner.bl{bottom:0;left:0}.mushafpage .corner.br{bottom:0;right:0}
+.mushafpage .pagepill{top:16px;background:linear-gradient(180deg,var(--teal),var(--panel));color:#fff;border:2px solid var(--gold);border-radius:999px 999px 14px 14px;padding:1px 22px;font-size:.86rem;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.mushafpage .surahbanner{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(62%,430px);min-height:64px;margin:0;padding:4px 18px;background:linear-gradient(180deg,var(--teal),var(--panel));color:#fff;border:3px double var(--gold);border-radius:999px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent),inset 0 0 0 2px rgba(255,255,255,.18);justify-content:center}
+.mushafpage .surahbanner h3{color:#fff;font-size:1.7rem;line-height:1.7;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mushafpage .surahbanner .orn{color:var(--gold);opacity:.95;max-width:54px}
+.mushafpage .juzbanner{margin-top:-34px}
+.mushafpage .bismillah{margin-top:-6px}
+@media(max-width:480px){.mushafpage{padding:150px 24px 30px;border-width:11px}.mushafpage::before{height:140px}.mushafpage .surahbanner{width:66%;top:52px;min-height:58px}.mushafpage .surahbanner h3{font-size:1.45rem}}
+.prayerayah .ps-in{padding-top:0;transform:translateY(-9px)}
+.prayer-ayah-ur{margin-top:0}
