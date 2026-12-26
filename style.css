@@ -2803,3 +2803,10 @@ main.home .tiles.home-banners{grid-template-columns:repeat(2,minmax(0,1fr));alig
 main.home .tiles.home-banners .tile.home-banner{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;height:100%;padding:0!important;margin:0;border:0}
 main.home .tiles.home-banners .home-banner img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:725/594;object-fit:fill;margin:0;padding:0}
 main.home .tiles.home-banners .home-banner-name{width:100%;padding:2px 4px 10px;margin:0}
+
+/* v156: home Qaida/Quran button background exactly the website colour — tile
+   fully transparent so the page background itself shows behind the pictures
+   and names, no lighter teal gradient. Name white at night, dark ink in day. */
+main.home .tiles.home-banners .tile.home-banner{background:transparent!important;box-shadow:none!important}
+main.home .tiles.home-banners .home-banner-name{color:var(--ink);text-shadow:none}
+body.dark main.home .tiles.home-banners .home-banner-name{color:#fff;text-shadow:0 2px 7px rgba(0,0,0,.45)}
