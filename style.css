@@ -2797,3 +2797,9 @@ main.home .tiles.home-banners .home-banner-name{position:static;transform:none;d
 html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(1.05rem,5.2cqw,1.5rem);line-height:1.9}
 html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.95rem,4.4cqw,1.3rem);line-height:1.3}
 @media(min-width:701px){main.home .tiles.home-banners{grid-template-columns:1fr 1fr;gap:16px}}
+
+/* v155: home Qaida/Quran pictures fill their tiles edge to edge, both equal. */
+main.home .tiles.home-banners{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%}
+main.home .tiles.home-banners .tile.home-banner{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;height:100%;padding:0!important;margin:0;border:0}
+main.home .tiles.home-banners .home-banner img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:725/594;object-fit:fill;margin:0;padding:0}
+main.home .tiles.home-banners .home-banner-name{width:100%;padding:2px 4px 10px;margin:0}
