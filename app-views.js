@@ -385,7 +385,11 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
      inner+=`<span class="ayah" ${x._sn===n?`id="ay-${x.verse_number}"`:""} role="button" aria-label="${S.lang==="ur"?"آیت":"Ayah"} ${x.verse_number}" onclick="Player.play(${x._sn},${x.verse_number})${x._sn===n?`;Views.highlight(${x.verse_number})`:""}">${this.ayahText(x)}</span> `;
     });close();
     const own=ays.filter(x=>x._sn===n);
-    return `<div class="mushaf mushafpage"><div class="frame-top"><img src="assets/art/mushaf-frame-top.webp?v=142" alt="" aria-hidden="true"><div class="frame-page">${S.lang==="ur"?"صفحہ":"Page"} <span class="num">${p}</span></div><div class="frame-surah">${s[2]}</div></div><div class="frame-side frame-left" aria-hidden="true"></div><div class="frame-side frame-right" aria-hidden="true"></div><img class="frame-bottom" src="assets/art/mushaf-frame-bottom.webp?v=142" alt="" aria-hidden="true"><div class="frame-spacer" aria-hidden="true"></div>
+    const urNum=x=>String(x).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+    const startsHere=ays.some(x=>x.verse_number===1);
+    let curJuz=1;this.juzzData().forEach(j=>{if(j.start[0]<n||(j.start[0]===n&&j.start[1]<=ays[0].verse_number))curJuz=j.no});
+    const plaque=startsHere?s[2]:juzNames[curJuz-1];
+    return `<div class="mushaf mushafpage${own.length<=5?" shortpage":""}"><div class="frame-top"><img src="assets/art/mushaf-frame-top.webp?v=143" alt="" aria-hidden="true"><div class="frame-page">صفحہ ${urNum(p)}</div><div class="frame-surah${startsHere?"":" juzplaque"}">${plaque}</div></div><div class="frame-side frame-left" aria-hidden="true"></div><div class="frame-side frame-right" aria-hidden="true"></div><img class="frame-bottom" src="assets/art/mushaf-frame-bottom.webp?v=143" alt="" aria-hidden="true"><div class="frame-spacer" aria-hidden="true"></div>
     ${inner}
     ${S.transOn&&tr.length&&own.length?`<div class="translines pagetrans">${own.map(x=>trMap[x.verse_number]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}">${ayahEnd(x.verse_number)} ${esc(trMap[x.verse_number])}</p>`:"").join("")}</div>`:""}
     </div>`}).join("");
