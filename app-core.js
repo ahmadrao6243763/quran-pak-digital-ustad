@@ -148,7 +148,7 @@ function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/ba
    buttons (qaida/quran tiles, ibadaat tiles, home/book/play/mic/listen/
    calendar icons). Already-cut icon files in that zip (25-29) are NOT
    used. Pictures are never cropped: CSS object-fit:contain. */
-function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mosque",qibla:"kaaba",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return `<img class="artimg btnimg" src="assets/art/${m[name]||name}.webp" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mosque",qibla:"kaaba",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return `<img class="artimg btnimg" src="assets/art/${m[name]||name}.webp${name==="quran"?"?v=151":""}" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 function bookOpen(){return btnImg("qaida")}
 function bookClosed(){return btnImg("quran")}
 function artTile(kind){const m={prayer:"prayer",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return m[kind]?btnImg(m[kind]):artImg("teacher")}

@@ -2749,3 +2749,27 @@ body.dark .mushafpage{background:linear-gradient(180deg,var(--panel),var(--navy)
 .mushafpage .frame-page{top:18.36cqw;font-size:3.3cqw}
 .mushafpage .frame-surah{top:25.4cqw;font-size:5.6cqw}
 .mushafpage .frame-juz,.mushafpage .frame-page,.mushafpage .frame-surah{font-family:"Noto Naskh Arabic",serif}
+
+/* v148: front Qaida/Quran tiles full one colour like reference — picture big edge-to-edge, writing on same deep colour, no half-white (day and night, theme-tinted). */
+main.home .tiles .tile,body.dark main.home .tiles .tile,body:not(.dark) main.home .tiles .tile{grid-template-rows:122px auto;padding:0;overflow:hidden;border-radius:18px;background:linear-gradient(165deg,color-mix(in srgb,var(--teal) 42%,#062a30),#062a30 62%,color-mix(in srgb,var(--panel) 75%,#041e24));border:1.5px solid rgba(212,169,78,.75);box-shadow:0 12px 28px rgba(4,18,26,.35);color:#FFF3D6}
+main.home .tiles .tile-pic{height:122px;border-radius:0}
+main.home .tiles .tile-pic img{height:122px!important;max-height:122px!important;object-fit:cover!important;object-position:center 42%!important}
+main.home .tiles .tile-txt{padding:4px 6px 10px;background:transparent}
+main.home .tiles .tile-txt h3,body:not(.dark) main.home .tiles .tile-txt h3{color:#FFF3D6}
+@media(max-width:390px){main.home .tiles .tile{grid-template-rows:108px auto}main.home .tiles .tile-pic,main.home .tiles .tile-pic img{height:108px!important;max-height:108px!important}}
+@media(min-width:701px){main.home .tiles .tile{grid-template-rows:210px auto}main.home .tiles .tile-pic,main.home .tiles .tile-pic img{height:210px!important;max-height:210px!important}}
+/* v150-v151: Ali's bordered Qaida/Quran banner buttons — whole original border/ornaments
+   shown with object-fit:contain at the picture's exact 1200x468 ratio, so no edge
+   is cut in English or Urdu. Baked Urdu name blanked in the plaque; the name is
+   live text, Urdu in Urdu and English in English, centred in the same plaque.
+   Background follows the selected website colour: theme gradient behind the
+   transparent corners + var(--banner-filter) hue on the picture itself. */
+main.home .tiles.home-banners{grid-template-columns:1fr;gap:12px;margin:12px 0}
+main.home .tiles.home-banners .tile.home-banner{position:relative;display:block;width:100%;aspect-ratio:1200/468;min-height:0;height:auto;padding:0;margin:0;overflow:visible;border:0;border-radius:18px;background:linear-gradient(145deg,var(--teal),var(--panel) 62%,var(--navy));box-shadow:0 12px 28px rgba(4,18,26,.28);container-type:inline-size;cursor:pointer}
+main.home .tiles.home-banners .home-banner img{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;border-radius:18px;filter:var(--banner-filter);pointer-events:none}
+main.home .tiles.home-banners .home-banner-name{position:absolute;left:69.5%;width:41%;transform:translate(-50%,-50%);z-index:1;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 2px 7px rgba(0,0,0,.5);pointer-events:none}
+main.home .tiles.home-banners .qaida-banner .home-banner-name{top:49.2%}
+main.home .tiles.home-banners .quran-banner .home-banner-name{top:53.9%}
+html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;font-size:6.9cqw;font-weight:700;line-height:1.9}
+html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-family:Poppins,Inter,sans-serif;font-size:4.7cqw;font-weight:700;line-height:1.25;letter-spacing:.01em}
+@media(min-width:701px){main.home .tiles.home-banners{grid-template-columns:1fr 1fr;gap:16px}}
