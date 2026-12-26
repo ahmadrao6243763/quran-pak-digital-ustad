@@ -382,9 +382,9 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   }
  }
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
- if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaMid=S.qaidaMid||{};if(ok){if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];delete S.qaidaMid[k]}else if(sc>0){S.qaidaMid[k]=1;S.qaidaWrong[k]=1}else{S.qaidaWrong[k]=1;delete S.qaidaMid[k]}save()}
- else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(ok){if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id]}else{S.duaWrong[cur.id]=1}S.duaLast=[cur.ci,cur.si,cur.pos];save()}
- else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
+ if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaMid=S.qaidaMid||{};if(ok){if(!S.qaidaDone[k])addPoints(2);else addDaily(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];delete S.qaidaMid[k]}else if(sc>0){S.qaidaMid[k]=1;S.qaidaWrong[k]=1}else{S.qaidaWrong[k]=1;delete S.qaidaMid[k]}save()}
+ else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(ok){if(!S.duaDone[cur.id])addPoints(3);else addDaily(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id]}else{S.duaWrong[cur.id]=1}S.duaLast=[cur.ci,cur.si,cur.pos];save()}
+ else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);else addDaily(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
  const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`:`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const segVoices=cur.kind==="quran"&&this.parts[cur.keyBase]&&this.parts[cur.keyBase].voices?this.parts[cur.keyBase].voices:[];

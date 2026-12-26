@@ -97,12 +97,12 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
  ${this.homeCards()}
  <button class="btn gold big installBtn" onclick="installApp()">${icon("download")}${S.lang==="ur"?"موبائل پر ایپ لگائیں":"Install app on mobile"}</button></main>`},
 homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
- const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const k=d.toISOString().slice(0,10);const active=(S.history[k]||0)>0;const today=d.toDateString()===now.toDateString();
-  return `<span class="streakday ${active?"active":""} ${today?"today":""}"><i>${today?"✦":active?"●":"·"}</i><em>${ur?["پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ","اتوار"][i]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</em></span>`}).join("");
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const k=dayKey(d);const pc=dayPct(k);const done=pc>=100;const today=d.toDateString()===now.toDateString();
+  return `<span class="streakday ${done?"active done":""} ${today?"today":""}" title="${pc}%"><i style="--p:${pc}"><b>${done?"✦":today?"●":"·"}</b></i><em>${ur?["پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ","اتوار"][i]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</em></span>`}).join("");const todayPc=dayPct(dayKey(now));
  const correct=Object.keys(S.qaidaDone).length+Object.keys(S.quranDone).length+Object.keys(S.duaDone||{}).length;
  const wrong=Object.keys(S.qaidaWrong).length+Object.keys(S.quranWrong).length+Object.keys(S.duaWrong||{}).length;
  const attempts=correct+wrong;const daysActive=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).length;
- return `<div class="card streakcard" onclick="go('learn','streak',0)" role="button"><div class="row"><h3 class="grow">${ur?"میرا سلسلہ":"My Streak"}</h3><span class="streakpill"><span class="num">${S.streak||0}</span> ${ur?"دن":"Day"}</span><span class="chev">›</span></div><div class="streakweek" dir="ltr">${days}</div></div>
+ return `<div class="card streakcard" onclick="go('learn','streak',0)" role="button"><div class="row"><h3 class="grow">${ur?"میرا سلسلہ":"My Streak"}</h3><span class="streakpill"><span class="num">${S.streak||0}</span> ${ur?"دن":"Day"}</span><span class="chev">›</span></div><div class="streakweek" dir="ltr">${days}</div><div class="mut small streakgoal">${ur?"آج کا حصہ":"Today's portion"}: <span class="num">${todayPc}%</span> ${todayPc>=100?(ur?"✓ مکمل":"✓ complete"):(ur?"— 5 آیات کے برابر پڑھنے سے دائرہ بھرے گا":"— fills as you complete 5 ayat worth")}</div></div>
  <div class="card remindcard" onclick="go('learn','reminder')" role="button"><span class="bellicon">${icon("bell")}</span><div class="grow"><h3>${ur?"روزانہ یاد دہانی":"Daily Reminders"}</h3><p class="mut">${ur?"اپنے دن کے مطابق یاد دہانی مقرر کریں۔":"Set reminders that suit your day."} <span class="num" dir="ltr">${S.reminder||"07:00"}</span> · ${S.notif&&S.notif.daily?(ur?"چالو":"On"):(ur?"بند":"Off")}</p></div><span class="chev">›</span></div>
  <div class="card historycard" onclick="go('progress')" role="button"><div class="row"><h3 class="grow">${ur?"سیکھنے کی تاریخ":"Learning History"}</h3><span class="histpills"><span title="${ur?"درست":"Correct"}"><i class="dot g"></i><b class="num">${correct}</b></span><span title="${ur?"غلط":"Wrong"}"><i class="dot o"></i><b class="num">${wrong}</b></span><span title="${ur?"پوائنٹس":"Points"}"><i class="dot r"></i><b class="num">${S.points||0}</b></span></span></div>
  <div class="histnums"><div><b class="num">${daysActive}</b><span>${ur?"فعال دن":"Days Active"}</span></div><div><b class="num">${attempts}</b><span>${ur?"کل کوششیں":"Total Attempts"}</span></div></div></div>`},
@@ -116,7 +116,7 @@ resumeCards(){const ur=S.lang==="ur";let h="",h2="";
   if(S.duaLast){const c=DUA_CATS[S.duaLast[0]],sb=c&&c[3][S.duaLast[1]];if(sb)h2+=`<div class="card row resumecard" onclick="go('learn','duaPractice',[${S.duaLast[0]},${S.duaLast[1]},${S.duaLast[2]}])" role="button"><span class="resumering" style="--p:${duaPct()}"><b class="num pct">${duaPct()}%</b></span><div class="grow"><b>${esc(ur?sb[1]:sb[0])}</b><div class="mut small">${ur?"دعائیں":"Duas"} · <span class="num" dir="ltr">${S.duaLast[2]+1}/${sb[2].length}</span></div></div><span class="chev">›</span></div>`}
  return `<h3 class="sechead">${t("resume")}</h3>${h}${this.duaProgressCard()}${h2}`},
  streakScreen(off){const ur=S.lang==="ur";off=+off||0;
-  const active=Object.keys(S.history).filter(k=>(S.history[k]||0)>0).sort();
+  const active=[...new Set([...Object.keys(S.history||{}),...Object.keys(S.dayProg||{})])].filter(k=>dayPct(k)>=100).sort();
   let longest=0,run=0,prev=null;
   for(const k of active){const d=new Date(k+"T12:00:00");run=(prev&&d-prev===864e5)?run+1:1;longest=Math.max(longest,run);prev=d}
   longest=Math.max(longest,S.streak||0);
@@ -127,8 +127,8 @@ resumeCards(){const ur=S.lang==="ur";let h="",h2="";
   const monthName=base.toLocaleDateString(ur?"ur-PK":"en-GB",{month:"long",year:"numeric"});
   let cells="";for(let i=0;i<first;i++)cells+=`<span class="streakcell blank"></span>`;
   for(let d=1;d<=dim;d++){const dt=new Date(y,m,d);const k=dt.getFullYear()+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-   const isToday=dt.toDateString()===now.toDateString(),marked=(S.history[k]||0)>0,missed=dt<new Date(now.getFullYear(),now.getMonth(),now.getDate())&&!marked;
-   cells+=`<span class="streakcell ${marked?"marked":""} ${missed?"missed":""} ${isToday?"today":""}"><i>${marked?"✦":missed?"×":""}</i><em class="num">${d}</em></span>`}
+   const isToday=dt.toDateString()===now.toDateString(),pc=dayPct(k),marked=pc>=100,missed=dt<new Date(now.getFullYear(),now.getMonth(),now.getDate())&&!marked;
+   cells+=`<span class="streakcell ${marked?"marked":""} ${missed?"missed":""} ${isToday?"today":""}"><i>${marked?"✦":pc>0?pc+"%":missed?"×":""}</i><em class="num">${d}</em></span>`}
   const wd=ur?["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"]:["S","M","T","W","T","F","S"];
   return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button><h2 class="grow">${ur?"سیکھنے کا سلسلہ":"Learning Streak"}</h2></div>
   <div class="grid2"><div class="card streakstat"><div class="mut small">${ur?"سب سے لمبا سلسلہ":"Longest Streak"}</div><b class="num">✦ ${String(longest).padStart(2,"0")}</b><span>${ur?"دن":"Days"}</span></div>

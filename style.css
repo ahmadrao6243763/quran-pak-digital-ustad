@@ -2515,3 +2515,11 @@ body.dark .avatar:has(>.icon),body.dark .bellicon{background:radial-gradient(cir
 .quran-screen .ayahword.live-ok{color:#0e8a3c;background:rgba(53,199,89,.28);box-shadow:0 0 0 2px rgba(53,199,89,.55);border-radius:8px}
 body.dark .quran-screen .ayahword.live-ok{color:#2ee06f;background:rgba(46,224,111,.20)}
 .liveinfo{text-align:center;font-weight:700;color:#159947;padding:6px 4px 0}
+
+.streakday i{position:relative;background:conic-gradient(var(--glow) calc(var(--p,0)*1%),rgba(14,124,134,.15) 0);border-color:rgba(14,124,134,.25)}
+.streakday i::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
+.streakday i b{position:relative;font-weight:400}
+.streakday.done i{background:conic-gradient(var(--glow) 100%,var(--glow) 0);color:#0E7C86;box-shadow:0 0 12px rgba(25,184,201,.5)}
+body.dark .streakday.done i{color:#2BD9E8}
+.streakday.today i{border-width:2px}
+.streakgoal{margin-top:8px;text-align:center}
