@@ -2699,8 +2699,8 @@ body.dark .mushafpage{background:linear-gradient(180deg,var(--panel),var(--navy)
 .mushafpage .frame-page{position:absolute;top:28.9%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:3.6cqw;font-weight:700;line-height:1.6;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .mushafpage .frame-surah{position:absolute;top:50.5%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:6.2cqw;font-weight:700;line-height:1.7;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .mushafpage .frame-side{position:absolute;top:42.97cqw;bottom:4.88cqw;width:6.25cqw;z-index:3;pointer-events:none;background-size:100% auto;background-repeat:repeat-y;filter:var(--banner-filter)}
-.mushafpage .frame-left{left:0;background-image:url("assets/art/mushaf-frame-left.webp?v=143")}
-.mushafpage .frame-right{right:0;background-image:url("assets/art/mushaf-frame-right.webp?v=143")}
+.mushafpage .frame-left{left:0;background-image:url("assets/art/mushaf-frame-left.webp?v=144")}
+.mushafpage .frame-right{right:0;background-image:url("assets/art/mushaf-frame-right.webp?v=144")}
 .mushafpage .frame-bottom{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;z-index:3;pointer-events:none;filter:var(--banner-filter)}
 .mushafpage .frame-spacer{aspect-ratio:1024/302}
 .mushafpage .juzbanner{margin-top:0}
@@ -2714,3 +2714,11 @@ body.dark .mushafpage{background:linear-gradient(180deg,var(--panel),var(--navy)
 .mushafpage.shortpage{padding-bottom:6cqw}
 .mushafpage .frame-surah.juzplaque{font-size:4.6cqw}
 #mushafBox{padding-bottom:96px}
+
+/* v144: mushaf frame exact geometry — top/bottom images are 1024px wide, side strips are the outer 64px of the same picture, so at 100cqw page width each side strip is exactly 64/1024 = 6.25cqw (v143 widened it to 7.1cqw, shifting its gold lines out of line with the top frame). Top image is 440px tall = 42.96875cqw, bottom 50px = 4.8828125cqw; side strips start/end exactly there (hairline overlap only) so outer and inner gold lines continue straight with no step. */
+.mushafpage .frame-top,.mushafpage .frame-bottom{left:0;right:0;width:100%;margin:0;padding:0;box-sizing:border-box}
+.mushafpage .frame-top img,.mushafpage .frame-bottom{display:block;width:100%;height:auto;margin:0;padding:0}
+.mushafpage .frame-side{width:6.25cqw;top:42.95cqw;bottom:4.86cqw;background-size:100% auto;background-repeat:repeat-y}
+.mushafpage .frame-left{left:0;right:auto}
+.mushafpage .frame-right{right:0;left:auto}
+.mushafpage{container-type:inline-size}
