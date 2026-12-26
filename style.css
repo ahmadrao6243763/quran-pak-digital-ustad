@@ -2773,3 +2773,27 @@ main.home .tiles.home-banners .quran-banner .home-banner-name{top:53.9%}
 html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;font-size:6.9cqw;font-weight:700;line-height:1.9}
 html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-family:Poppins,Inter,sans-serif;font-size:4.7cqw;font-weight:700;line-height:1.25;letter-spacing:.01em}
 @media(min-width:701px){main.home .tiles.home-banners{grid-template-columns:1fr 1fr;gap:16px}}
+
+/* v152: home banner buttons matched to the page background. Images cropped to
+   the gold border (pale shadow band removed, so no white line between the
+   buttons), corners transparent over a transparent button, and a theme tint
+   over the picture so both buttons sit in the selected website colour
+   (stronger at night, where the pale Qaida banner stood out). */
+main.home .tiles.home-banners .tile.home-banner{aspect-ratio:1192/448;overflow:hidden;background:transparent;border:0;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+main.home .tiles.home-banners .home-banner img{object-fit:cover;border-radius:18px}
+main.home .tiles.home-banners .home-banner::after{content:"";position:absolute;inset:0;border-radius:18px;background:color-mix(in srgb,var(--teal) 16%,transparent);pointer-events:none;z-index:1}
+body.dark main.home .tiles.home-banners .home-banner::after{background:color-mix(in srgb,var(--navy) 42%,transparent)}
+main.home .tiles.home-banners .home-banner-name{left:69.6%;z-index:2}
+main.home .tiles.home-banners .qaida-banner .home-banner-name{top:50.9%}
+main.home .tiles.home-banners .quran-banner .home-banner-name{top:55.8%}
+body.dark main.home .tiles.home-banners .qaida-banner::after{background:color-mix(in srgb,var(--navy) 58%,transparent)}
+
+/* v154: Ali's square Qaida/Quran button pictures side by side; white background removed (transparent) so website theme colour shows behind, design/frame unchanged; name below picture in white on website colour. */
+main.home .tiles.home-banners{grid-template-columns:1fr 1fr;gap:12px}
+main.home .tiles.home-banners .tile.home-banner{aspect-ratio:auto;overflow:hidden;background:linear-gradient(160deg,var(--teal),var(--navy) 85%);border-radius:18px;padding:0 0 10px}
+main.home .tiles.home-banners .home-banner::after{content:none}
+main.home .tiles.home-banners .home-banner img{position:static;width:100%;height:auto;aspect-ratio:725/594;object-fit:contain;border-radius:0;filter:none}
+main.home .tiles.home-banners .home-banner-name{position:static;transform:none;display:block;width:auto;left:auto;top:auto;margin-top:2px;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 2px 7px rgba(0,0,0,.45)}
+html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(1.05rem,5.2cqw,1.5rem);line-height:1.9}
+html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.95rem,4.4cqw,1.3rem);line-height:1.3}
+@media(min-width:701px){main.home .tiles.home-banners{grid-template-columns:1fr 1fr;gap:16px}}
