@@ -2829,3 +2829,18 @@ main.home .tiles.home-banners .home-banner-name{position:static;transform:none;d
 body.dark main.home .tiles.home-banners .home-banner-name{color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.45)}
 html[lang="ur"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(1.05rem,10cqw,1.6rem);line-height:1.9}
 html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(.95rem,8.2cqw,1.35rem);line-height:1.3}
+
+/* v162 Qibla: buttons below the picture (not on it); compass smaller and
+   lower inside the picture so that at the correct 260° heading the Kaaba
+   mark on the needle sits exactly over the original Kaaba in Ali's Makkah
+   picture (centre, ~57.5% down the photo). Picture box aspect 3/5 with
+   cover/center 38% puts the photo Kaaba at ~59% of the box height; the
+   compass (72% wide) top at 56% puts its top Kaaba mark (22/300 down the
+   dial) on that same point. Controls sit in a plain panel under the photo. */
+.qiblacard{padding:0!important;background-image:none!important;background:var(--card)!important;overflow:hidden}
+.qiblapic{position:relative;aspect-ratio:3/5;max-height:640px;width:100%;margin:0 auto;background-image:linear-gradient(180deg,rgba(3,20,38,.62) 0%,rgba(3,20,38,.18) 26%,rgba(3,20,38,0) 45%,rgba(3,20,38,.35) 100%),url("assets/art/qibla-makkah.webp");background-size:100% 100%,cover;background-position:center,center 38%;background-repeat:no-repeat;padding:16px 14px 0;box-sizing:border-box}
+.qiblapic .dial.qclock{position:absolute;left:50%;top:56%;transform:translateX(-50%);width:min(270px,72%);margin:0}
+.qiblacontrols{padding:14px 16px 18px;text-align:center}
+.qiblacontrols #qiblaMsg{color:var(--ink);font-weight:700;text-shadow:none;margin:0 0 12px}
+.qiblacard .qiblacontrols input{background:var(--card);color:var(--ink)}
+@media(min-width:700px){.qiblapic{max-width:420px}}
