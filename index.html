@@ -5,9 +5,51 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Poppins:wght@500;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=138">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body><div id="app"></div><div id="player"></div><div id="sheet"></div><div id="toast"></div>
-<script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous"></script><script src="quranlab-key.js?v=138"></script><script src="app-quranlab.js?v=138"></script><script src="app-core.js?v=138"></script><script src="app-verify.js?v=138"></script><script src="app-pay.js?v=138"></script><script src="app-practice.js?v=138"></script><script src="app-duas.js?v=138"></script><script src="app-views.js?v=138"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=138');App.init();</script>
+<link rel="stylesheet" href="style.css?v=140">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(rgba(4,20,32,.55),rgba(4,20,32,.82)),url('assets/art/hero-night.webp') center/cover no-repeat;font-family:'Noto Naskh Arabic',serif}
+#gate .card{width:min(420px,100%);text-align:center;color:#fff;background:rgba(6,32,48,.78);border:1px solid rgba(212,175,55,.75);border-radius:26px;padding:30px 24px 26px;box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+#gate img{width:92px;height:92px;object-fit:contain;border-radius:50%;border:2px solid #d4af37;background:rgba(255,255,255,.08)}
+#gate h1{font-family:'Noto Nastaliq Urdu',serif;font-size:30px;line-height:1.9;margin:8px 0 2px;color:#f5d67b}
+#gate p{margin:4px 0 18px;font-size:17px;color:#e8f3f5}
+#gate .row{display:flex;gap:8px;direction:ltr}
+#gate input[type=password],#gate input[type=text]{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid rgba(212,175,55,.7);background:rgba(255,255,255,.96);font-size:18px;text-align:center;outline:none}
+#gate .eye{padding:0 16px;border-radius:14px;border:1px solid rgba(212,175,55,.7);background:rgba(255,255,255,.12);color:#f5d67b;font-size:20px;cursor:pointer}
+#gate .enter{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#0e7c86,#0a4d68);color:#fff;font-size:20px;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#gate label{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:16px;cursor:pointer}
+#gate .err{min-height:26px;margin-top:8px;color:#ffb4a2;font-size:16px}
+#gate.shake .card{animation:gshake .35s}
+@keyframes gshake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+body.gated #app,body.gated #player,body.gated #sheet{visibility:hidden}
+</style>
+</head>
+<body><div id="gate" role="dialog" aria-label="پاسورڈ"><form class="card" id="gateForm">
+<img src="logo.webp" alt="">
+<h1>قرآن پاک ڈیجیٹل استاد</h1>
+<p>داخل ہونے کے لیے پاسورڈ لکھیں</p>
+<div class="row"><input id="gatePass" type="password" autocomplete="current-password" placeholder="Password" dir="ltr"><button class="eye" type="button" id="gateEye" aria-label="پاسورڈ دیکھیں">👁</button></div>
+<button class="enter" type="submit">داخل ہوں</button>
+<label><input type="checkbox" id="gateRemember"> اس موبائل پر یاد رکھیں</label>
+<div class="err" id="gateErr"></div>
+</form></div>
+<script>
+(function(){
+var H='fcebc5c5b7f193a089989766f6cd984c12e9d3522642f2cca1bd5ed0e5b9dcce';
+function unlock(){document.getElementById('gate').remove();document.body.classList.remove('gated');}
+try{if(localStorage.getItem('qpdu-gate')===H||sessionStorage.getItem('qpdu-gate')===H){unlock();return;}}catch(e){}
+document.body.classList.add('gated');
+var inp=document.getElementById('gatePass');setTimeout(function(){inp.focus();},300);
+document.getElementById('gateEye').onclick=function(){inp.type=inp.type==='password'?'text':'password';inp.focus();};
+document.getElementById('gateForm').onsubmit=function(ev){ev.preventDefault();
+crypto.subtle.digest('SHA-256',new TextEncoder().encode('qpdu-gate-v1:'+inp.value)).then(function(buf){
+var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+if(hex===H){try{(document.getElementById('gateRemember').checked?localStorage:sessionStorage).setItem('qpdu-gate',H);}catch(e){}unlock();}
+else{document.getElementById('gateErr').textContent='پاسورڈ غلط ہے، دوبارہ لکھیں';var g=document.getElementById('gate');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');inp.select();}
+}).catch(function(){document.getElementById('gateErr').textContent='دوبارہ کوشش کریں';});
+};
+})();
+</script>
+<div id="app"></div><div id="player"></div><div id="sheet"></div><div id="toast"></div>
+<script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous"></script><script src="quranlab-key.js?v=140"></script><script src="app-quranlab.js?v=140"></script><script src="app-core.js?v=140"></script><script src="app-verify.js?v=140"></script><script src="app-pay.js?v=140"></script><script src="app-practice.js?v=140"></script><script src="app-duas.js?v=140"></script><script src="app-views.js?v=140"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=140');App.init();</script>
 </body></html>
