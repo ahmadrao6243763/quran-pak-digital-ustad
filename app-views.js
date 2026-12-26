@@ -362,7 +362,7 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
   const juzStart={};this.juzzData().forEach(j=>juzStart[j.start[0]+":"+j.start[1]]=j.no);
   const orn='<i class="orn" aria-hidden="true"></i>';
   const juzBanner=j=>`<div class="juzbanner">${orn}<span>${juzNames[j-1]}</span>${orn}</div>`;
-  const surahBanner=sn=>`<div class="surahbanner">${orn}<h3>${SURAHS[sn-1][2]}</h3>${orn}</div>${sn!==1&&sn!==9?`<div class="quran bismillah">${bismillahText()}</div>`:""}`;
+  const surahBanner=sn=>sn!==1&&sn!==9?`<div class="quran bismillah">${bismillahText()}</div>`:"";
   let body="";
   if(S.readView==="list"){
    body=v.map(x=>`<div class="card ayatcard" id="aycard-${x.verse_number}">
@@ -385,8 +385,7 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
      inner+=`<span class="ayah" ${x._sn===n?`id="ay-${x.verse_number}"`:""} role="button" aria-label="${S.lang==="ur"?"آیت":"Ayah"} ${x.verse_number}" onclick="Player.play(${x._sn},${x.verse_number})${x._sn===n?`;Views.highlight(${x.verse_number})`:""}">${this.ayahText(x)}</span> `;
     });close();
     const own=ays.filter(x=>x._sn===n);
-    return `<div class="mushaf mushafpage"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-    <div class="pagepill">${S.lang==="ur"?"صفحہ":"Page"} <span class="num">${p}</span></div>
+    return `<div class="mushaf mushafpage"><div class="frame-top"><img src="assets/art/mushaf-frame-top.webp?v=142" alt="" aria-hidden="true"><div class="frame-page">${S.lang==="ur"?"صفحہ":"Page"} <span class="num">${p}</span></div><div class="frame-surah">${s[2]}</div></div><div class="frame-side frame-left" aria-hidden="true"></div><div class="frame-side frame-right" aria-hidden="true"></div><img class="frame-bottom" src="assets/art/mushaf-frame-bottom.webp?v=142" alt="" aria-hidden="true"><div class="frame-spacer" aria-hidden="true"></div>
     ${inner}
     ${S.transOn&&tr.length&&own.length?`<div class="translines pagetrans">${own.map(x=>trMap[x.verse_number]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}">${ayahEnd(x.verse_number)} ${esc(trMap[x.verse_number])}</p>`:"").join("")}</div>`:""}
     </div>`}).join("");
