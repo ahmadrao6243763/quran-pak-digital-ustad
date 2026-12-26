@@ -2472,3 +2472,26 @@ body.dark .qvowelmark{color:#38bdf8}
 .qtile.qsigntile{padding:22px 4px 18px;min-height:130px}
 .learnbig.qsignbig{padding:.42em .1em .36em}
 .qaida-screen .choice.qsignchoice{padding:22px 4px 18px}
+
+/* v126 golden icons in circle + golden mic, website background, day/night */
+:root{--goldicon:#c9972f;--goldicon2:#f2cf7a}
+body.dark{--goldicon:#e8bd5a;--goldicon2:#ffe9a8}
+.icon{color:var(--goldicon)}
+.icon svg{stroke:currentColor;filter:drop-shadow(0 1px 1px rgba(120,80,0,.35))}
+/* bottom nav + standalone icon buttons: golden circle like reference */
+nav.bottom button .icon{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:2px solid var(--goldicon);background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.28),transparent 65%),var(--card);color:var(--goldicon);display:grid;place-items:center;overflow:visible}
+nav.bottom button .icon svg{width:21px;height:21px;stroke-width:2}
+body.dark nav.bottom button .icon{background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.22),transparent 65%),#07334a;color:var(--goldicon2)}
+nav.bottom button.on .icon{background:radial-gradient(circle at 35% 30%,#0e7c86,#07334a);color:var(--goldicon2);border-color:var(--goldicon2);box-shadow:0 0 0 2px rgba(212,169,78,.35),0 6px 16px rgba(14,124,134,.45)}
+.iconbtn,.fp-iconbtn,.search .icon,.searchwrap .icon{color:var(--goldicon)}
+/* mic everywhere: golden mic, website teal/dark background */
+.mic,.bigmic,main.learn-screen .bigmic,.quran-big .bigmic{background:radial-gradient(circle at 50% 35%,#17b8c4,#0e7c86 62%,#07334a)!important;color:var(--goldicon2)!important;border:3px solid var(--goldicon)!important;box-shadow:0 10px 28px rgba(6,117,119,.45),inset 0 0 0 2px rgba(255,233,168,.35)}
+.mic .icon,.bigmic .icon{color:var(--goldicon2)}
+.mic .icon svg,.bigmic .icon svg{stroke:var(--goldicon2);stroke-width:2.2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.micbtn{background:radial-gradient(circle at 35% 30%,#17b8c4,#07334a 75%)!important;color:var(--goldicon2)!important;border:2px solid var(--goldicon)!important}
+.micbtn svg{stroke:var(--goldicon2)}
+.micbtn.listening{background:radial-gradient(circle at 35% 30%,#e05252,#8a1f1f 75%)!important;color:#ffe9a8!important}
+body:not(.dark) .mic,body:not(.dark) .bigmic{background:radial-gradient(circle at 50% 35%,#19c3cf,#0e7c86 65%,#0a5e6e)!important}
+.avatar:has(>.icon),.bellicon{border:2px solid var(--goldicon)!important;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.28),transparent 65%),var(--card);color:var(--goldicon);display:inline-grid;place-items:center;overflow:visible}
+body.dark .avatar:has(>.icon),body.dark .bellicon{background:radial-gradient(circle at 35% 30%,rgba(242,207,122,.22),transparent 65%),#07334a;color:var(--goldicon2)}
+.avatar:has(>.icon) .icon,.bellicon .icon{width:62%;height:62%}
