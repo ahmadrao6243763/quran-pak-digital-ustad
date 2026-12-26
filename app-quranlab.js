@@ -145,6 +145,12 @@ async check(blob,cur){
  if(cur.kind==="quran"){
   const ref=await model.reference.units(cur.n,cur.a);
   units=ref.units;wordsOf=ref.words;wordCount=ref.wordCount;
+  if(cur.partTotal>1&&cur.partStart!=null){
+   // Long ayah: judge only this part's words against this take.
+   const keep=[];units.forEach((u,i)=>{const w=wordsOf[i];if(w>=cur.partStart&&w<cur.partEnd)keep.push(i)});
+   units=keep.map(i=>ref.units[i]);wordsOf=keep.map(i=>ref.words[i]-cur.partStart);
+   wordCount=cur.partEnd-cur.partStart;
+  }
  }else if(cur.kind==="dua"){const enc=duaUnits(model,cur.scanText||cur.target||"");if(!enc.units.length)throw new Error("dua text not recognised");units=enc.units;wordsOf=enc.wordsOf;wordCount=enc.wordCount;
  }else{
   const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];
