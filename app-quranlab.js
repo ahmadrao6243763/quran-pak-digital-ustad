@@ -213,28 +213,34 @@ async check(blob,cur){
   units=[id];wordsOf=[0];wordCount=1;
  }
  const context=model.defaultContext;
- let res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
- if(cur.kind==="quran"){
-  // How many words were actually read? Words after the last unflagged
-  // word are treated as not read yet (not wrong); the next take starts
-  // from the last read word so the connection is kept.
-  const flagged0=new Set(res.sites.filter(x=>x.siteClass).map(x=>x.word));
-  let lastGood=-1;for(let w=0;w<wordCount;w++)if(!flagged0.has(w))lastGood=w;
-  readCount=lastGood+1;
+ let res=null;
+ if(cur.kind==="quran"&&wordCount>12){
+  // Judge ONLY the words actually read. Judging a longer window than
+  // the take forces the alignment to squeeze unread words into the
+  // audio, which flags every word red (the v129 0% bug). Estimate the
+  // read count from how much the model heard, then refine +-2 words
+  // by which prefix length the engine flags least.
+  const heardWords=heardText.trim()?heardText.trim().split(/\s+/).length:0;
   const secs=samples.length/16000;
-  readCount=Math.min(readCount,Math.max(1,Math.floor(secs/0.25)+1));
-  if(readCount<wordCount){
-   if(readCount>0){ // re-judge only the words that were read
-    const keep=[];units.forEach((u,i)=>{if(wordsOf[i]<readCount)keep.push(i)});
-    const u2=keep.map(i=>units[i]),w2=keep.map(i=>wordsOf[i]);
-    res=QLabEngine.run(headA,headB,cal,context,u2,w2);
-   }
-   wordCount=readCount;
-  }
+  const byTime=Math.max(1,Math.floor(secs/0.35));
+  const guess=Math.max(1,Math.min(wordCount,heardWords||Math.min(12,byTime)));
+  const cand=[...new Set([guess-2,guess-1,guess,guess+1,guess+2].filter(k=>k>=1&&k<=wordCount))];
+  const runs=cand.map(k=>{
+   const keep=[];units.forEach((u,i)=>{if(wordsOf[i]<k)keep.push(i)});
+   const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]));
+   const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
+   return{k,r,ratio:fw/k};
+  });
+  const minRatio=Math.min(...runs.map(x=>x.ratio));
+  const chosen=runs.filter(x=>x.ratio<=minRatio+0.15).sort((a,b)=>b.k-a.k)[0];
+  readCount=chosen.k;res=chosen.r;wordCount=readCount;
+ }else{
+  res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
+  if(cur.kind==="quran")readCount=wordCount;
  }
  const flaggedWords=new Set(res.sites.filter(s=>s.siteClass).map(s=>s.word));
  let displayWords=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);
- if(cur.kind==="quran")displayWords=displayWords.slice(0,Math.max(readCount,Math.min(12,remainCount)));
+ if(cur.kind==="quran")displayWords=displayWords.slice(0,Math.max(1,readCount));
  let marks;
  if(cur.kind==="qaida")marks=displayWords.map(()=>flaggedWords.size===0);
  else if(wordCount===displayWords.length)marks=displayWords.map((_,i)=>!flaggedWords.has(i));
