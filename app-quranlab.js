@@ -5,7 +5,7 @@
    site classes opted in by the developer, shown as not validated yet).
    No madd/qalqalah/shadda table yet: those checks are left out. */
 const QLabEngine={
-lse(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m))},
+lse(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;const m=a>b?a:b,d=Math.abs(a-b);return d>20?m:m+Math.log1p(Math.exp(-d))},
 ll(head,S){const T=head.frames,C=head.classes,V=head.values;const seq=[0];for(const u of S){seq.push(u,0)}const L=seq.length;
  let prev=new Float64Array(L).fill(-Infinity),cur=new Float64Array(L).fill(-Infinity);
  prev[0]=V[0];if(L>1)prev[1]=V[seq[1]];
@@ -15,6 +15,58 @@ ll(head,S){const T=head.frames,C=head.classes,V=head.values;const seq=[0];for(co
    cur[s]=v===-Infinity?-Infinity:v+V[o+seq[s]]}
   [prev,cur]=[cur,prev]}
  return L>1?this.lse(prev[L-1],prev[L-2]):prev[0]},
+tables(head,P){const T=head.frames,C=head.classes,V=head.values,seq=[0];for(const u of P){seq.push(u,0)}const L=seq.length;
+ const A=new Float64Array(T*L).fill(-Infinity),B=new Float64Array(T*L).fill(-Infinity);
+ A[0]=V[0];if(L>1)A[1]=V[seq[1]];
+ for(let t=1;t<T;t++){const o=t*C,po=(t-1)*C,ao=t*L,ap=(t-1)*L;
+  for(let s2=0;s2<L;s2++){let v=A[ap+s2];if(s2>0)v=this.lse(v,A[ap+s2-1]);
+   if(s2>1&&seq[s2]!==0&&seq[s2]!==seq[s2-2])v=this.lse(v,A[ap+s2-2]);
+   A[ao+s2]=v===-Infinity?-Infinity:v+V[o+seq[s2]]}}
+ // B[t][s] = log prob of frames after t given state s at frame t
+ const last=(T-1)*L;B[last+L-1]=0;if(L>1)B[last+L-2]=0;
+ for(let t=T-2;t>=0;t--){const o=(t+1)*C,bo=t*L,bn=(t+1)*L;
+  for(let s2=L-1;s2>=0;s2--){let v=B[bn+s2]===-Infinity?-Infinity:V[o+seq[s2]]+B[bn+s2];
+   if(s2+1<L&&B[bn+s2+1]!==-Infinity)v=this.lse(v,V[o+seq[s2+1]]+B[bn+s2+1]);
+   if(s2+2<L&&seq[s2+2]!==0&&seq[s2+2]!==seq[s2]&&B[bn+s2+2]!==-Infinity)v=this.lse(v,V[o+seq[s2+2]]+B[bn+s2+2]);
+   B[bo+s2]=v}}
+ const ll=L>1?this.lse(A[last+L-1],A[last+L-2]):A[last];
+ return{T,C,V,seq,L,A,B,ll}},
+altLl(tab,i,winLen,altWin){const{T,C,V,seq,L,A,B}=tab;const p=2*i,q=2*i+2*winLen;
+ const altSeq=[];for(const u of altWin){altSeq.push(u,0)}const w=altSeq.length,q2=p+w;
+ // local DP over states p..q2; entry into q2 counted only on first arrival
+ let prev=new Float64Array(w+1).fill(-Infinity),cur=new Float64Array(w+1).fill(-Infinity);
+ let total=-Infinity;
+ for(let t=0;t<T;t++){const o=t*C,ao=t*L;cur.fill(-Infinity);
+  // state p: original alpha (prefix identical)
+  cur[0]=A[ao+p];
+  for(let s2=1;s2<=w;s2++){const val=altSeq[s2-1];let v;
+   if(t===0){v=(p+s2<=1)?V[val]:-Infinity}
+   else{v=prev[s2];v=this.lse(v,prev[s2-1]);
+    if(s2>1&&val!==0&&val!==altSeq[s2-3])v=this.lse(v,prev[s2-2]);
+    v=v===-Infinity?-Infinity:v+V[o+val]}
+   cur[s2]=v;
+   // paths that jump over the blank p straight into the first alt unit
+   if(s2===1&&t>0&&p>0&&altWin[0]!==seq[p-1]&&A[(t-1)*L+p-1]!==-Infinity)
+    cur[1]=this.lse(cur[1],A[(t-1)*L+p-1]+V[o+altWin[0]])}
+  // first arrival at q2 this frame
+  let first;
+  if(w===0){ // deletion: first arrival at blank p
+   if(t===0)first=(p===0?A[0]:-Infinity);
+   else{let v=-Infinity;if(p>0)v=this.lse(v,A[(t-1)*L+p-1]);if(p>1&&seq[p]!==0)v=this.lse(v,A[(t-1)*L+p-2]);first=v===-Infinity?-Infinity:v+V[o+0]}
+  }else if(t===0){first=cur[w]}
+  else{let v=prev[w-1];if(w>1&&altSeq[w-1]!==0)v=this.lse(v,prev[w-2]);first=v===-Infinity?-Infinity:v+V[o+0]}
+  if(first!==-Infinity&&B[ao+q]!==-Infinity)total=this.lse(total,first+B[ao+q]);
+  // paths that jump over the blank q2 straight to the suffix unit
+  const before=w===0?(p>0?A[ao+p-1]:-Infinity):cur[w-1];
+  const beforeUnit=w===0?(p>0?seq[p-1]:0):altWin[altWin.length-1];
+  if(t<T-1&&q+1<L&&seq[q+1]!==0&&seq[q+1]!==beforeUnit&&before!==-Infinity&&B[(t+1)*L+q+1]!==-Infinity)
+   total=this.lse(total,before+V[(t+1)*C+seq[q+1]]+B[(t+1)*L+q+1]);
+  // paths ending on the last unit when the window reaches the end
+  if(t===T-1&&q===L-1&&before!==-Infinity)total=this.lse(total,before);
+  // deletion at the very start: paths beginning on the suffix unit
+  if(t===0&&w===0&&p===0&&q+1<L&&B[q+1]!==-Infinity)total=this.lse(total,V[seq[q+1]]+B[q+1]);
+  [prev,cur]=[cur,prev]}
+ return total},
 prepB(head){const V=Float64Array.from(head.values),C=head.classes;
  for(let t=0;t<head.frames;t++){const o=t*C;V[o]=this.lse(V[o],V[o+1]);V[o+1]=-Infinity}
  return{frames:head.frames,classes:C,values:V}},
@@ -30,15 +82,15 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
  const ctx=cal.contexts[context]||cal.contexts[cal.default_context];
  const P=[],W=[];units.forEach((u,i)=>{if(u!==1){P.push(u);W.push(wordsOf?wordsOf[i]:0)}});
  const B=this.prepB(headsB);
- const llAP=this.ll(headsA,P),llBP=this.ll(B,P);
+ const tabA=this.tables(headsA,P),tabB=this.tables(B,P);
+ const llAP=tabA.ll,llBP=tabB.ll;
  const fusion=ctx.fusion||{},clip=(fusion.clip||[-30,30]);
  const sites=[];
  for(let i=0;i<P.length;i++){const u=P[i];if(u<2||u>29)continue;
   const win=(i+1<P.length&&P[i+1]>=31&&P[i+1]<=36)?[u,P[i+1]]:[u];
   const best={};
   for(const alt of this.alts(win)){
-   const S=[...P.slice(0,i),...alt.win,...P.slice(i+win.length)];
-   const llrA=this.ll(headsA,S)-llAP,llrB=this.ll(B,S)-llBP;
+   const llrA=this.altLl(tabA,i,win.length,alt.win)-llAP,llrB=this.altLl(tabB,i,win.length,alt.win)-llBP;
    const a=(fusion.a&&fusion.a[alt.cls]!=null)?fusion.a[alt.cls]:((fusion.a&&fusion.a.default)!=null?fusion.a.default:0.8);
    let fused=a*llrA+(1-a)*llrB;if(!Number.isFinite(fused))fused=-30;
    fused=Math.max(clip[0],Math.min(clip[1],fused));
@@ -141,16 +193,18 @@ async check(blob,cur){
  const headA=heads.get("log_probs"),headB=heads.get("inter1_log_probs");
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
- let units,wordsOf,wordCount;
+ let units,wordsOf,wordCount,readCount=null,remainCount=null;
  if(cur.kind==="quran"){
-  const ref=await model.reference.units(cur.n,cur.a);
-  units=ref.units;wordsOf=ref.words;wordCount=ref.wordCount;
-  if(cur.partTotal>1&&cur.partStart!=null){
-   // Long ayah: judge only this part's words against this take.
-   const keep=[];units.forEach((u,i)=>{const w=wordsOf[i];if(w>=cur.partStart&&w<cur.partEnd)keep.push(i)});
-   units=keep.map(i=>ref.units[i]);wordsOf=keep.map(i=>ref.words[i]-cur.partStart);
-   wordCount=cur.partEnd-cur.partStart;
-  }
+  this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
+  if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);
+  const ref=this.refCache[rk];
+  const start=cur.partStart||0;
+  // Judge at most the next 24 words: one breath/take cannot pass them,
+  // and words not read yet must never be marked wrong.
+  const windowEnd=Math.min(ref.wordCount,start+24);
+  const keep=[];ref.units.forEach((u,i)=>{const w=ref.words[i];if(w>=start&&w<windowEnd)keep.push(i)});
+  units=keep.map(i=>ref.units[i]);wordsOf=keep.map(i=>ref.words[i]-start);
+  wordCount=windowEnd-start;remainCount=ref.wordCount-start;
  }else if(cur.kind==="dua"){const enc=duaUnits(model,cur.scanText||cur.target||"");if(!enc.units.length)throw new Error("dua text not recognised");units=enc.units;wordsOf=enc.wordsOf;wordCount=enc.wordCount;
  }else{
   const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];
@@ -159,9 +213,28 @@ async check(blob,cur){
   units=[id];wordsOf=[0];wordCount=1;
  }
  const context=model.defaultContext;
- const res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
+ let res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
+ if(cur.kind==="quran"){
+  // How many words were actually read? Words after the last unflagged
+  // word are treated as not read yet (not wrong); the next take starts
+  // from the last read word so the connection is kept.
+  const flagged0=new Set(res.sites.filter(x=>x.siteClass).map(x=>x.word));
+  let lastGood=-1;for(let w=0;w<wordCount;w++)if(!flagged0.has(w))lastGood=w;
+  readCount=lastGood+1;
+  const secs=samples.length/16000;
+  readCount=Math.min(readCount,Math.max(1,Math.floor(secs/0.25)+1));
+  if(readCount<wordCount){
+   if(readCount>0){ // re-judge only the words that were read
+    const keep=[];units.forEach((u,i)=>{if(wordsOf[i]<readCount)keep.push(i)});
+    const u2=keep.map(i=>units[i]),w2=keep.map(i=>wordsOf[i]);
+    res=QLabEngine.run(headA,headB,cal,context,u2,w2);
+   }
+   wordCount=readCount;
+  }
+ }
  const flaggedWords=new Set(res.sites.filter(s=>s.siteClass).map(s=>s.word));
- const displayWords=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);
+ let displayWords=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);
+ if(cur.kind==="quran")displayWords=displayWords.slice(0,Math.max(readCount,Math.min(12,remainCount)));
  let marks;
  if(cur.kind==="qaida")marks=displayWords.map(()=>flaggedWords.size===0);
  else if(wordCount===displayWords.length)marks=displayWords.map((_,i)=>!flaggedWords.has(i));
@@ -169,5 +242,7 @@ async check(blob,cur){
  const outcome={correct:flaggedWords.size===0,mistakes:res.sites.filter(s=>s.siteClass).length,rules:[...new Set(res.sites.filter(s=>s.siteClass).map(s=>s.siteClass))]};
  try{if(cur.kind==="quran")session.reportRecited(cur.n,cur.a,cur.a,{outcome})}catch(e){}
  this.timing.totalMs=Math.round(performance.now()-t0);
- return{words:displayWords,marks,heard:heardText.trim().length>0||samples.length>8000,heardText,flags:res.sites.filter(s=>s.siteClass)};
+ if(cur.kind==="quran"&&readCount>0){marks=marks.slice(0,readCount)}
+ if(cur.kind==="quran"&&readCount===0){marks=displayWords.map(()=>false)}
+ return{words:displayWords,marks,readCount,remainCount,heard:heardText.trim().length>0||samples.length>8000,heardText,flags:res.sites.filter(s=>s.siteClass)};
 }};
