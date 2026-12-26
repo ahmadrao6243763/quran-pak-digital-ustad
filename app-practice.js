@@ -308,11 +308,13 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
  try{const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200)}
  catch(e){cur.mr=null;cur.noRecording=true}
  cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,(cur.maxSecs||15)-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
- try{const ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);cur.ctx=ctx;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
+ try{const ctx=new AudioContext(),an=ctx.createAnalyser();const srcNode=ctx.createMediaStreamSource(stream);srcNode.connect(an);cur.ctx=ctx;cur.srcNode=srcNode;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
+ if(cur.kind==="quran"){cur.liveGreen=new Set();try{QLab.liveAttach(cur,stream,abs=>{cur.liveGreen.add(abs);const spans=document.querySelectorAll(".quran-screen .ayahword");const el=spans[abs];if(el){el.classList.remove("bad","part-now","part-dim");el.classList.add("ok","live-ok");el.scrollIntoView({block:"nearest",behavior:"smooth"})}const li=document.getElementById("liveInfo");if(li)li.textContent=(S.lang==="ur"?"سبز الفاظ: ":"Green words: ")+cur.liveGreen.size+" — "+(S.lang==="ur"?"اگلا لفظ پڑھیں":"read the next word")})}catch(e){}}
  if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">${String(Math.floor((cur.maxSecs||15)/60)).padStart(2,"0")}:${String((cur.maxSecs||15)%60).padStart(2,"0")}</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
+ ${cur.kind==="quran"?`<div class="liveinfo" id="liveInfo">${S.lang==="ur"?"لفظ صحیح پڑھتے ہی سبز ہو جائے گا":"A word turns green as soon as you read it"}</div>`:""}
  <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 Discard</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ Pause</button><button class="btn sm recsend" onclick="Recorder.send()">➤ Send</button></div>`},
-pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
-stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
+pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;if(cur.live)cur.live.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;if(cur.live)cur.live.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
+stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;try{cur.live&&cur.live.kill()}catch(e){}clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
 idle(cfg){const part=cfg&&cfg.kind==="quran"&&cfg.totalWords>12?`<div class="partinfo">${S.lang==="ur"?"جتنے الفاظ پڑھ سکیں پڑھ کر بھیجیں، صرف ان کی جانچ ہوگی":"Read as many words as you can, only those will be checked"}</div>`:"";return part+`<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
 resumeStart(){const seg=this.parts[this.last?.keyBase],total=this.last?.totalWords||0;if(!seg||!total)return this.last?.nextStart||0;let i=0;while(i<total&&seg.marksByWord[i]===true)i++;if(i>=total)return total-1;return i>0?i-1:0},
@@ -326,9 +328,12 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  if(cur.mr){const done=new Promise(res=>cur.mr.onstop=res);try{cur.mr.stop()}catch(e){}await done;
   blob=new Blob(cur.chunks,{type:cur.mr.mimeType||"audio/webm"});VoiceStore.put(cur.key,blob);if(this.urls[cur.key])URL.revokeObjectURL(this.urls[cur.key]);this.urls[cur.key]=URL.createObjectURL(blob)}
  let result=null;
- if(blob&&blob.size)try{
-  result=await Promise.race([QLab.check(blob,cur),
-   new Promise((_,rej)=>setTimeout(()=>rej(new Error("quranlab-timeout")),120000))]);
+ const withTimeout=pr=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error("quranlab-timeout")),120000))]);
+ if(cur.kind==="quran"&&cur.live&&!cur.live.failed)try{
+  result=await withTimeout(QLab.checkLive(cur));
+ }catch(e){result=null;cur.live.failed=true}
+ if(!result&&blob&&blob.size)try{
+  result=await withTimeout(QLab.check(blob,cur));
  }catch(e){cur.asrError=QLab.lastError||String((e&&e.message)||e||"quranlab failed")}
  this.stopStream();
  const ur=S.lang==="ur";let{words,marks,heard}=result||{words:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean),marks:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).map(()=>false),heard:false};
@@ -347,10 +352,13 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   const base=cur.keyBase||cur.key;
   this.parts[base]=this.parts[base]&&this.parts[base].marksByWord?this.parts[base]:{marksByWord:{},voices:[]};
   const seg=this.parts[base];
-  const readCount=result?Math.min(result.readCount||0,result.remainCount||0):0;
   const remain=result?result.remainCount:(cur.totalWords-(cur.partStart||0));
   const off=result&&result.startOffset?result.startOffset:0;
-  for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:marks[k]}
+  const liveAbs=[...(cur.liveGreen||[]),...((result&&result.liveGreen)||[])];
+  const liveReach=liveAbs.length?Math.max(...liveAbs)-(cur.partStart||0)+1:0;
+  let readCount=Math.max(result?Math.min(result.readCount||0,result.remainCount||0):0,Math.min(liveReach,remain||liveReach));
+  for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:(k<marks.length?marks[k]:seg.marksByWord[ai])}
+  for(const ai of liveAbs)if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=true;
   if(readCount>0&&!seg.voices.some(v=>v.key===cur.key))seg.voices.push({key:cur.key,start:cur.partStart||0});
   const allWords=(Practice.partState&&Practice.partState.wl)?Practice.partState.wl:words;
   const accMarks=allWords.map((_,i)=>i in seg.marksByWord?seg.marksByWord[i]:null);

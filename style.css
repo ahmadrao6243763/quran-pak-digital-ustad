@@ -2509,3 +2509,9 @@ body.dark .avatar:has(>.icon),body.dark .bellicon{background:radial-gradient(cir
 
 .scanword[data-ok="-1"]{color:inherit;background:transparent;text-decoration:none}
 .quran-screen .ayahword.bad{color:#c0392b}
+
+/* v132 live word-by-word green while recording */
+.quran-screen .ayahword{transition:color .25s,background .25s}
+.quran-screen .ayahword.live-ok{color:#0e8a3c;background:rgba(53,199,89,.28);box-shadow:0 0 0 2px rgba(53,199,89,.55);border-radius:8px}
+body.dark .quran-screen .ayahword.live-ok{color:#2ee06f;background:rgba(46,224,111,.20)}
+.liveinfo{text-align:center;font-weight:700;color:#159947;padding:6px 4px 0}

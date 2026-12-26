@@ -190,6 +190,10 @@ async check(blob,cur){
  const reading=(async()=>{try{for await(const chunk of session.chunks){if(chunk.decoded&&chunk.decoded.text)heardText=chunk.decoded.text}}catch(e){}})();
  session.push(samples);
  const heads=await session.finish();await reading;
+ return this.checkHeads(heads,session,cur,heardText,samples.length/16000,model);
+},
+async checkHeads(heads,session,cur,heardText,secs,model){
+ model=model||await this.load();
  const headA=heads.get("log_probs"),headB=heads.get("inter1_log_probs");
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
@@ -221,7 +225,6 @@ async check(blob,cur){
   // read count from how much the model heard, then refine +-2 words
   // by which prefix length the engine flags least.
   const heardWords=heardText.trim()?heardText.trim().split(/\s+/).length:0;
-  const secs=samples.length/16000;
   const byTime=Math.max(1,Math.floor(secs/0.35));
   const guess=Math.max(1,Math.min(wordCount,heardWords||Math.min(12,byTime)));
   const cand=[...new Set([guess-2,guess-1,guess,guess+1,guess+2].filter(k=>k>=1&&k<=wordCount))];
@@ -260,5 +263,110 @@ async check(blob,cur){
  this.timing.totalMs=Math.round(performance.now()-t0);
  if(cur.kind==="quran"&&readCount>0){marks=marks.slice(0,readCount)}
  if(cur.kind==="quran"&&readCount===0){marks=displayWords.map(()=>false)}
- return{words:displayWords,marks,readCount,startOffset,remainCount,heard:heardText.trim().length>0||samples.length>8000,heardText,flags:res.sites.filter(s=>s.siteClass)};
-}};
+ return{words:displayWords,marks,readCount,startOffset,remainCount,heard:heardText.trim().length>0||secs>0.5,heardText,flags:res.sites.filter(s=>s.siteClass)};
+},
+// Live place-following (engine.md: following the learner's place may use
+// the decoded layer; it never flags a mistake). Only SETTLED tokens are
+// read. A word lights green when the settled sounds have passed its last
+// unit; wrong/extra sounds simply do not advance the pointer, and no red
+// is ever shown live. The judgement itself still happens after the take
+// ends, in checkHeads(), on the whole take's heads + calibration.
+makeFollower(E,noonId){
+ const eq=(a,b)=>a===b||(a===31&&b===34)||(a===34&&b===31)||(a===32&&b===35)||(a===35&&b===32)||(a===33&&b===36)||(a===36&&b===33)||(noonId!=null&&((a===30&&b===noonId)||(a===noonId&&b===30)));
+ const lastOf={};E.forEach((e,i)=>lastOf[e.w]=i);
+ const firstOf={};E.forEach((e,i)=>{if(!(e.w in firstOf))firstOf[e.w]=i});
+ return{ptr:0,settled:[],green:new Set(),anchored:false,skipBefore:-1,
+  feed(id){
+   if(id==null||id===0)return[];
+   this.settled.push(id);
+   if(id===1)return[]; // word bar: position only, never advances alone
+   // Re-anchor once if the learner began a word or two later and the
+   // pointer has not moved: pick the word start whose units match the
+   // settled sounds best. Skipped words are NOT lit.
+   if(!this.anchored&&this.ptr===0&&this.settled.filter(x=>x>1).length>=5){
+    this.anchored=true;
+    const toks=this.settled.filter(x=>x>1);
+    const scoreFrom=(st)=>{let q=st,m=0;for(const t of toks){if(q<E.length&&eq(E[q].u,t)){q++;m++}else if(q+1<E.length&&E[q+1].w===E[q].w&&eq(E[q+1].u,t)){q+=2;m++}}return{m,q}};
+    const base=scoreFrom(0);let best=null;
+    const words=[...new Set(E.map(e=>e.w))];
+    for(const w of words.slice(1,3)){const r=scoreFrom(firstOf[w]);if(r.m>=4&&r.m>base.m+1&&(!best||r.m>best.m))best={...r,w}}
+    if(best){this.ptr=best.q;this.skipBefore=best.w}
+   }
+   if(this.ptr<E.length){
+    if(eq(E[this.ptr].u,id))this.ptr++;
+    else if(this.ptr+1<E.length&&E[this.ptr+1].w===E[this.ptr].w&&eq(E[this.ptr+1].u,id))this.ptr+=2;
+    else if(this.ptr+1<E.length&&E[this.ptr+1].w!==E[this.ptr].w){
+     // learner already on the next word's first sound and at most two
+     // units of this word remain unheard: move on with them
+     const remain=lastOf[E[this.ptr].w]-this.ptr+1;
+     const nw=E[this.ptr].w+1;
+     if(remain<=2&&nw in firstOf&&eq(E[firstOf[nw]].u,id))this.ptr=firstOf[nw]+1;
+    }
+   }
+   const lit=[];
+   for(const w in lastOf){const wi=+w;if(wi>=this.skipBefore&&lastOf[w]<this.ptr&&!this.green.has(wi)){this.green.add(wi);lit.push(wi)}}
+   return lit.sort((a,b)=>a-b);
+  }};
+},
+liveAttach(cur,stream,onWord){
+ const h={dead:false,paused:false,failed:false,session:null,buffer:[],buffered:0,pushed:0,heardText:"",green:new Set(),follower:null,script:null,gain:null,reading:null};
+ cur.live=h;
+ h.ready=(async()=>{
+  try{
+   const model=await this.load();if(h.dead)return;
+   this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
+   if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);
+   const ref=this.refCache[rk],start=cur.partStart||0;
+   const E=[];ref.units.forEach((u,i)=>{const w=ref.words[i];if(u!==1&&w>=start)E.push({u,w})});
+   let noonId=null;try{noonId=model.tokens.id("ن")}catch(e){}
+   h.follower=this.makeFollower(E,noonId);
+   const session=model.session({heads:["log_probs","inter1_log_probs"]});h.session=session;h.model=model;
+   let done=0;
+   h.reading=(async()=>{try{for await(const chunk of session.chunks){
+     const d=chunk.decoded;if(!d)continue;
+     if(d.text)h.heardText=d.text;
+     const toks=d.tokens||[],settled=Math.min(d.settled||0,toks.length);
+     for(let i=done;i<settled;i++){const t=toks[i];const id=(t&&typeof t==="object")?t.id:t;
+       for(const w of h.follower.feed(id)){h.green.add(w);try{onWord(w)}catch(e){}}}
+     if(settled>done)done=settled;
+    }}catch(e){}})();
+   for(const b of h.buffer){session.push(b);h.pushed+=b.length}
+   h.buffer=[];h.buffered=0;
+  }catch(e){h.failed=true;h.error=e}
+ })();
+ try{
+  const ctx=cur.ctx||new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+  const src=cur.srcNode||ctx.createMediaStreamSource(stream);
+  const script=ctx.createScriptProcessor(4096,1,1);
+  const gain=ctx.createGain();gain.gain.value=0;
+  script.onaudioprocess=e=>{
+   if(h.dead||h.paused)return;
+   const inp=e.inputBuffer.getChannelData(0),ratio=ctx.sampleRate/16000;
+   const n=Math.floor(inp.length/ratio),out=new Float32Array(n);
+   for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(inp.length,Math.max(a+1,Math.floor((i+1)*ratio)));let sum=0;for(let j=a;j<b;j++)sum+=inp[j];out[i]=sum/(b-a)}
+   if(h.session&&!h.failed){try{h.session.push(out);h.pushed+=out.length}catch(err){h.failed=true}}
+   else if(h.buffered<16000*35){h.buffer.push(out);h.buffered+=out.length}
+  };
+  src.connect(script);script.connect(gain);gain.connect(ctx.destination);
+  h.script=script;h.gain=gain;
+ }catch(e){h.failed=true;h.error=e}
+ h.kill=()=>{h.dead=true;try{h.script&&(h.script.onaudioprocess=null,h.script.disconnect())}catch(e){}try{h.gain&&h.gain.disconnect()}catch(e){}};
+ h.finish=async()=>{
+  h.paused=true;h.kill();
+  await h.ready;
+  if(h.failed||!h.session)throw h.error||new Error("live session unavailable");
+  const heads=await h.session.finish();await h.reading;
+  return{heads,session:h.session,heardText:h.heardText,secs:h.pushed/16000,green:[...h.green],model:h.model};
+ };
+ return h;
+},
+async checkLive(cur){
+ const t0=performance.now();
+ const r=await cur.live.finish();
+ const res=await this.checkHeads(r.heads,r.session,cur,r.heardText,r.secs,r.model);
+ res.liveGreen=r.green;
+ this.timing.totalMs=Math.round(performance.now()-t0);
+ return res;
+}
+};
