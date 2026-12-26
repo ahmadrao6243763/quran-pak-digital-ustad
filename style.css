@@ -2856,3 +2856,12 @@ html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(
 .qiblahead{position:absolute;left:0;right:0;top:37%;text-align:center;padding:0 14px;z-index:2}
 .qiblahead .qiblabig{margin-top:0}
 .qiblacontrols .dial.qclock{position:static;transform:none;width:min(240px,68%);margin:2px auto 12px}
+
+
+/* v164 Qibla (Ali): use his smaller Makkah picture; the 260 line moves
+   below the picture, above the buttons; the Turn slowly / Mashallah
+   headline sits at the very start (top edge) of the picture, above the
+   needle/clock below. */
+.qiblapic{aspect-ratio:4/5;max-height:540px;background-size:100% 100%,cover;background-position:center,center}
+.qiblahead{top:10px}
+.qiblacontrols .qiblapill{display:inline-block;margin:0 auto 12px;white-space:nowrap;max-width:96%}
