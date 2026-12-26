@@ -2506,3 +2506,6 @@ body.dark .avatar:has(>.icon),body.dark .bellicon{background:radial-gradient(cir
 @media(max-height:700px){main.learn-screen .bigmic .icon[data-icon="mic"],.quran-big .bigmic .icon[data-icon="mic"]{width:32px;height:56px}}
 
 .ayahword.part-dim{opacity:.25}.ayahword.part-now{background:rgba(214,154,54,.22);box-shadow:0 0 0 1.5px rgba(214,154,54,.65)}.partinfo{text-align:center;font-weight:700;color:#b98a2e;padding:6px 4px 0}.partinfo:empty{display:none}
+
+.scanword[data-ok="-1"]{color:inherit;background:transparent;text-decoration:none}
+.quran-screen .ayahword.bad{color:#c0392b}

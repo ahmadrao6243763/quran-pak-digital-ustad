@@ -193,7 +193,7 @@ async check(blob,cur){
  const headA=heads.get("log_probs"),headB=heads.get("inter1_log_probs");
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
- let units,wordsOf,wordCount,readCount=null,remainCount=null;
+ let units,wordsOf,wordCount,readCount=null,remainCount=null,startOffset=0;
  if(cur.kind==="quran"){
   this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
   if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);
@@ -225,22 +225,32 @@ async check(blob,cur){
   const byTime=Math.max(1,Math.floor(secs/0.35));
   const guess=Math.max(1,Math.min(wordCount,heardWords||Math.min(12,byTime)));
   const cand=[...new Set([guess-2,guess-1,guess,guess+1,guess+2].filter(k=>k>=1&&k<=wordCount))];
-  const runs=cand.map(k=>{
-   const keep=[];units.forEach((u,i)=>{if(wordsOf[i]<k)keep.push(i)});
-   const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]));
+  const runs=[];
+  for(const off of [0,1])for(const k of cand){if(off+k>wordCount)continue;
+   const keep=[];units.forEach((u,i)=>{if(wordsOf[i]>=off&&wordsOf[i]<off+k)keep.push(i)});
+   if(!keep.length)continue;
+   const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off));
    const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
-   return{k,r,ratio:fw/k};
-  });
-  const minRatio=Math.min(...runs.map(x=>x.ratio));
-  const chosen=runs.filter(x=>x.ratio<=minRatio+0.15).sort((a,b)=>b.k-a.k)[0];
-  readCount=chosen.k;res=chosen.r;wordCount=readCount;
+   runs.push({k,off,r,fw,ratio:fw/k,dist:Math.abs(k-guess)+off*0.5});
+  }
+  runs.sort((a,b)=>a.fw-b.fw||a.ratio-b.ratio||a.dist-b.dist);
+  const chosen=runs[0];
+  readCount=chosen.k;startOffset=chosen.off;res=chosen.r;wordCount=readCount;
  }else{
   res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
-  if(cur.kind==="quran")readCount=wordCount;
+  if(cur.kind==="quran"){readCount=wordCount;
+   const fw0=new Set(res.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
+   if(fw0>=Math.ceil(wordCount/2)&&wordCount>2){ // possible start offset: learner began a word later
+    for(const off of [1,2]){const keep=[];units.forEach((u,i)=>{if(wordsOf[i]>=off)keep.push(i)});
+     const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off));
+     const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
+     if(fw<fw0-off){res=r;startOffset=off;readCount=wordCount-off;wordCount=readCount;break}}
+   }
+  }
  }
  const flaggedWords=new Set(res.sites.filter(s=>s.siteClass).map(s=>s.word));
  let displayWords=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);
- if(cur.kind==="quran")displayWords=displayWords.slice(0,Math.max(1,readCount));
+ if(cur.kind==="quran")displayWords=displayWords.slice(startOffset,startOffset+Math.max(1,readCount));
  let marks;
  if(cur.kind==="qaida")marks=displayWords.map(()=>flaggedWords.size===0);
  else if(wordCount===displayWords.length)marks=displayWords.map((_,i)=>!flaggedWords.has(i));
@@ -250,5 +260,5 @@ async check(blob,cur){
  this.timing.totalMs=Math.round(performance.now()-t0);
  if(cur.kind==="quran"&&readCount>0){marks=marks.slice(0,readCount)}
  if(cur.kind==="quran"&&readCount===0){marks=displayWords.map(()=>false)}
- return{words:displayWords,marks,readCount,remainCount,heard:heardText.trim().length>0||samples.length>8000,heardText,flags:res.sites.filter(s=>s.siteClass)};
+ return{words:displayWords,marks,readCount,startOffset,remainCount,heard:heardText.trim().length>0||samples.length>8000,heardText,flags:res.sites.filter(s=>s.siteClass)};
 }};
