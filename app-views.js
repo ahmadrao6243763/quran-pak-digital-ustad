@@ -386,10 +386,9 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
     });close();
     const own=ays.filter(x=>x._sn===n);
     const urNum=x=>String(x).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
-    const startsHere=ays.some(x=>x.verse_number===1);
     let curJuz=1;this.juzzData().forEach(j=>{if(j.start[0]<n||(j.start[0]===n&&j.start[1]<=ays[0].verse_number))curJuz=j.no});
-    const plaque=startsHere?s[2]:juzNames[curJuz-1];
-    return `<div class="mushaf mushafpage${own.length<=5?" shortpage":""}"><div class="frame-page">صفحہ ${urNum(p)}</div><div class="frame-surah${startsHere?"":" juzplaque"}">${plaque}</div>
+    const juzOrd=juzNames[curJuz-1].replace(/^الْجُزْءُ\s+/,"");
+    return `<div class="mushaf mushafpage${own.length<=5?" shortpage":""}"><div class="frame-juz"><small>جزء</small><span>${juzOrd}</span></div><div class="frame-page">صفحہ ${urNum(p)}</div><div class="frame-surah">${s[2]}</div>
     ${inner}
     ${S.transOn&&tr.length&&own.length?`<div class="translines pagetrans">${own.map(x=>trMap[x.verse_number]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}">${ayahEnd(x.verse_number)} ${esc(trMap[x.verse_number])}</p>`:"").join("")}</div>`:""}
     </div>`}).join("");
