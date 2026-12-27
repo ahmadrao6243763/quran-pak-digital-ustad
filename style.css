@@ -2865,3 +2865,41 @@ html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(
 .qiblapic{aspect-ratio:4/5;max-height:540px;background-size:100% 100%,cover;background-position:center,center}
 .qiblahead{top:10px}
 .qiblacontrols .qiblapill{display:inline-block;margin:0 auto 12px;white-space:nowrap;max-width:96%}
+
+/* v165 Children first point (Ali): adults/children buttons on home and
+   the children's home opening page, following his children preview file.
+   No jali and no golden line. */
+.audience-switch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.audience-btn{min-height:118px;border:0;border-radius:24px;padding:16px 10px 14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 12px 28px rgba(4,18,26,.28);cursor:pointer;text-align:center}
+.audience-btn.adults{background:linear-gradient(160deg,var(--teal),var(--panel) 72%)}
+.audience-btn.kids{background:linear-gradient(160deg,#ff9a5c,#ef5d8f 55%,#7c5cd6)}
+.audience-btn:active{transform:scale(.98)}
+.audience-ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:3px solid rgba(255,215,130,.95);box-shadow:0 0 18px rgba(242,178,52,.45);color:#ffe3a1}
+.audience-ring .icon{width:28px;height:28px}
+.audience-btn b{font-size:1.22rem;line-height:1.9}
+.audience-btn small{font-size:.82rem;line-height:1.7;opacity:.96}
+.kids-home{display:block}
+.kids-hero{margin:12px 0;padding:24px 18px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(160deg,#ff9a5c,#ef5d8f 55%,#7c5cd6);box-shadow:0 14px 32px rgba(90,30,90,.28)}
+.kids-hero-ring{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:3px solid rgba(255,215,130,.95);color:#ffe3a1}
+.kids-hero-ring .icon{width:38px;height:38px}
+.kids-hero h1{margin:6px 0 0;font-size:1.65rem;line-height:2}
+.kids-hero p{margin:0;line-height:1.9}
+.kids-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kids-steps div{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.kids-steps b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f2b234,#ff7a66);color:#fff}
+.kids-steps span{font-weight:700;line-height:1.8}
+.kids-pace{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--card) 88%,#f2b234 12%);color:var(--ink);line-height:1.9;text-align:center}
+.kids-sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.kids-section{min-height:132px;border:0;border-radius:24px;padding:16px 10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(4,18,26,.22);cursor:pointer;text-align:center}
+.kids-section span{font-size:2rem;line-height:1.3}
+.kids-section b{font-size:1.12rem;line-height:1.9}
+.kids-section small{line-height:1.7;opacity:.96}
+.kids-section.qaida{background:linear-gradient(160deg,#35a7d9,#0b6e7d)}
+.kids-section.quran{background:linear-gradient(160deg,#2fae6e,#076b4f)}
+.kids-section.duas{background:linear-gradient(160deg,#f2b234,#e06a2d)}
+.kids-section.adults{background:linear-gradient(160deg,var(--teal),var(--panel) 72%)}
+.kids-activities h3{line-height:2}
+.kids-activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kids-activity-grid span{display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--card) 90%,#ef5d8f 10%);color:var(--ink);line-height:1.8;font-weight:700}
+.kids-activity-grid i{font-style:normal;font-size:1.25rem}
+@media(min-width:701px){.kids-activity-grid{grid-template-columns:repeat(4,1fr)}}
