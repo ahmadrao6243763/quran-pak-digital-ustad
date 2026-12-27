@@ -131,7 +131,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
    gifts:Object.values(gifts).filter(v=>v>=5).length,giftStars:Object.values(gifts).reduce((t,v)=>t+Math.min(5,v||0),0),
    duas:kidsDuaDoneN(),duasTot:KIDS_DUAS.length,ayat:ayatDone,ayatTot,favs:S.kidsFav||[],items}},
  kidsHead(title,icon){const ur=S.lang==="ur";return `<div class="kw-top"><button type="button" class="kw-back" onclick="go('learn','kids')">⬅️ ${ur?"بچوں کی دنیا":"Children's World"}</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></div>
-  <div class="kw-sign small"><span class="kw-leaf">🌿</span><div><h1>${icon} ${title}</h1></div><span class="kw-leaf flip">🌿</span></div>`},
+  <div class="kw-sign small"><span class="kw-leaf">🌿</span><div><h1>${icon} ${title}</h1><div class="kw-site-name">${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</div></div><span class="kw-leaf flip">🌿</span></div>`},
  kidsGameCard(a,i,st){const ur=st.ur,fav=st.favs.includes(i);
   return `<div class="kw-game c${i%8}"><button type="button" class="kw-fav" onclick="Views.toggleKidsFav(${i})" aria-label="${ur?"پسندیدہ":"Favourite"}">${fav?"❤️":"🤍"}</button><span class="kw-level">${ur?"لیول":"Level"} <b class="num">1-3</b></span><button type="button" class="kw-game-main" onclick="go('learn','kidsGift',${i})"><span class="kw-game-icon">${a[0]}</span><span class="kw-game-name">${ur?a[1]:a[2]}</span></button><span class="kw-play">▶</span></div>`},
  toggleKidsFav(i){S.kidsFav=S.kidsFav||[];const k=S.kidsFav.indexOf(i);if(k>=0)S.kidsFav.splice(k,1);else S.kidsFav.push(i);save();render()},
@@ -146,8 +146,8 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   return `<main class="kids-home kw">
   <div class="kw-top"><button type="button" class="kw-profile" onclick="go('learn','kidsProfile')"><span class="kw-avatar">${st.avatar}</span><b>${esc(st.name)}</b><i>⭐ <span class="num">${st.giftStars}</span></i></button>
   <span class="kw-topbtns"><button type="button" class="kw-round purple" onclick="go('settings')" aria-label="${ur?"سیٹنگز":"Settings"}">⚙️</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></span></div>
-  <div class="kw-sign"><span class="kw-leaf">🌿</span><div><h1>${ur?"بچوں کی دنیا":"Children's World"}</h1><p>${ur?"سیکھیں • کھیلیں • آگے بڑھیں":"Learn • Play • Grow"}</p></div><span class="kw-leaf flip">🌿</span></div>
-  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=182" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
+  <div class="kw-sign"><span class="kw-leaf">🌿</span><div><h1>${ur?"بچوں کی دنیا":"Children's World"}</h1><div class="kw-site-name">${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</div><p>${ur?"سیکھیں • کھیلیں • آگے بڑھیں":"Learn • Play • Grow"}</p></div><span class="kw-leaf flip">🌿</span></div>
+  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=183" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
   <section class="kw-continue"><div class="grow"><small>${st.allDone?(ur?"ماشاء اللہ! روزانہ سبق مکمل":"Masha Allah! Daily lessons complete"):(ur?"آج کا سبق جاری رکھیں":"Continue today's lesson")}</small>
    <h2 dir="rtl">${esc(it.t)}</h2><p>${ur?it.ur:it.en} · <span class="num">${st.lessons}/${st.lessonsTot}</span> ${ur?"مکمل":"done"}</p>
    <div class="kw-bar"><i style="width:${Math.round(st.lessons/st.lessonsTot*100)}%"></i></div></div>
