@@ -98,7 +98,7 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
   }
   const flagged=[];
   for(const cls of cal.classes){const b=best[cls];if(!b)continue;
-   const st=ctx.sites&&ctx.sites[cls];if(!st||st.status==="off")continue;if(st.status!=="validated"&&optIn&&!optIn.includes(cls))continue;
+   const st=ctx.sites&&ctx.sites[cls];if(!st||st.status==="off")continue;if(optIn&&!optIn.includes(cls))continue;
    const th=st.thresholds&&st.thresholds.strict;
    if(th!=null&&b.fused>th)flagged.push(cls)}
   let siteClass=null,bestF=-Infinity;
@@ -110,8 +110,6 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
 
 function duaUnits(model,text,pause=true){
  const norm=String(text||"")
-  .replace(/[ٱا]للَّٰه([َُِ]?)/g,"اَلْلَاه$1").replace(/[ٱا]للَّه([َُِ]?)/g,"اَلْلَاه$1")
-  .replace(/لِلَّٰه([َُِ]?)/g,"لِلْلَاه$1").replace(/لِلَّه([َُِ]?)/g,"لِلْلَاه$1")
   .replace(/([ً-ٟ])(ّ)/g,"$2$1");
  const words=norm.replace(/[()\[\]{}«»"“”]/g," ").split(/\s+/).filter(Boolean);
  const units=[],wordsOf=[];let wi=-1;
@@ -119,8 +117,32 @@ function duaUnits(model,text,pause=true){
  const push=(u)=>{if(u!=null&&u>=2){units.push(u);wordsOf.push(wi)}};
  const cid=(ch)=>{const map={"ة":"ت","ى":"ا","ؤ":"ء","ئ":"ء","آ":"ء","أ":"ء","إ":"ء","ٱ":"ا","ک":"ك","ی":"ي","ہ":"ه","ھ":"ه","ے":"ي","ۀ":"ه","ؤ":"ء","ئ":"ء","ء":"ء","آ":"ء"};try{return model.tokens.id(map[ch]||ch)}catch(e){return null}};
  for(const w of words){
-  const clean=w.replace(/[ـٰٕٓٔۖ-ۭ.,،؛:!?؟﴾﴿]/g,"");
+  let clean=w.replace(/[ـٕٓٔۖ-ۭ.,،؛:!?؟﴾﴿]/g,"");
   if(!clean)continue;wi++;
+  // Allah / Allahumma, with or without a prefix (bi-, wa-, li-...):
+  // in connected reading there is no hamza or opening vowel before it,
+  // so encoding one flags a correct reading (kids Bismillah 25% bug).
+  const base=clean.replace(/[ً-ٰٟ]/g,"");
+  const allahM=base.match(/^(ب|و|ف|ل|ت)?(الله|لله)(م)?$/);
+  if(allahM&&!(allahM[1]==="ل"&&allahM[2]==="الله")){
+   const pre=allahM[1]||(base==="لله"?"ل":null),isHumma=!!allahM[3];
+   if(pre){push(cid(pre));push(pre==="ل"||pre==="ب"?32:31)}
+   else if(wi===0){push(cid("ء"));push(31)}
+   push(cid("ل"));push(cid("ل"));push(34);push(cid("ه"));
+   if(isHumma){push(33);push(cid("م"));push(cid("م"));push(31)}
+   else{const fv=[...clean].reverse().find(c=>"َُِ".includes(c));if(fv)push(fv==="َ"?31:fv==="ِ"?32:33)}
+   continue;
+  }
+  // Hamzat wasl of the definite article: connected, the alif drops;
+  // before a sun letter the lam drops too and the sun letter doubles
+  // (ar-rahman, ash-shaytan). At the start it is pronounced "a-".
+  if(clean[0]==="ا"&&clean[1]==="ل"&&clean.length>2){
+   if(sun.includes(clean[2]))clean=wi===0?"اَ"+clean.slice(2):clean.slice(2);
+   else if(wi===0)clean="اَ"+clean.slice(1);
+   else clean=clean.slice(1);
+  }else if(wi>0&&clean[0]==="ا"&&"َُِ".includes(clean[1]||"")&&clean[3]==="ْ"){
+   clean=clean.slice(2); // wasl alif of e.g. ihdina drops when connected
+  }
   const chars=[...clean];let prevCons=null;
   for(let i=0;i<chars.length;i++){
    const ch=chars[i],next=chars[i+1]||"";
@@ -136,6 +158,7 @@ function duaUnits(model,text,pause=true){
    if(ch==="ٗ"){push(36);continue}
    if(/[ً-ٟ]/.test(ch))continue;
    if(ch==="ا"||ch==="ى"){
+     if(ch==="ا"&&i>0&&chars[i+2]==="ْ"){prevCons=null;continue}
      if(units.length&&wordsOf[wordsOf.length-1]===wi&&units[units.length-1]===31){units[units.length-1]=34;prevCons=null;continue}
      if(i===0){prevCons=cid("ء");push(prevCons);continue}
      push(34);prevCons=null;continue}
@@ -225,6 +248,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
  let units,wordsOf,wordCount,readCount=null,remainCount=null,startOffset=0;
+ const optIn=cur.kids?["cons_sub","cons_del"]:undefined;
  if(cur.kind==="quran"){
   this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
   if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);
@@ -246,7 +270,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
   let best=null;
   for(const v of variants){
    const enc=duaUnits(model,v,false);if(!enc.units.length)continue;
-   const r=QLabEngine.run(headA,headB,cal,model.defaultContext,enc.units,enc.wordsOf);
+   const r=QLabEngine.run(headA,headB,cal,model.defaultContext,enc.units,enc.wordsOf,optIn);
    const fw=r.sites.filter(s=>s.siteClass).length;
    if(!best||fw<best.fw)best={fw,r,enc};
    if(fw===0)break;
@@ -273,20 +297,20 @@ async checkHeads(heads,session,cur,heardText,secs,model){
   for(const off of [0,1])for(const k of cand){if(off+k>wordCount)continue;
    const keep=[];units.forEach((u,i)=>{if(wordsOf[i]>=off&&wordsOf[i]<off+k)keep.push(i)});
    if(!keep.length)continue;
-   const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off));
+   const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off),optIn);
    const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
    runs.push({k,off,r,fw,ratio:fw/k,dist:Math.abs(k-guess)+off*0.5});
   }
-  runs.sort((a,b)=>a.ratio-b.ratio||a.dist-b.dist||a.fw-b.fw);
+  runs.sort((a,b)=>a.ratio-b.ratio||(cur.kids?b.k-a.k:0)||a.dist-b.dist||a.fw-b.fw);
   const chosen=runs[0];
   readCount=chosen.k;startOffset=chosen.off;res=chosen.r;wordCount=readCount;
  }else{
-  res=QLabEngine.run(headA,headB,cal,context,units,wordsOf);
+  res=QLabEngine.run(headA,headB,cal,context,units,wordsOf,optIn);
   if(cur.kind==="quran"){readCount=wordCount;
    const fw0=new Set(res.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
    if(fw0>=Math.ceil(wordCount/2)&&wordCount>2){ // possible start offset: learner began a word later
     for(const off of [1,2]){const keep=[];units.forEach((u,i)=>{if(wordsOf[i]>=off)keep.push(i)});
-     const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off));
+     const r=QLabEngine.run(headA,headB,cal,context,keep.map(i=>units[i]),keep.map(i=>wordsOf[i]-off),optIn);
      const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
      if(fw<fw0-off){res=r;startOffset=off;readCount=wordCount-off;wordCount=readCount;break}}
    }
