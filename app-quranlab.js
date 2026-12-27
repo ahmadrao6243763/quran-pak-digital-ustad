@@ -1,3 +1,20 @@
+/* ===== KIDS MIC LOCK — DO NOT CHANGE / بچوں کا مائک نظام بند ہے =====
+   Ali's settled rule (2026-12-27): children's checking is SOFT forever.
+   Pass = 40%, only a wrong LETTER is caught (cons_sub), harakat/tajweed
+   strictness NEVER applies to children, recording 60s, silence = wrong,
+   no Skip / no Forcefully True for children. This broke repeatedly
+   (v166-v175, strict 100% in v174, letters judged as duas marking a
+   correct Alif wrong) because the rule was copied in many places.
+   Now it lives ONLY here. Every recorder config passes through micCfg()
+   in Recorder.idle() AND Recorder.start(), so a new page that forgets
+   kids:1 still gets the soft check while S.audience==="kids".
+   Do not edit these values, do not re-add per-page copies. Adults: 60%. */
+const KIDS_MIC=Object.freeze({passMark:40,maxSecs:60,classes:Object.freeze(["cons_sub"])});
+function micCfg(cfg){cfg={...(cfg||{})};
+ const kids=!!cfg.kids||(typeof S!=="undefined"&&S.audience==="kids"&&["qaida","quran","dua"].includes(cfg.kind));
+ if(kids){cfg.kids=1;cfg.passMark=KIDS_MIC.passMark;cfg.maxSecs=KIDS_MIC.maxSecs}
+ else{delete cfg.kids;cfg.passMark=60;cfg.maxSecs=cfg.maxSecs||60}
+ return cfg}
 /* Quran Lab TajweedFormer SDK 4.1.2 — feedback engine per
    https://sdk.quranlab.ai/skills/quranlab-sdk/ref/engine.md
    The SDK hears and reports what it heard; feedback below is this app's
@@ -248,8 +265,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
  let units,wordsOf,wordCount,readCount=null,remainCount=null,startOffset=0;
- const KIDS_CHECK_HARAKAT=false; // false = only letter mistakes for children
- const optIn=(cur.kids&&!KIDS_CHECK_HARAKAT)?(cur.kind==="qaida"?["cons_sub","cons_del"]:["cons_sub"]):undefined;
+ const optIn=cur.kids?[...KIDS_MIC.classes]:undefined; // KIDS MIC LOCK: soft, letter only
  if(cur.kind==="quran"){
   this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
   if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);

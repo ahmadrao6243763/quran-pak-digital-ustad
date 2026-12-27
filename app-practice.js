@@ -302,7 +302,7 @@ startSR(cur){
   r.start();cur.sr=r;cur.srOn=true;
  }catch(e){cur.srOn=false}
 },
-async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates:[],finals:[],secs:0,paused:false,recording:true,stopping:false,srBlocked:false};const cur=this.cur;
+async start(cfg){cfg=micCfg(cfg);this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates:[],finals:[],secs:0,paused:false,recording:true,stopping:false,srBlocked:false};const cur=this.cur;
  const ui=document.getElementById("recUI");if(ui)ui.innerHTML=`<div class="recwait">${S.lang==="ur"?"سیکھنا شروع کرنے کے لیے اجازت دیں":"Allow permission to start learning"}</div>`;
  this.curCfg=cfg;
  // Whisper model download/load in parallel with recording (first time only)
@@ -324,7 +324,7 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
 pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;if(cur.live)cur.live.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;if(cur.live)cur.live.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
 stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;try{cur.live&&cur.live.kill()}catch(e){}clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
-idle(cfg){const part=cfg&&(cfg.kind==="quran"||cfg.kind==="dua")&&cfg.totalWords>2?`<div class="partinfo">${S.lang==="ur"?"جتنے الفاظ پڑھ سکیں پڑھ کر بھیجیں، صرف ان کی جانچ ہوگی":"Read as many words as you can, only those will be checked"}</div>`:"";return part+`<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
+idle(cfg){cfg=micCfg(cfg);const part=cfg&&(cfg.kind==="quran"||cfg.kind==="dua")&&cfg.totalWords>2?`<div class="partinfo">${S.lang==="ur"?"جتنے الفاظ پڑھ سکیں پڑھ کر بھیجیں، صرف ان کی جانچ ہوگی":"Read as many words as you can, only those will be checked"}</div>`:"";return part+`<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
 resumeStart(){const seg=this.parts[this.last?.keyBase],total=this.last?.totalWords||0;if(!seg||!total)return this.last?.nextStart||0;let i=0;while(i<total&&seg.marksByWord[i]===true)i++;if(i>=total)return total-1;return i>0?i-1:0},
 nextPart(){closeSheet();if(this.last&&this.last.kind==="dua")return this.paintDuaFrom(this.resumeStart());Practice.paintFrom(this.resumeStart())},
 retryPart(){closeSheet();if(this.last&&this.last.kind==="dua")return this.paintDuaFrom(this.resumeStart());Practice.paintFrom(this.resumeStart())},
@@ -358,18 +358,18 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const big=document.querySelector(".qaida-screen .learnbig");
  if(big)big.classList.add("scanning-letter");
  const step=Math.max(25,Math.min(70,500/Math.max(1,spans.length||1)));
- for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");if(cur.kids||!(spans[k].classList.contains("ok")&&!marks[k])){spans[k].classList.remove("ok","bad");spans[k].classList.add(marks[k]?"ok":"bad")}}
+ for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");if(!(spans[k].classList.contains("ok")&&!marks[k])){spans[k].classList.remove("ok","bad");spans[k].classList.add(marks[k]?"ok":"bad")}}
  await new Promise(r=>setTimeout(r,spans.length?200:500));
- if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
+ if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=(cur.passMark||60)?"ok":"bad")}
  this.cur=null;
- let ok=sc>=(cur.kids?40:60);
+ let ok=sc>=((cur.passMark||60));
  if(cur.kind==="quran"||cur.kind==="dua"){
   const base=cur.keyBase||cur.key;
   this.parts[base]=this.parts[base]&&this.parts[base].marksByWord?this.parts[base]:{marksByWord:{},voices:[]};
   const seg=this.parts[base];
   const remain=result?result.remainCount:(cur.totalWords-(cur.partStart||0));
   const off=result&&result.startOffset?result.startOffset:0;
-  const liveAbs=cur.kids?[]:[...(cur.liveGreen||[]),...((result&&result.liveGreen)||[])];
+  const liveAbs=[...(cur.liveGreen||[]),...((result&&result.liveGreen)||[])];
   const liveReach=liveAbs.length?Math.max(...liveAbs)-(cur.partStart||0)+1:0;
   let readCount=Math.max(result?Math.min(result.readCount||0,result.remainCount||0):0,Math.min(liveReach,remain||liveReach));
   for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:(k<marks.length?marks[k]:seg.marksByWord[ai])}
@@ -393,7 +393,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   else if(readCount>=remain&&remain>0){
    const wl=cur.allWords||(cur.kind==="dua"?words:(Practice.partState&&Practice.partState.wl?Practice.partState.wl:words));
    words=wl.slice();marks=wl.map((_,i)=>!!seg.marksByWord[i]);
-   sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=(cur.kids?40:60);
+   sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=((cur.passMark||60));
   }
  }
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
@@ -483,7 +483,7 @@ kidsLesson(i){i=+i||0;const ur=S.lang==="ur",it=kidsItems()[i];if(!it||!kidsOpen
  <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ok"><i></i>Result</span><button class="speakerbtn duaaudio" aria-label="listen" onclick="${speaker}">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
  <button type="button" class="kids-gift" style="width:100%;margin-top:10px" onclick="go('learn','kidsGift',${i})">🎁 ${ur?"اس سبق کا تحفہ کھولو":"Open this lesson's gift"}<small>${kidsAct(i)[0]} ${ur?kidsAct(i)[1]:kidsAct(i)[2]}</small></button>
- <div class="kw-nextrow">${i>0?`<button type="button" class="kw-nextbtn prev" onclick="go('learn','kidsLesson',${i-1})">⬅️ ${ur?"پچھلا سبق":"Previous"}</button>`:""}${i<31?`<button type="button" class="kw-nextbtn" onclick="go('learn','kidsLesson',${i+1})">${ur?"اگلا سبق":"Next lesson"} ➡️</button>`:`<button type="button" class="kw-nextbtn" onclick="go('learn','kids')">🏠 ${ur?"بچوں کی دنیا":"Children's World"}</button>`}</div><div id="recUI" class="recUI">${Recorder.idle({kind:i===0?"quran":"dua",n:1,a:1,kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:it.rec==="auzubillah"?193:0,rec:it.rec||"",clip:it.clip||"",key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t,maxSecs:60})}</div></main>`},
+ <div class="kw-nextrow">${i>0?`<button type="button" class="kw-nextbtn prev" onclick="go('learn','kidsLesson',${i-1})">⬅️ ${ur?"پچھلا سبق":"Previous"}</button>`:""}${i<31?`<button type="button" class="kw-nextbtn" onclick="go('learn','kidsLesson',${i+1})">${ur?"اگلا سبق":"Next lesson"} ➡️</button>`:`<button type="button" class="kw-nextbtn" onclick="go('learn','kids')">🏠 ${ur?"بچوں کی دنیا":"Children's World"}</button>`}</div><div id="recUI" class="recUI">${Recorder.idle(i>=2?{kind:"qaida",lid:1,idx:i-2,tab:"lesson",kids:1,journey:i,id,clip:it.clip||"",alts:[it.t,it.say],key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:1,allWords:[it.t],target:it.say||it.t,scanText:it.t,label:it.t}:{kind:i===0?"quran":"dua",n:1,a:1,kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:it.rec==="auzubillah"?193:0,rec:it.rec||"",clip:it.clip||"",key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t})}</div></main>`},
 kidsGift(i){i=+i||0;const ur=S.lang==="ur";
  const act=kidsAct(i),got=(S.kidsGift||{})[i]||0;
  return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${ur?act[1]:act[2]}</h2></div>
@@ -580,7 +580,7 @@ qaidaHome(){const ur=S.lang==="ur",wrong=Object.keys(S.qaidaWrong).length,done=O
  const card=l=>{const tot=l.items.length+(l.ex?l.ex.length:0);let d=0;l.items.forEach((_,i)=>{if(S.qaidaDone[qKey(l.id,"lesson",i)])d++});(l.ex||[]).forEach((_,i)=>{if(S.qaidaDone[qKey(l.id,"ex",i)])d++});const pc=tot?Math.round(d/tot*100):0;
  return `<div class="qcard" onclick="go('learn','qaidaGrid',[${l.id},'lesson','all'])" role="button"><div class="qcard-top"><span class="qnum" style="--pc:${pc}"><b class="num">${String(l.id).padStart(2,"0")}</b><small>LESSON</small></span><div class="grow"><h3>${ur?l.ur:l.en}</h3><p>${l.multi?(ur?"کئی اسباق":"Multiple Lessons"):(ur?"ایک سبق":"Single Lesson")}</p></div></div><div class="qcard-bot">${pc?`<div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${pc}%"></i></div><b class="num">${pc}%</b></div>`:`<span class="qstart">${ur?"شروع":"Start"}</span>`}<span class="qmed">${l.med}</span></div></div>`};
  const last=S.qaidaLast?QAIDA[S.qaidaLast[0]-1]:null;const lp=last?Math.round(qItems(last,S.qaidaLast[2]).filter((_,i)=>S.qaidaDone[qKey(last.id,S.qaidaLast[2]||"lesson",i)]).length/Math.max(1,qItems(last,S.qaidaLast[2]).length)*100):0;
- return `<main class="qhome" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn')" aria-label="back">${icon("back")}</button><h2 class="grow">${ur?"قاعدہ سیکھیں":"Learn Qaida"}</h2><span class="qstar">★</span></div>
+ return `<main class="qhome" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn',S.audience==='kids'?'kids':'home')" aria-label="back">${icon("back")}</button><h2 class="grow">${ur?"قاعدہ سیکھیں":"Learn Qaida"}</h2><span class="qstar">★</span></div>
  <div class="qoverall"><b>◎ ${ur?"مجموعی پیش رفت":"Overall Progress"}</b><span class="num">${qaidaPct()}%</span><div class="bar"><i style="width:${qaidaPct()}%"></i></div></div>
  <div class="qstats"><div class="qstat"><span>${ur?"سیکھے الفاظ":"Learned Words"}</span><b class="num">${done}</b></div><div class="qstat"><span>${ur?"غلطیاں":"Mistakes"}</span><div class="row"><b class="num">${wrong||"--"}</b><button class="qfix" ${wrong?"":"disabled"} onclick="Practice.fixNow()">${ur?"ابھی ٹھیک کریں":"Fix Now"}</button></div></div></div>
  ${last?`<p class="qsec">${ur?"وہیں سے شروع کریں":"Resume Learning"}</p><div class="qresume" onclick="go('learn','qaidaLesson',[${S.qaidaLast[0]},${S.qaidaLast[1]},'${S.qaidaLast[2]||"lesson"}'])" role="button"><div class="row"><b class="grow">${ur?last.ur:last.en}</b><span>›</span></div><div class="qprog"><span>${ur?"پیش رفت":"Progress"}</span><div class="bar"><i style="width:${lp}%"></i></div><b class="num">${lp}%</b></div></div>`:""}
@@ -660,7 +660,7 @@ paintFrom(start){const st=this.partState;if(!st)return;start=Math.max(0,Math.min
  const info=document.getElementById("partInfo");if(info)info.innerHTML=st.wl.length>12?`${S.lang==="ur"?"لفظ":"Word"} <span class="num">${start+1}/${st.wl.length}</span> — ${S.lang==="ur"?"جتنے پڑھ سکیں پڑھ کر بھیجیں":"read as many as you can"}`:"";
  const partText=st.wl.slice(start).join(" ");
  const ru=document.getElementById("recUI");
- if(ru)ru.innerHTML=Recorder.idle({kind:"quran",n:st.n,a:st.a,key:`quran:${st.n}:${st.a}:s${start}`,keyBase:`quran:${st.n}:${st.a}`,partStart:start,totalWords:st.wl.length,maxSecs:60,target:partText,scanText:partText,label:partText})},
+ if(ru)ru.innerHTML=Recorder.idle({kind:"quran",kids:(Recorder.last&&Recorder.last.keyBase===`quran:${st.n}:${st.a}`&&Recorder.last.kids)?1:undefined,journey:(Recorder.last&&Recorder.last.keyBase===`quran:${st.n}:${st.a}`)?Recorder.last.journey:undefined,n:st.n,a:st.a,key:`quran:${st.n}:${st.a}:s${start}`,keyBase:`quran:${st.n}:${st.a}`,partStart:start,totalWords:st.wl.length,target:partText,scanText:partText,label:partText,allWords:st.wl})},
 myPartVoice(){const st=this.partState;if(!st)return;Recorder.myVoice(`quran:${st.n}:${st.a}:s${st.start||0}`)},
 async loadAyah(n,a){const box=document.getElementById("ayahBox");if(!box)return;try{const[v,tr]=await Promise.all([surahText(n),translationFor(n,S.transLang)]);const ay=v[a-1];const txt=qText(ay);box.classList.add("learncard","ayahlearn");
  const clean=String(txt).replace(/[\uE000-\uF8FF\u200E\u200F\u061C]/g,"").replace(/\u00a0/g," ");

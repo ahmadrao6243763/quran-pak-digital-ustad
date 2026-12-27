@@ -147,7 +147,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   <div class="kw-top"><button type="button" class="kw-profile" onclick="go('learn','kidsProfile')"><span class="kw-avatar">${st.avatar}</span><b>${esc(st.name)}</b><i>⭐ <span class="num">${st.giftStars}</span></i></button>
   <span class="kw-topbtns"><button type="button" class="kw-round purple" onclick="go('settings')" aria-label="${ur?"سیٹنگز":"Settings"}">⚙️</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></span></div>
   <div class="kw-sign"><span class="kw-leaf">🌿</span><div><h1>${ur?"بچوں کی دنیا":"Children's World"}</h1><p>${ur?"سیکھیں • کھیلیں • آگے بڑھیں":"Learn • Play • Grow"}</p></div><span class="kw-leaf flip">🌿</span></div>
-  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=181" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
+  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=182" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
   <section class="kw-continue"><div class="grow"><small>${st.allDone?(ur?"ماشاء اللہ! روزانہ سبق مکمل":"Masha Allah! Daily lessons complete"):(ur?"آج کا سبق جاری رکھیں":"Continue today's lesson")}</small>
    <h2 dir="rtl">${esc(it.t)}</h2><p>${ur?it.ur:it.en} · <span class="num">${st.lessons}/${st.lessonsTot}</span> ${ur?"مکمل":"done"}</p>
    <div class="kw-bar"><i style="width:${Math.round(st.lessons/st.lessonsTot*100)}%"></i></div></div>
