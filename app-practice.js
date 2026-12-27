@@ -316,10 +316,16 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
 pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;if(cur.live)cur.live.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;if(cur.live)cur.live.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
 stopStream(){if(this.cur){const cur=this.cur;cur.recording=false;cur.stopping=true;try{cur.live&&cur.live.kill()}catch(e){}clearInterval(cur.timer);clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}try{cur.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{cur.ctx?.close()}catch(e){}}},
 discard(){const cfg=this.curCfg;try{this.cur?.mr?.stop()}catch(e){}this.stopStream();this.cur=null;const ui=document.getElementById("recUI");if(ui)ui.innerHTML=Recorder.idle(cfg)},
-idle(cfg){const part=cfg&&cfg.kind==="quran"&&cfg.totalWords>12?`<div class="partinfo">${S.lang==="ur"?"جتنے الفاظ پڑھ سکیں پڑھ کر بھیجیں، صرف ان کی جانچ ہوگی":"Read as many words as you can, only those will be checked"}</div>`:"";return part+`<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
+idle(cfg){const part=cfg&&(cfg.kind==="quran"||cfg.kind==="dua")&&cfg.totalWords>2?`<div class="partinfo">${S.lang==="ur"?"جتنے الفاظ پڑھ سکیں پڑھ کر بھیجیں، صرف ان کی جانچ ہوگی":"Read as many words as you can, only those will be checked"}</div>`:"";return part+`<button class="btn bigmic" aria-label="record" onclick='Recorder.start(${JSON.stringify(cfg).replace(/'/g,"\\'")})'>${icon("mic")}</button><div class="mut small">Click to record voice!</div>`},
 resumeStart(){const seg=this.parts[this.last?.keyBase],total=this.last?.totalWords||0;if(!seg||!total)return this.last?.nextStart||0;let i=0;while(i<total&&seg.marksByWord[i]===true)i++;if(i>=total)return total-1;return i>0?i-1:0},
-nextPart(){closeSheet();Practice.paintFrom(this.resumeStart())},
-retryPart(){closeSheet();Practice.paintFrom(this.resumeStart())},
+nextPart(){closeSheet();if(this.last&&this.last.kind==="dua")return this.paintDuaFrom(this.resumeStart());Practice.paintFrom(this.resumeStart())},
+retryPart(){closeSheet();if(this.last&&this.last.kind==="dua")return this.paintDuaFrom(this.resumeStart());Practice.paintFrom(this.resumeStart())},
+paintDuaFrom(start){const cur=this.last;if(!cur||!cur.allWords)return;start=Math.max(0,Math.min(cur.allWords.length-1,start||0));
+ const seg=this.parts[cur.keyBase];
+ document.querySelectorAll(".dua-screen .ayahword").forEach((el,i)=>{const m=seg?seg.marksByWord[i]:undefined;el.classList.toggle("ok",m===true);el.classList.toggle("bad",m===false);el.classList.toggle("part-dim",m===true&&i<start);el.classList.toggle("part-now",i>=start&&m!==true)});
+ const partText=cur.allWords.slice(start).join(" ");
+ const cfg={...cur,partStart:start,key:cur.keyBase+":s"+start,target:partText,scanText:partText,label:partText};
+ this.curCfg=cfg;const ru=document.getElementById("recUI");if(ru)ru.innerHTML=Recorder.idle(cfg)},
 async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sending&&this.cur.sent)return;const cur=this.cur;cur.sent=true;this.last=cur;if(!cur.partStart){attemptsLeft();S.attempts=Math.max(1,(+S.attempts||6)-1);save()}document.querySelectorAll(".attemptCount").forEach(e=>e.textContent=String(S.attempts).padStart(2,"0"));const ui=document.getElementById("recUI");
  if(ui)ui.innerHTML=`<div class="processing"><b>Processing</b><div class="mut small">Just a moment! Reviewing your pronunciation for accurate results...</div><div class="mut small" id="procStatus"></div><div class="procbar"><i id="procBarFill"></i></div></div>`;
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("ok","bad");e.classList.add("checking")});
@@ -339,7 +345,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const ur=S.lang==="ur";let{words,marks,heard}=result||{words:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean),marks:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).map(()=>false),heard:false};
  let sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
  // Inline processing like reference: screen stays, words/letter scan in place
- let spans=[...document.querySelectorAll(".quran-screen .ayahword,.dua-screen .ayahword")];if(cur.kind==="quran")spans=spans.slice(cur.partStart||0,(cur.partStart||0)+marks.length);
+ let spans=[...document.querySelectorAll(".quran-screen .ayahword,.dua-screen .ayahword")];if(cur.kind==="quran"||cur.kind==="dua")spans=spans.slice((cur.partStart||0)+(result&&result.startOffset||0),(cur.partStart||0)+(result&&result.startOffset||0)+marks.length);
  const big=document.querySelector(".qaida-screen .learnbig");
  if(big)big.classList.add("scanning-letter");
  const step=Math.max(25,Math.min(70,500/Math.max(1,spans.length||1)));
@@ -348,7 +354,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
  let ok=sc>=60;
- if(cur.kind==="quran"){
+ if(cur.kind==="quran"||cur.kind==="dua"){
   const base=cur.keyBase||cur.key;
   this.parts[base]=this.parts[base]&&this.parts[base].marksByWord?this.parts[base]:{marksByWord:{},voices:[]};
   const seg=this.parts[base];
@@ -360,7 +366,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:(k<marks.length?marks[k]:seg.marksByWord[ai])}
   for(const ai of liveAbs)if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=true;
   if(readCount>0&&!seg.voices.some(v=>v.key===cur.key))seg.voices.push({key:cur.key,start:cur.partStart||0});
-  const allWords=(Practice.partState&&Practice.partState.wl)?Practice.partState.wl:words;
+  const allWords=cur.kind==="dua"?(cur.allWords||words):((Practice.partState&&Practice.partState.wl)?Practice.partState.wl:words);
   const accMarks=allWords.map((_,i)=>i in seg.marksByWord?seg.marksByWord[i]:null);
   const correctN=accMarks.filter(m=>m===true).length;
   if(readCount>0&&correctN<cur.totalWords){
@@ -376,7 +382,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   }
   if(correctN>=cur.totalWords){words=allWords;marks=accMarks.map(m=>m===true);sc=100;ok=true}
   else if(readCount>=remain&&remain>0){
-   const wl=Practice.partState&&Practice.partState.wl?Practice.partState.wl:words;
+   const wl=cur.kind==="dua"?(cur.allWords||words):(Practice.partState&&Practice.partState.wl?Practice.partState.wl:words);
    words=wl.slice();marks=wl.map((_,i)=>!!seg.marksByWord[i]);
    sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=60;
   }
@@ -438,7 +444,7 @@ duaList(arg){const[ci,si]=arg,ur=S.lang==="ur",c=DUA_CATS[ci],sb=c&&c[3][si];if(
  return `<main class="qhome" dir="ltr"><div class="qhead"><button class="backbtn" onclick="go('learn','duaCat',${ci})" aria-label="back">${icon("back")}</button><h2 class="grow">${ur?sb[1]:sb[0]}</h2></div>${sb[2].map(row).join("")}</main>`},
 duaPractice(arg){const[ci,si,pos]=arg,ur=S.lang==="ur",c=DUA_CATS[ci],sb=c&&c[3][si],id=sb&&sb[2][pos],d=id!=null&&DUA_DATA[id];
  if(!d)return this.duaHome();
- S.duaLast=[ci,si,pos];save();QLab.preload();
+ S.duaLast=[ci,si,pos];save();QLab.preload();Recorder.parts["dua:"+id]={marksByWord:{},voices:[]};
  const dl=Views.duaLang(),mean=dl==="en"?d[1]:d[2],fs=(+S.duaFont||100)/100;
  const words=d[0].split(/\s+/).filter(Boolean).map(w=>`<span class="ayahword">${esc(w)}</span>`).join(" ");
  const done=(S.duaDone||{})[id],bad=(S.duaWrong||{})[id],fav=(S.duaFavs||[]).includes(id);
@@ -449,7 +455,7 @@ duaPractice(arg){const[ci,si,pos]=arg,ur=S.lang==="ur",c=DUA_CATS[ci],sb=c&&c[3]
  <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ${done?"ok":bad?"bad":"ok"}"><i></i>Result</span><button class="speakerbtn duaaudio" data-dua-audio="${id}" aria-pressed="false" aria-label="${ur?"دعا سنیں":"Listen to dua"}" onclick="playDua(${id})">${icon("speaker")}</button><button class="speakerbtn duafav ${fav?"on":""}" aria-label="${ur?"پسندیدہ":"Favorite"}" onclick="Views.duaFav(${id})">${icon("heart")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
  <div class="ayatnav"><button onclick="Practice.nextDua(${ci},${si},${pos})" aria-label="next">«</button><span>${ur?"دعا":"Dua"} <b class="num">${pos+1}/${sb[2].length}</b></span><button onclick="go('learn','duaPractice',[${ci},${si},${Math.max(0,pos-1)}])" aria-label="previous">»</button></div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
- <div id="recUI" class="recUI">${Recorder.idle({kind:"dua",ci,si,pos,id,key:"dua:"+id,target:d[0],scanText:d[0],label:d[0],maxSecs:60})}</div></main>`},
+ <div id="recUI" class="recUI">${Recorder.idle({kind:"dua",ci,si,pos,id,key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:d[0].split(/\s+/).filter(Boolean).length,allWords:d[0].split(/\s+/).filter(Boolean),target:d[0],scanText:d[0],label:d[0],maxSecs:60})}</div></main>`},
 nextDua(ci,si,pos){const sb=DUA_CATS[ci][3][si];
  if(pos+1<sb[2].length)go("learn","duaPractice",[ci,si,pos+1]);
  else if(si+1<DUA_CATS[ci][3].length)go("learn","duaList",[ci,si+1]);

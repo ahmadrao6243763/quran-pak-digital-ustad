@@ -108,12 +108,16 @@ run(headsA,headsB,cal,context,units,wordsOf,optIn){
  return{sites,path:P,pathWord:W};
 }};
 
-function duaUnits(model,text){
- const words=String(text||"").replace(/[()\[\]{}«»"“”]/g," ").split(/\s+/).filter(Boolean);
+function duaUnits(model,text,pause=true){
+ const norm=String(text||"")
+  .replace(/[ٱا]للَّٰه([َُِ]?)/g,"اَلْلَاه$1").replace(/[ٱا]للَّه([َُِ]?)/g,"اَلْلَاه$1")
+  .replace(/لِلَّٰه([َُِ]?)/g,"لِلْلَاه$1").replace(/لِلَّه([َُِ]?)/g,"لِلْلَاه$1")
+  .replace(/([ً-ٟ])(ّ)/g,"$2$1");
+ const words=norm.replace(/[()\[\]{}«»"“”]/g," ").split(/\s+/).filter(Boolean);
  const units=[],wordsOf=[];let wi=-1;
  const sun="تثدذرزسشصضطظنل";
  const push=(u)=>{if(u!=null&&u>=2){units.push(u);wordsOf.push(wi)}};
- const cid=(ch)=>{const map={"ة":"ت","ى":"ا","ؤ":"ء","ئ":"ء","آ":"ء","أ":"ء","إ":"ء","ٱ":"ا"};try{return model.tokens.id(map[ch]||ch)}catch(e){return null}};
+ const cid=(ch)=>{const map={"ة":"ت","ى":"ا","ؤ":"ء","ئ":"ء","آ":"ء","أ":"ء","إ":"ء","ٱ":"ا","ک":"ك","ی":"ي","ہ":"ه","ھ":"ه","ے":"ي","ۀ":"ه","ؤ":"ء","ئ":"ء","ء":"ء","آ":"ء"};try{return model.tokens.id(map[ch]||ch)}catch(e){return null}};
  for(const w of words){
   const clean=w.replace(/[ـٰٕٓٔۖ-ۭ.,،؛:!?؟﴾﴿]/g,"");
   if(!clean)continue;wi++;
@@ -128,6 +132,8 @@ function duaUnits(model,text){
    if(ch==="ُ"){push(33);continue}
    if(ch==="ّ"){if(prevCons!=null)push(prevCons);continue}
    if(ch==="ْ"||ch==="ٰ"){if(ch==="ٰ"){if(units.length&&units[units.length-1]===31){units[units.length-1]=34}else push(34)}continue}
+   if(ch==="ٖ"){push(35);continue}
+   if(ch==="ٗ"){push(36);continue}
    if(/[ً-ٟ]/.test(ch))continue;
    if(ch==="ا"||ch==="ى"){
      if(units.length&&wordsOf[wordsOf.length-1]===wi&&units[units.length-1]===31){units[units.length-1]=34;prevCons=null;continue}
@@ -140,6 +146,26 @@ function duaUnits(model,text){
    const id=cid(ch);if(id!=null){push(id);prevCons=id}
    if(ch==="آ")push(34);
   }
+ }
+ // Pause at the end (and at ، ؛ :) drops the final short vowel/tanween,
+ // so a correctly paused ending is not flagged as a deleted vowel.
+ const pauseWord=(w)=>{
+   for(let i=units.length-1;i>=0;i--){
+     if(wordsOf[i]!==w)continue;
+     const u=units[i];
+     if(u===31||u===32||u===33){units.splice(i,1);wordsOf.splice(i,1);continue}
+     break;
+   }
+ };
+ if(pause)words.forEach((w,i)=>{if(/[،؛:]$/.test(w))pauseWord(i)});
+ if(pause&&wi>=0){
+   const last=words[words.length-1]||"";
+   if(/[ٌٍ]$/.test(last)){ // tanween vowel + noon both drop in pause
+     for(let n=0;n<2&&units.length;n++){units.pop();wordsOf.pop()}
+   }else if(/ًا$/.test(last)){
+     // encoded as short-a + noon + long-aa; pause keeps only long-aa
+     if(units.length>2&&units[units.length-1]===34){units.splice(units.length-3,2);wordsOf.splice(wordsOf.length-3,2)}
+   }else pauseWord(wi);
  }
  return{units,wordsOf,wordCount:wi+1};
 }
@@ -209,16 +235,30 @@ async checkHeads(heads,session,cur,heardText,secs,model){
   const keep=[];ref.units.forEach((u,i)=>{const w=ref.words[i];if(w>=start&&w<windowEnd)keep.push(i)});
   units=keep.map(i=>ref.units[i]);wordsOf=keep.map(i=>ref.words[i]-start);
   wordCount=windowEnd-start;remainCount=ref.wordCount-start;
- }else if(cur.kind==="dua"){const enc=duaUnits(model,cur.scanText||cur.target||"");if(!enc.units.length)throw new Error("dua text not recognised");units=enc.units;wordsOf=enc.wordsOf;wordCount=enc.wordCount;
+ }else if(cur.kind==="dua"){const enc=duaUnits(model,cur.scanText||cur.target||"");if(!enc.units.length)throw new Error("dua text not recognised");units=enc.units;wordsOf=enc.wordsOf;wordCount=enc.wordCount;remainCount=cur.totalWords?cur.totalWords-(cur.partStart||0):wordCount;
  }else{
-  const base=(cur.scanText||"").replace(/[ً-ٰٟـ]/g,"")[0];
-  let id=model.tokens.id(base);
-  if(id==null)throw new Error("letter token not found: "+base);
-  units=[id];wordsOf=[0];wordCount=1;
+  // Qaida: judge the whole spoken item, not only its first letter.
+  // Accept the glyph reading, the full spelling phrase, or its final
+  // sound (e.g. بَ, "با زبر بَ") — whichever the learner actually said.
+  const variants=[...new Set([cur.scanText,cur.target,cur.checkText,
+    String(cur.target||"").trim().split(/\s+/).pop()].filter(Boolean))];
+  let best=null;
+  for(const v of variants){
+   const enc=duaUnits(model,v,false);if(!enc.units.length)continue;
+   const r=QLabEngine.run(headA,headB,cal,model.defaultContext,enc.units,enc.wordsOf);
+   const fw=r.sites.filter(s=>s.siteClass).length;
+   if(!best||fw<best.fw)best={fw,r,enc};
+   if(fw===0)break;
+  }
+  if(!best)throw new Error("qaida text not recognised");
+  units=best.enc.units;wordsOf=best.enc.wordsOf;wordCount=1;
+  const flagged0=new Set(best.r.sites.filter(s=>s.siteClass).map(s=>s.word));
+  this.timing.totalMs=Math.round(performance.now()-t0);
+  return{words:[cur.scanText||cur.target||""],marks:[flagged0.size===0],readCount:1,startOffset:0,remainCount:1,heard:heardText.trim().length>0||secs>0.5,heardText,flags:best.r.sites.filter(s=>s.siteClass)};
  }
  const context=model.defaultContext;
  let res=null;
- if(cur.kind==="quran"&&wordCount>12){
+ if((cur.kind==="quran"||cur.kind==="dua")&&wordCount>2){
   // Judge ONLY the words actually read. Judging a longer window than
   // the take forces the alignment to squeeze unread words into the
   // audio, which flags every word red (the v129 0% bug). Estimate the
@@ -226,7 +266,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
   // by which prefix length the engine flags least.
   const heardWords=heardText.trim()?heardText.trim().split(/\s+/).length:0;
   const byTime=Math.max(1,Math.floor(secs/0.35));
-  const guess=Math.max(1,Math.min(wordCount,heardWords||Math.min(12,byTime)));
+  const guess=Math.max(1,Math.min(wordCount,Math.max(heardWords,Math.min(wordCount,byTime))));
   const cand=[...new Set([guess-2,guess-1,guess,guess+1,guess+2].filter(k=>k>=1&&k<=wordCount))];
   const runs=[];
   for(const off of [0,1])for(const k of cand){if(off+k>wordCount)continue;
@@ -236,7 +276,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
    const fw=new Set(r.sites.filter(x=>x.siteClass).map(x=>x.word)).size;
    runs.push({k,off,r,fw,ratio:fw/k,dist:Math.abs(k-guess)+off*0.5});
   }
-  runs.sort((a,b)=>a.fw-b.fw||a.ratio-b.ratio||a.dist-b.dist);
+  runs.sort((a,b)=>a.ratio-b.ratio||a.dist-b.dist||a.fw-b.fw);
   const chosen=runs[0];
   readCount=chosen.k;startOffset=chosen.off;res=chosen.r;wordCount=readCount;
  }else{
@@ -253,7 +293,7 @@ async checkHeads(heads,session,cur,heardText,secs,model){
  }
  const flaggedWords=new Set(res.sites.filter(s=>s.siteClass).map(s=>s.word));
  let displayWords=(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean);
- if(cur.kind==="quran")displayWords=displayWords.slice(startOffset,startOffset+Math.max(1,readCount));
+ if(cur.kind==="quran"||cur.kind==="dua")displayWords=displayWords.slice(startOffset,startOffset+Math.max(1,readCount));
  let marks;
  if(cur.kind==="qaida")marks=displayWords.map(()=>flaggedWords.size===0);
  else if(wordCount===displayWords.length)marks=displayWords.map((_,i)=>!flaggedWords.has(i));
@@ -261,8 +301,8 @@ async checkHeads(heads,session,cur,heardText,secs,model){
  const outcome={correct:flaggedWords.size===0,mistakes:res.sites.filter(s=>s.siteClass).length,rules:[...new Set(res.sites.filter(s=>s.siteClass).map(s=>s.siteClass))]};
  try{if(cur.kind==="quran")session.reportRecited(cur.n,cur.a,cur.a,{outcome})}catch(e){}
  this.timing.totalMs=Math.round(performance.now()-t0);
- if(cur.kind==="quran"&&readCount>0){marks=marks.slice(0,readCount)}
- if(cur.kind==="quran"&&readCount===0){marks=displayWords.map(()=>false)}
+ if((cur.kind==="quran"||cur.kind==="dua")&&readCount>0){marks=marks.slice(0,readCount)}
+ if((cur.kind==="quran"||cur.kind==="dua")&&readCount===0){marks=displayWords.map(()=>false)}
  return{words:displayWords,marks,readCount,startOffset,remainCount,heard:heardText.trim().length>0||secs>0.5,heardText,flags:res.sites.filter(s=>s.siteClass)};
 },
 // Live place-following (engine.md: following the learner's place may use
