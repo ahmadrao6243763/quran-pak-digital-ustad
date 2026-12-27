@@ -353,7 +353,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  await new Promise(r=>setTimeout(r,spans.length?200:500));
  if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
- let ok=sc>=60;
+ let ok=sc>=(cur.kids?40:60);
  if(cur.kind==="quran"||cur.kind==="dua"){
   const base=cur.keyBase||cur.key;
   this.parts[base]=this.parts[base]&&this.parts[base].marksByWord?this.parts[base]:{marksByWord:{},voices:[]};
@@ -384,14 +384,14 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   else if(readCount>=remain&&remain>0){
    const wl=cur.kind==="dua"?(cur.allWords||words):(Practice.partState&&Practice.partState.wl?Practice.partState.wl:words);
    words=wl.slice();marks=wl.map((_,i)=>!!seg.marksByWord[i]);
-   sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=60;
+   sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=(cur.kids?40:60);
   }
  }
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
  if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaMid=S.qaidaMid||{};if(ok){if(!S.qaidaDone[k])addPoints(2);else addDaily(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];delete S.qaidaMid[k]}else if(sc>0){S.qaidaMid[k]=1;S.qaidaWrong[k]=1}else{S.qaidaWrong[k]=1;delete S.qaidaMid[k]}save()}
- else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(ok){if(!S.duaDone[cur.id])addPoints(3);else addDaily(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id]}else{S.duaWrong[cur.id]=1}if(!cur.kids)S.duaLast=[cur.ci,cur.si,cur.pos];save()}
+ else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(ok){if(!S.duaDone[cur.id])addPoints(3);else addDaily(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id]}else{S.duaWrong[cur.id]=1}if(!cur.kids)S.duaLast=[cur.ci,cur.si,cur.pos];if(ok&&cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save()}
  else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);else addDaily(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
- const next=cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?(cur.kids?`closeSheet();Practice.nextKidsDua(${cur.pos})`:`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`):`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
+ const next=cur.journey!=null?`closeSheet();go('learn','kids')`:cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?(cur.kids?`closeSheet();Practice.nextKidsDua(${cur.pos})`:`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`):`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const segVoices=cur.kind==="quran"&&this.parts[cur.keyBase]&&this.parts[cur.keyBase].voices?this.parts[cur.keyBase].voices:[];
  const mvBtns=segVoices.length>1?segVoices.map((v,i)=>`<button class="btn ghost" onclick="Recorder.myVoice('${v.key}')">🔊 My voice ${i+1}</button>`).join(""):`<button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button>`;
@@ -413,14 +413,14 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
  if(ui)ui.innerHTML=Recorder.idle(this.curCfg)},
-forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];save();closeSheet();if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
+forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
 };
 
 
 
 const KIDS_DUAS=[
-["🍽️","کھانے سے پہلے","Before eating","بِسْمِ اللَّهِ","اللہ کے نام سے","In the name of Allah",12],
-["🍽️","کھانے کے بعد","After eating","الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ","سب تعریف اللہ کے لیے ہے جس نے مجھے یہ کھانا کھلایا اور میری طاقت کے بغیر مجھے یہ رزق دیا۔","All praise is for Allah who fed me this and gave it to me without any strength from me.",180],
+["🍽️","کھانے سے پہلے","Before eating","بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ","اللہ کے نام سے اور اللہ کی برکت پر","In the name of Allah and upon the blessing of Allah",0],
+["🍽️","کھانے کے بعد","After eating","الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ","سب تعریف اللہ کے لیے ہے جس نے ہمیں کھلایا، پلایا اور مسلمان بنایا۔","All praise is for Allah who fed us, gave us drink and made us Muslims.",0],
 ["💧","پانی پینے سے پہلے","Before drinking water","بِسْمِ اللَّهِ","اللہ کے نام سے","In the name of Allah",12],
 ["💧","پانی پینے کے بعد","After drinking water","الْحَمْدُ لِلَّهِ","سب تعریف اللہ کے لیے ہے۔","All praise is for Allah.",0],
 ["🚪","بیت الخلا جانے سے پہلے","Before entering the washroom","بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ","اللہ کے نام سے۔ اے اللہ! میں ناپاک جنوں سے تیری پناہ مانگتا ہوں۔","In the name of Allah. O Allah, I seek refuge in You from evil spirits.",10],
@@ -442,7 +442,42 @@ function duaPct(){const ids=duaAllIds();return ids.length?Math.round(duaDoneN()/
 function duaLoc(id){for(let ci=0;ci<DUA_CATS.length;ci++)for(let si=0;si<DUA_CATS[ci][3].length;si++){const pos=DUA_CATS[ci][3][si][2].indexOf(id);if(pos>=0)return[ci,si,pos]}return[0,0,0]}
 function duaCatIds(ci){const s=new Set();DUA_CATS[ci][3].forEach(sb=>sb[2].forEach(id=>s.add(id)));return[...s]}
 
+
+const KIDS_ACTS=[["🔎","حرف تلاش کرو","Find the letter"],["🧠","جوڑی ملاؤ","Match pairs"],["⭐","ستارے گنو","Count stars"],["💚","اچھی عادت چنو","Choose good habits"],["🔴","ایک جیسے رنگ ملاؤ","Match colours"],["🌸","پھول کی پتیاں گنو","Count petals"],["🔺","شکل پہچانو","Know shapes"],["✍️","لکیر پر انگلی چلاؤ","Trace the line"]];
+const KIDS_PICS=["lantern","kaaba","qaida-book","mosque","duas","tasbih","calendar","quran-book"];
+function kidsItems(){return[{t:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",ur:"بسم اللہ",en:"Bismillah",clip:""},{t:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",ur:"اعوذ باللہ",en:"Auzubillah",clip:""}].concat(QAIDA[0].items.map(x=>({t:x.g,ur:x.name,en:x.name,clip:x.clip,say:x.name})))}
+function kidsUnlockDay(i){const per=S.kidsPer||3;return Math.floor(i/per)*7+(i%per)}
+function kidsDayNum(){if(!S.kidsStart){S.kidsStart=dayKey();save()}const a=new Date(S.kidsStart+"T00:00:00"),b=new Date(dayKey()+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5))}
+function kidsOpen(i){const done=S.kidsDone||{};return kidsDayNum()>=kidsUnlockDay(i)&&(i===0||done[i-1]||done[i])}
 const Practice={
+
+setKidsPer(n){S.kidsPer=n;if(!S.kidsStart)S.kidsStart=dayKey();save();render()},
+kidsJourneyHtml(){const ur=S.lang==="ur",items=kidsItems(),done=S.kidsDone||{},per=S.kidsPer||3,day=kidsDayNum();
+ const cell=(it,i)=>{const isDone=!!done[i],open=kidsOpen(i),act=KIDS_ACTS[i%8];
+  return `<div class="kids-cell ${isDone?"done":open?"open":"locked"}"><button type="button" class="kids-item" ${open?`onclick="go('learn','kidsLesson',${i})"`:"disabled"}><img src="assets/art/${KIDS_PICS[i%8]}.webp" alt="" loading="lazy"><span class="kids-lock">${isDone?"✓":open?"🔓":"🔒"}</span><b dir="rtl">${esc(it.t)}</b><small>${ur?it.ur:it.en} · ${ur?"دن":"Day"} <span class="num">${kidsUnlockDay(i)+1}</span></small></button>${isDone?`<button type="button" class="kids-gift" onclick="go('learn','kidsGift',${i})">🎁 ${ur?"تحفہ کھولو":"Open gift"}<small>${act[0]} ${ur?act[1]:act[2]}</small></button>`:`<span class="kids-gift hidden">🎁 ${ur?"تحفہ چھپا ہے":"Gift hidden"}</span>`}</div>`};
+ return `<section class="card kids-journey"><h3>${ur?"🌙 میرا روزانہ سبق":"🌙 My daily lesson"}</h3>
+ <p class="mut">${ur?"ہر ہفتے کتنی چیزیں سیکھنی ہیں؟ منتخب کریں۔ پہلے دن بسم اللہ، دوسرے دن اعوذ باللہ، پھر قاعدے کے حروف۔ درست پڑھنے پر اسی بٹن کے نیچے تحفہ نظر آئے گا، اگلے دن اگلا تالا کھلے گا۔":"How many each week? Day 1 Bismillah, day 2 Auzubillah, then Qaida letters. Correct recitation shows the gift under the button; the next lock opens the next day."}</p>
+ <div class="kids-per">${[2,3,5].map(n=>`<button type="button" class="${per===n?"sel":""}" onclick="Practice.setKidsPer(${n})"><span class="num">${n}</span> ${ur?"ہر ہفتے":"per week"}</button>`).join("")}</div>
+ <p class="kids-pace">${ur?"آج":"Today"}: ${ur?"دن":"Day"} <span class="num">${day+1}</span> · ${ur?"مکمل":"Done"} <span class="num">${Object.keys(done).length}/${items.length}</span></p>
+ <div class="kids-grid">${items.map(cell).join("")}</div></section>`},
+kidsLesson(i){i=+i||0;const ur=S.lang==="ur",it=kidsItems()[i];if(!it||!kidsOpen(i))return Views.kidsHome();
+ const id=1000+i;QLab.preload();Recorder.parts["dua:"+id]={marksByWord:{},voices:[]};
+ const words=it.t.split(/\s+/).filter(Boolean).map(w=>`<span class="ayahword">${esc(w)}</span>`).join(" ");
+ const speaker=it.clip?`playClip('${it.clip}','${(it.say||it.t).replace(/'/g,"\\'")}')`:`playClip('','${it.t.replace(/'/g,"\\'")}')`;
+ return `<main class="immersive learn-screen dua-screen quran-big" dir="ltr"><div class="learnhead"><button class="backbtn" onclick="go('learn','kids')" aria-label="back">${icon("back")}</button><div class="grow"><h2>${ur?it.ur:it.en}</h2></div>${attemptPill()}</div>
+ <div class="kids-lesson-pic"><img src="assets/art/${KIDS_PICS[i%8]}.webp" alt=""></div>
+ <div class="card learncard ayahlearn"><div class="quran dua-ar" dir="rtl" style="font-size:1.8rem">${words}</div>
+ <p class="ayah-trans">${ur?"پہلے سنو، پھر پڑھ کر سناؤ۔ بچوں کے لیے جانچ نرم ہے — الفاظ صحیح پڑھو، تجوید کی سختی نہیں۔ درست پڑھنے پر تحفہ کھلے گا۔":"Listen first, then recite. Checking is gentle for children — read the words right, no strict tajweed. Correct reading unlocks the gift."}</p>
+ <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ok"><i></i>Result</span><button class="speakerbtn duaaudio" aria-label="listen" onclick="${speaker}">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
+ <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
+ <div id="recUI" class="recUI">${Recorder.idle({kind:"dua",kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:0,key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t,maxSecs:60})}</div></main>`},
+kidsGift(i){i=+i||0;const ur=S.lang==="ur",done=S.kidsDone||{};if(!done[i])return Views.kidsHome();
+ const act=KIDS_ACTS[i%8],got=(S.kidsGift||{})[i]||0;
+ return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${ur?act[1]:act[2]}</h2></div>
+ <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=169" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
+ <div class="kids-stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${got>=n?"on":""}" onclick="Practice.kidsStar(${i},${n})">★</button>`).join("")}</div>
+ ${got>=5?`<p class="kids-pace">🌟 ${ur?"ماشاء اللہ! سرگرمی مکمل — ۳ ستارے ملے":"Masha Allah! Activity complete — 3 stars"}</p>`:""}</section></main>`},
+kidsStar(i,n){S.kidsGift=S.kidsGift||{};const before=S.kidsGift[i]||0;S.kidsGift[i]=Math.max(before,n);if(before<5&&S.kidsGift[i]>=5)addPoints(3);save();render()},
 kidsDuaHome(){const ur=S.lang==="ur",done=kidsDuaDoneN();
  const row=(d,i)=>{const isDone=(S.duaDone||{})[900+i],bad=(S.duaWrong||{})[900+i];
   return `<div class="qcard" onclick="go('learn','kidsDuaPractice',${i})" role="button"><div class="qcard-top"><span class="qnum" style="--pc:${isDone?100:0}"><b class="num" dir="ltr">${i+1}</b></span><div class="grow"><h3>${d[0]} ${ur?d[1]:d[2]}</h3><p dir="rtl" style="text-align:start">${esc(d[3].split(/\s+/).slice(0,6).join(" "))}${d[3].split(/\s+/).length>6?"…":""}</p><p>${isDone?(ur?"سیکھ لی ✓":"Learned ✓"):bad?(ur?"دوبارہ کوشش کریں":"Try again"):(ur?"سنو، پڑھو، تحفہ کھولو":"Listen, recite, unlock the gift")}</p></div>${isDone?'<span class="greendot"></span>':""}</div></div>`};
