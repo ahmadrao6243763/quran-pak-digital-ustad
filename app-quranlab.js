@@ -219,6 +219,7 @@ async check(blob,cur){
  return this.checkHeads(heads,session,cur,heardText,samples.length/16000,model);
 },
 async checkHeads(heads,session,cur,heardText,secs,model){
+ const t0=performance.now();
  model=model||await this.load();
  const headA=heads.get("log_probs"),headB=heads.get("inter1_log_probs");
  if(!model.calibration)throw new Error("calibration unavailable");
