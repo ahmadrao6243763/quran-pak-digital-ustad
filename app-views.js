@@ -162,7 +162,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   <div class="kids-sections">${learn.map(x=>`<button type="button" class="kids-section ${x[4]}" onclick="${x[3]}">${x[4]==="quran"?`<span class="kw-sec-lock">${kidsTakhtiIcon(1)}</span>`:""}<span class="kw-sec-icon">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small><span class="kw-play">▶</span></button>`).join("")}</div>
   <h2 class="kw-sechead">🎮 ${ur?"کھیلیں — تحفے والی سرگرمیاں":"Play — gift activities"}</h2>
   <section class="kw-games">${KIDS_ACTS.slice(0,8).map((a,i)=>this.kidsGameCard(a,i,st)).join("")}</section>
-  <button type="button" class="kw-wide purple" onclick="go('learn','kidsGames')">🎮 ${ur?"تمام 32 گیمز دیکھیں":"See all 32 games"} ▶</button>
+  <button type="button" class="kw-wide purple" onclick="go('learn','kidsGames')">🎮 ${ur?"تمام 61 گیمز دیکھیں":"See all 61 games"} ▶</button>
   <h2 class="kw-sechead">🌟 ${ur?"میری دنیا":"My world"}</h2>
   <div class="kw-mine">${mine.map((x,i)=>`<button type="button" class="kw-sidebtn ${["blue","gold","pink","red"][i]}" onclick="${x[2]}">${x[0]} ${x[1]}</button>`).join("")}</div>
   <h2 class="kw-sechead">👨‍👩‍👧 ${ur?"والدین کے لیے":"For parents"}</h2>
