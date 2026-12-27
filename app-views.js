@@ -91,6 +91,8 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="kidsGames")return this.kidsGames(arg);
  if(view==="kidsRewards")return this.kidsRewards();
  if(view==="kidsProgress")return this.kidsProgress();
+ if(view==="kidsMore")return this.kidsMore();
+ if(view==="kidsMoreTopic")return this.kidsMoreTopic(arg);
  return {learn:this.home,read:this.reading,ibadaat:this.ibadaat,progress:this.progress,settings:this.settings}[tab].call(this)},
 after(){const{view,arg}=route;
  if(view==="home"||route.tab==="learn"&&view==="home"){this.loadNextPrayer()}
@@ -147,7 +149,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   <div class="kw-top"><button type="button" class="kw-profile" onclick="go('learn','kidsProfile')"><span class="kw-avatar">${st.avatar}</span><b>${esc(st.name)}</b><i>⭐ <span class="num">${st.giftStars}</span></i></button>
   <span class="kw-topbtns"><button type="button" class="kw-round purple" onclick="go('settings')" aria-label="${ur?"سیٹنگز":"Settings"}">⚙️</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></span></div>
   <div class="kw-sign"><span class="kw-leaf">🌿</span><div><h1>${ur?"بچوں کی دنیا":"Children's World"}</h1><div class="kw-site-name">${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</div><p>${ur?"سیکھیں • کھیلیں • آگے بڑھیں":"Learn • Play • Grow"}</p></div><span class="kw-leaf flip">🌿</span></div>
-  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=186" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
+  <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=187" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
   <section class="kw-continue"><div class="grow"><small>${st.allDone?(ur?"ماشاء اللہ! روزانہ سبق مکمل":"Masha Allah! Daily lessons complete"):(ur?"آج کا سبق":"Today's lesson")}</small>
    <p class="kw-date">📅 ${new Date().toLocaleDateString(ur?"ur-PK":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${hijri()}</p>
    <h2 class="kw-front-name${st.next<2?" kw-front-phrase":" kw-front-letter"}" dir="rtl">${esc(it.t)}</h2><p class="kw-front-sub">${ur?it.ur:it.en} · <span class="num">${st.lessons}/${st.lessonsTot}</span> ${ur?"مکمل":"done"}</p>
@@ -165,7 +167,97 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   <div class="kw-mine">${mine.map((x,i)=>`<button type="button" class="kw-sidebtn ${["blue","gold","pink","red"][i]}" onclick="${x[2]}">${x[0]} ${x[1]}</button>`).join("")}</div>
   <h2 class="kw-sechead">👨‍👩‍👧 ${ur?"والدین کے لیے":"For parents"}</h2>
   <button type="button" class="kw-parents" onclick="go('learn','kidsParents')"><span>👨‍👩‍👧</span><span class="grow"><b>${ur?"والدین کی رپورٹ":"Parents' report"}</b><small>${ur?"پیش رفت، ہفتہ وار منصوبہ اور اگلا سبق":"Progress, weekly plan & next lesson"}</small></span><span class="kw-play">▶</span></button>
+  <h2 class="kw-sechead">🌈 ${ur?"مزید سیکھیں":"Learn more"}</h2>
+  <button type="button" class="kw-morebtn" onclick="go('learn','kidsMore')"><span>➡️</span><span class="grow"><b>${ur?"اگلا صفحہ — مزید":"Next page — More"}</b><small>${ur?"کہانیاں، عادتیں، سنت، وضو، نماز، نام اور معلومات":"Stories, habits, sunnah, wudu, salah, names & facts"}</small></span><span class="kw-play">▶</span></button>
   </main>`},
+
+ kidsMoreTopics(){const ur=S.lang==="ur";const L=(a,b)=>ur?a:b;return [
+  ["stories","📖",L("کہانیاں","Stories"),L("انبیا کی چھوٹی کہانیاں اور سبق","Short prophet stories & lessons"),[
+   [L("حضرت نوح علیہ السلام","Prophet Nuh (AS)"),L("اللہ کے حکم سے کشتی بنائی۔ سبق: اللہ پر بھروسا اور صبر۔","He built the ark by Allah's command. Lesson: trust Allah and be patient.")],
+   [L("حضرت ابراہیم علیہ السلام","Prophet Ibrahim (AS)"),L("صرف اللہ کی عبادت کی۔ سبق: سچائی اور اللہ سے محبت۔","He worshipped Allah alone. Lesson: truth and love of Allah.")],
+   [L("حضرت یوسف علیہ السلام","Prophet Yusuf (AS)"),L("مشکل میں بھی صبر کیا اور بھائیوں کو معاف کیا۔ سبق: صبر اور معافی۔","He was patient and forgave his brothers. Lesson: patience and forgiveness.")],
+   [L("حضرت موسیٰ علیہ السلام","Prophet Musa (AS)"),L("اللہ نے سمندر میں راستہ بنا دیا۔ سبق: اللہ مدد کرنے والا ہے۔","Allah made a path through the sea. Lesson: Allah helps.")],
+   [L("حضرت محمد ﷺ","Prophet Muhammad ﷺ"),L("سب سے اچھے اخلاق والے۔ سبق: سچ، نرمی اور سب سے اچھا سلوک۔","The best in character. Lesson: truth, gentleness and kindness to all.")]]],
+  ["habits","🌟",L("اچھی عادتیں","Good habits"),L("روز کی اچھی باتیں","Good things every day"),[
+   [L("سچ بولنا","Tell the truth"),L("ہمیشہ سچ بولو، جھوٹ نہ بولو۔","Always tell the truth.")],
+   [L("سلام کرنا","Say salaam"),L("ملتے وقت السلام علیکم کہو۔","Say Assalamu alaikum when you meet.")],
+   [L("والدین کی بات ماننا","Listen to parents"),L("امی ابو کی بات ادب سے سنو۔","Listen to your parents politely.")],
+   [L("صفائی","Cleanliness"),L("ہاتھ دھوؤ، دانت صاف کرو، کپڑے صاف رکھو۔","Wash hands, brush teeth, keep clothes clean.")],
+   [L("بانٹ کر کھانا","Share"),L("کھانا اور کھلونے دوستوں کے ساتھ بانٹو۔","Share food and toys with friends.")],
+   [L("شکریہ کہنا","Say thank you"),L("کوئی مدد کرے تو شکریہ اور جزاک اللہ کہو۔","Say thank you and JazakAllah when helped.")]]],
+  ["sunnah","☀️",L("روز کی سنت","Daily sunnah"),L("پیارے نبی ﷺ کی سنتیں","Sunnahs of the Prophet ﷺ"),[
+   [L("کھانا","Eating"),L("بسم اللہ پڑھ کر دائیں ہاتھ سے کھاؤ۔","Say Bismillah and eat with the right hand.")],
+   [L("پانی","Water"),L("بیٹھ کر اور بسم اللہ پڑھ کر پانی پیو۔","Sit and say Bismillah before drinking.")],
+   [L("سونے سے پہلے","Before sleep"),L("وضو کر کے دائیں کروٹ سوؤ اور دعا پڑھو۔","Make wudu, sleep on the right side and read the dua.")],
+   [L("مسکراہٹ","Smiling"),L("مسکرا کر ملنا بھی صدقہ ہے۔","Meeting with a smile is charity.")],
+   [L("مسواک","Miswak"),L("دانتوں کی صفائی کا خیال رکھو۔","Keep your teeth clean.")]]],
+  ["wudu","💧",L("وضو کا طریقہ","How to make wudu"),L("قدم بہ قدم وضو","Wudu step by step"),[
+   ["1",L("بسم اللہ پڑھو اور ہاتھ دھوؤ۔","Say Bismillah and wash the hands.")],
+   ["2",L("کلی کرو اور ناک میں پانی ڈالو۔","Rinse the mouth and nose.")],
+   ["3",L("پورا چہرہ دھوؤ۔","Wash the whole face.")],
+   ["4",L("کہنیوں سمیت دونوں بازو دھوؤ۔","Wash both arms up to the elbows.")],
+   ["5",L("سر کا مسح کرو اور کانوں کا مسح کرو۔","Wipe the head and ears.")],
+   ["6",L("ٹخنوں سمیت دونوں پاؤں دھوؤ۔","Wash both feet up to the ankles.")]]],
+  ["salah","🕌",L("نماز کا طریقہ","How to pray"),L("پانچ نمازیں اور رکعتیں","Five prayers & rakats"),[
+   [L("فجر","Fajr"),L("فرض 2 رکعت","2 fard rakats")],[L("ظہر","Zuhr"),L("فرض 4 رکعت","4 fard rakats")],
+   [L("عصر","Asr"),L("فرض 4 رکعت","4 fard rakats")],[L("مغرب","Maghrib"),L("فرض 3 رکعت","3 fard rakats")],
+   [L("عشاء","Isha"),L("فرض 4 رکعت","4 fard rakats")],
+   [L("طریقہ","Method"),L("وضو کر کے قبلہ رخ کھڑے ہو، نیت کرو، تکبیر کہو، سورۃ الفاتحہ پڑھو، رکوع اور سجدے کرو، آخر میں سلام پھیرو۔","Make wudu, face the qibla, make intention, say takbir, read Al-Fatiha, bow and prostrate, end with salaam.")]]],
+  ["alarm","⏰",L("نماز الارم","Prayer alarm"),L("نماز کی یاد دہانی لگائیں","Set a prayer reminder"),[]],
+  ["duas","🤲",L("مزید دعائیں","More duas"),L("روزمرہ کی چھوٹی دعائیں","Short daily duas"),[]],
+  ["kalimas","🕋",L("کلمے اور معنی","Kalimas & meaning"),L("چھ کلمے","The six kalimas"),[
+   [L("پہلا کلمہ طیب","1st Kalima Tayyib"),"لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَّسُولُ اللّٰهِ — "+L("اللہ کے سوا کوئی معبود نہیں، محمد ﷺ اللہ کے رسول ہیں۔","None is worthy of worship but Allah; Muhammad ﷺ is Allah's Messenger.")],
+   [L("دوسرا کلمہ شہادت","2nd Kalima Shahadat"),"أَشْهَدُ أَنْ لَّا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ — "+L("میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں اور محمد ﷺ اس کے بندے اور رسول ہیں۔","I bear witness none is worthy of worship but Allah and Muhammad ﷺ is His servant and Messenger.")],
+   [L("تیسرا کلمہ تمجید","3rd Kalima Tamjeed"),L("اللہ کی بڑائی بیان کرنا۔","Declaring Allah's greatness.")],
+   [L("چوتھا کلمہ توحید","4th Kalima Tauheed"),L("اللہ ایک ہے، اس کا کوئی شریک نہیں۔","Allah is One, He has no partner.")],
+   [L("پانچواں کلمہ استغفار","5th Kalima Istighfar"),L("اللہ سے معافی مانگنا۔","Asking Allah for forgiveness.")],
+   [L("چھٹا کلمہ ردِ کفر","6th Kalima Radd-e-Kufr"),L("برے کاموں سے بچنے کا وعدہ۔","Promising to stay away from bad deeds.")]]],
+  ["sahaba","⭐",L("صحابہ کرام","Sahaba"),L("پیارے نبی ﷺ کے ساتھی","Companions of the Prophet ﷺ"),[
+   [L("حضرت ابوبکر صدیقؓ","Abu Bakr (RA)"),L("سب سے پہلے خلیفہ، سچے دوست۔","First caliph, a true friend.")],
+   [L("حضرت عمر فاروقؓ","Umar (RA)"),L("انصاف کرنے والے خلیفہ۔","A just caliph.")],
+   [L("حضرت عثمان غنیؓ","Uthman (RA)"),L("قرآن جمع کرنے والے، بہت سخی۔","Compiled the Quran, very generous.")],
+   [L("حضرت علی مرتضیٰؓ","Ali (RA)"),L("بہادر اور علم والے۔","Brave and full of knowledge.")],
+   [L("حضرت بلالؓ","Bilal (RA)"),L("پہلے مؤذن۔","The first muazzin.")]]],
+  ["sahabiyat","🌸",L("صحابیات","Sahabiyat"),L("نیک خواتین صحابیات","Great women companions"),[
+   [L("حضرت خدیجہؓ","Khadijah (RA)"),L("پیارے نبی ﷺ کی پہلی اہلیہ، سب سے پہلے ایمان لائیں۔","First wife of the Prophet ﷺ, first to believe.")],
+   [L("حضرت عائشہؓ","Aisha (RA)"),L("بہت علم والی، بہت سی احادیث بیان کیں۔","Full of knowledge, narrated many hadith.")],
+   [L("حضرت فاطمہؓ","Fatimah (RA)"),L("پیارے نبی ﷺ کی بیٹی۔","Daughter of the Prophet ﷺ.")],
+   [L("حضرت حفصہؓ","Hafsa (RA)"),L("قرآن کے نسخے کی حفاظت کی۔","Guarded the copy of the Quran.")],
+   [L("حضرت اسماءؓ","Asma (RA)"),L("بہادر صحابیہ، حضرت ابوبکرؓ کی بیٹی۔","A brave companion, daughter of Abu Bakr (RA).")]]],
+  ["azwaj","🌙",L("ازواج مطہرات","Wives of the Prophet ﷺ"),L("امہات المؤمنین کے نام","Names of the Mothers of the Believers"),[
+   [L("نام","Names"),L("حضرت خدیجہؓ، حضرت سودہؓ، حضرت عائشہؓ، حضرت حفصہؓ، حضرت زینب بنت خزیمہؓ، حضرت ام سلمہؓ، حضرت زینب بنت جحشؓ، حضرت جویریہؓ، حضرت ام حبیبہؓ، حضرت صفیہؓ، حضرت میمونہؓ۔","Khadijah, Sawda, Aisha, Hafsa, Zaynab bint Khuzayma, Umm Salama, Zaynab bint Jahsh, Juwayriya, Umm Habiba, Safiyya and Maymuna (RA).")],
+   [L("ادب","Respect"),L("ان سب کو امہات المؤمنین یعنی مؤمنوں کی مائیں کہا جاتا ہے۔","They are called Mothers of the Believers.")]]],
+  ["sons","👦",L("حضور ﷺ کے بیٹے","Sons of the Prophet ﷺ"),L("بیٹوں کے نام","Their names"),[
+   [L("حضرت قاسمؓ","Qasim (RA)"),L("پیارے نبی ﷺ کے بیٹے۔","Son of the Prophet ﷺ.")],
+   [L("حضرت عبداللہؓ","Abdullah (RA)"),L("پیارے نبی ﷺ کے بیٹے۔","Son of the Prophet ﷺ.")],
+   [L("حضرت ابراہیمؓ","Ibrahim (RA)"),L("پیارے نبی ﷺ کے بیٹے۔","Son of the Prophet ﷺ.")],
+   [L("بیٹیاں","Daughters"),L("حضرت زینبؓ، حضرت رقیہؓ، حضرت ام کلثومؓ اور حضرت فاطمہؓ۔","Zaynab, Ruqayya, Umm Kulthum and Fatimah (RA).")]]],
+  ["facts","💡",L("چھوٹی معلومات","Small facts"),L("مزے کی اسلامی معلومات","Fun Islamic facts"),[
+   [L("قرآن پاک میں کتنی سورتیں ہیں؟","How many surahs in the Quran?"),L("114 سورتیں۔","114 surahs.")],
+   [L("سب سے بڑی سورت کون سی ہے؟","Longest surah?"),L("سورۃ البقرہ۔","Surah Al-Baqarah.")],
+   [L("سب سے چھوٹی سورت کون سی ہے؟","Shortest surah?"),L("سورۃ الکوثر۔","Surah Al-Kawthar.")],
+   [L("اسلام کے ارکان کتنے ہیں؟","Pillars of Islam?"),L("پانچ: کلمہ، نماز، روزہ، زکاۃ، حج۔","Five: kalima, salah, fasting, zakat, hajj.")],
+   [L("ہمارا قبلہ کہاں ہے؟","Where is our qibla?"),L("مکہ مکرمہ میں خانہ کعبہ۔","The Kaaba in Makkah.")],
+   [L("جمعہ کا دن","Friday"),L("ہفتے کا سب سے اچھا دن جمعہ ہے۔","Friday is the best day of the week.")]]]
+ ]},
+ kidsMore(){const ur=S.lang==="ur",topics=this.kidsMoreTopics();
+  return `<main class="kids-home kw">${this.kidsHead(ur?"مزید سیکھیں":"Learn more","🌈")}
+  <p class="kw-note">${ur?"ہر بٹن دبائیں، اندر اس کی تفصیل ملے گی۔":"Tap any button to see its details inside."}</p>
+  <section class="kw-moregrid">${topics.map((t,i)=>`<button type="button" class="kw-morecard c${i%8}" onclick="go('learn','kidsMoreTopic','${t[0]}')"><span class="kw-more-icon">${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small><span class="kw-play">▶</span></button>`).join("")}</section>
+  </main>`},
+ saveKidsAlarm(key,val){S.kidsAlarm={on:false,time:"17:00",...(S.kidsAlarm||{})};S.kidsAlarm[key]=val;save();render()},
+ kidsMoreTopic(id){const ur=S.lang==="ur",t=this.kidsMoreTopics().find(x=>x[0]===id)||this.kidsMoreTopics()[0];
+  let body="";
+  if(t[0]==="duas")body=`<section class="kw-panel"><p>${ur?"کھانے، پانی، سونے، جاگنے اور روز کی چھوٹی دعائیں یہاں ہیں۔":"Short duas for eating, water, sleeping, waking and every day are here."}</p><button type="button" class="kw-wide green" onclick="go('learn','kidsDuas')">🤲 ${ur?"چھوٹی روزمرہ دعائیں کھولیں":"Open short daily duas"} ▶</button></section>`;
+  else if(t[0]==="alarm"){const a={on:false,time:"17:00",...(S.kidsAlarm||{})},perm=("Notification" in window)?Notification.permission:"unsupported";
+   body=`<section class="kw-panel"><p>${ur?"نماز کا وقت منتخب کریں۔ ایپ کھلی ہو تو اس وقت یاد دہانی آئے گی۔":"Choose a prayer time. While the app is open, a reminder will come at that time."}</p>
+   <label class="kw-label">${ur?"الارم کا وقت":"Alarm time"}<input class="kw-input num" type="time" value="${esc(a.time)}" onchange="Views.saveKidsAlarm('time',this.value)"></label>
+   <button type="button" class="kw-wide ${a.on?"purple":"green"}" onclick="Views.saveKidsAlarm('on',${a.on?"false":"true"})">⏰ ${a.on?(ur?"الارم بند کریں":"Turn alarm off"):(ur?"الارم چالو کریں":"Turn alarm on")}</button>
+   ${perm==="default"?`<button type="button" class="kw-wide gold" onclick="Views.reminderPermission()">${ur?"اطلاع کی اجازت دیں":"Allow notifications"}</button>`:""}
+   <p class="kw-note">${perm==="granted"?(ur?"اجازت مل گئی ہے۔":"Permission granted."):perm==="denied"?(ur?"اجازت بند ہے، براؤزر کی ترتیبات سے کھولیں۔":"Permission blocked; enable it in browser settings."):(ur?"یاد دہانی کے لیے اطلاع کی اجازت درکار ہے۔":"Notification permission is needed for the reminder.")}</p></section>`}
+  else body=`<section class="kw-moreitems">${t[4].map(x=>`<article class="kw-moreitem"><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join("")}</section>`;
+  return `<main class="kids-home kw">${this.kidsHead(t[2],t[1])}${body}
+  <button type="button" class="kw-wide purple" onclick="go('learn','kidsMore')">🌈 ${ur?"مزید کے تمام بٹن":"All More buttons"} ▶</button></main>`},
  kidsJourney(){const ur=S.lang==="ur";return `<main class="kids-home kw">${this.kidsHead(ur?"میرا روزانہ سبق":"My daily lesson","🌙")}${Practice.kidsJourneyHtml()}</main>`},
  kidsGames(arg){const st=this.kidsStats(),ur=st.ur,favOnly=arg==="fav";
   const list=KIDS_ACTS.map((a,i)=>[a,i]).filter(([,i])=>!favOnly||st.favs.includes(i));
@@ -742,6 +834,11 @@ admin(){if(!S.user||S.user.role!=="admin")return `<main><div class="card">${S.la
 /* v45: learning reminder — checks each minute while app is open,
    notifies once a day on chosen repeat days at the saved time. */
 setInterval(()=>{try{
+ const ka=S.kidsAlarm;
+ if(ka&&ka.on&&"Notification" in window&&Notification.permission==="granted"){
+  const n2=new Date(),cur=String(n2.getHours()).padStart(2,"0")+":"+String(n2.getMinutes()).padStart(2,"0"),day=n2.toISOString().slice(0,10);
+  if(ka.time===cur&&ka.shown!==day){S.kidsAlarm={...ka,shown:day};save();
+   new Notification(S.lang==="ur"?"نماز کا وقت ہو گیا":"Time for prayer",{body:S.lang==="ur"?"وضو کر کے نماز پڑھیں":"Make wudu and pray",icon:"icon-192.png"});}}
  if(!S.notif||!S.notif.daily||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=new Date(),days=Array.isArray(S.reminderDays)?S.reminderDays:[0,1,2,3,4,5,6];
  if(!days.includes(now.getDay()))return;
