@@ -349,7 +349,8 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  if(!result&&blob&&blob.size)try{
   result=await withTimeout(QLab.check(blob,cur));
  }catch(e){cur.asrError=QLab.lastError||String((e&&e.message)||e||"quranlab failed")}
- this.stopStream();
+ if(cur.kids&&result&&!String(result.heardText||"").trim()){result.marks=result.marks.map(()=>false);result.heard=false;result.readCount=0;result.liveGreen=[];cur.liveGreen=new Set()}
+  this.stopStream();
  const ur=S.lang==="ur";let{words,marks,heard}=result||{words:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean),marks:(cur.scanText||cur.target||"").split(/\s+/).filter(Boolean).map(()=>false),heard:false};
  let sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;
  // Inline processing like reference: screen stays, words/letter scan in place
@@ -357,7 +358,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  const big=document.querySelector(".qaida-screen .learnbig");
  if(big)big.classList.add("scanning-letter");
  const step=Math.max(25,Math.min(70,500/Math.max(1,spans.length||1)));
- for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");if(!(spans[k].classList.contains("ok")&&!marks[k])){spans[k].classList.remove("ok","bad");spans[k].classList.add(marks[k]?"ok":"bad")}}
+ for(let k=0;k<spans.length;k++){spans[k].classList.add("scan-now");await new Promise(r=>setTimeout(r,step));spans[k].classList.remove("scan-now");if(cur.kids||!(spans[k].classList.contains("ok")&&!marks[k])){spans[k].classList.remove("ok","bad");spans[k].classList.add(marks[k]?"ok":"bad")}}
  await new Promise(r=>setTimeout(r,spans.length?200:500));
  if(big){big.classList.remove("scanning-letter");big.classList.add(sc>=60?"ok":"bad")}
  this.cur=null;
@@ -368,7 +369,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   const seg=this.parts[base];
   const remain=result?result.remainCount:(cur.totalWords-(cur.partStart||0));
   const off=result&&result.startOffset?result.startOffset:0;
-  const liveAbs=[...(cur.liveGreen||[]),...((result&&result.liveGreen)||[])];
+  const liveAbs=cur.kids?[]:[...(cur.liveGreen||[]),...((result&&result.liveGreen)||[])];
   const liveReach=liveAbs.length?Math.max(...liveAbs)-(cur.partStart||0)+1:0;
   let readCount=Math.max(result?Math.min(result.readCount||0,result.remainCount||0):0,Math.min(liveReach,remain||liveReach));
   for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:(k<marks.length?marks[k]:seg.marksByWord[ai])}
@@ -384,7 +385,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
    sc=cur.totalWords?Math.round(correctN/cur.totalWords*100):0;ok=correctN>0;
    const pbar=`<div class="scorebar ${ok?"":"low"}" dir="ltr"><div class="scorefill"><i style="width:${sc}%"></i></div><span class="num" style="left:clamp(26px,${sc}%,calc(100% - 26px))">${sc}%</span></div>`;
    const doneN=correctN;words=allWords;marks=accMarks;
-   document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet resultSheet ${ok?"successSheet":"failSheet"}">${this.scanWords(words,marks,"done")}${pbar}<h2>${ur?"پڑھے گئے الفاظ کی جانچ ہو گئی":"Read words checked"} <span class="num">${doneN}/${cur.totalWords}</span></h2><p class="mut">${ur?"باقی الفاظ غلط نہیں لکھے گئے۔ اگلا حصہ آخری پڑھے گئے لفظ سے شروع ہوگا تاکہ ربط قائم رہے۔":"Unread words are not marked wrong. The next part starts from the last read word."}</p><div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn ghost" onclick="Recorder.retryPart()">${ur?"دوبارہ":"Try Again"}</button><button class="btn" onclick="Recorder.nextPart()">${ur?"اگے پڑھیں":"Read Ahead"} »</button></div><div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
+   document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet resultSheet ${ok?"successSheet":"failSheet"}">${this.scanWords(words,marks,"done")}${pbar}${cur.kids&&marks.includes(false)?KG.fail(cur.keyBase||cur.key):""}<h2>${ur?"پڑھے گئے الفاظ کی جانچ ہو گئی":"Read words checked"} <span class="num">${doneN}/${cur.totalWords}</span></h2><p class="mut">${ur?"باقی الفاظ غلط نہیں لکھے گئے۔ اگلا حصہ آخری پڑھے گئے لفظ سے شروع ہوگا تاکہ ربط قائم رہے۔":"Unread words are not marked wrong. The next part starts from the last read word."}</p><div class="resultbtns"><button class="btn ghost" onclick="Recorder.myVoice('${cur.key}')">🔊 My voice</button><button class="btn ghost" onclick="Recorder.retryPart()">${ur?"دوبارہ":"Try Again"}</button><button class="btn" onclick="Recorder.nextPart()">${ur?"اگے پڑھیں":"Read Ahead"} »</button></div><div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
    document.querySelectorAll(".resultSheet .scanword").forEach(el=>{if(el.dataset.ok==="1")el.classList.add("ok");else if(el.dataset.ok==="0")el.classList.add("bad")});
    if(ui)ui.innerHTML=Recorder.idle(this.curCfg);return;
   }
@@ -412,16 +413,16 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  <div class="resultbtns">${mvBtns}<button class="btn" onclick="${next}">Continue</button></div>
  ${tlog}<div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }else{
- document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet"><div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
- <h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
+ document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet resultSheet failSheet">${cur.kids?"":`<div class="failtop"><button class="skipbtn" onclick="${next}">Skip</button></div>`}${this.scanWords(words,marks,"done"+(cur.kind==="qaida"?" single":""))}<button class="failspeaker" aria-label="listen correct" onclick="${speaker}">${icon("speaker")}</button>${bar}
+ ${cur.kids?KG.fail(cur.keyBase||cur.key):""}<h2>Keep Trying!</h2><p class="mut">${!heard?"Not there yet — voice not recognised. Listen and repeat.":"Not there yet — "+good+"/"+words.length+" correct. Listen to the red "+(cur.kind==="qaida"?"letter":"words")+" and repeat."}</p>
  <div class="resultbtns">${mvBtns}<button class="btn" onclick="closeSheet();render()">Try Again</button></div>
- <button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>
+ ${cur.kids?"":`<button class="forcetrue" onclick="Recorder.forceTrue()">Mark it as Forcefully True</button>`}
  ${cur.asrError?`<div class="mut small" dir="ltr" style="word-break:break-word">voice-check: ${esc(String(cur.asrError).slice(0,180))}</div>`:""}${tlog}
  <div id="myVoiceBar" class="myvoicebar"></div></div></div>`;
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
  if(ui)ui.innerHTML=Recorder.idle(this.curCfg)},
-forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
+forceTrue(){const cur=this.last;if(!cur||cur.kids)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
 };
 
 
@@ -482,7 +483,7 @@ kidsLesson(i){i=+i||0;const ur=S.lang==="ur",it=kidsItems()[i];if(!it||!kidsOpen
 kidsGift(i){i=+i||0;const ur=S.lang==="ur",done=S.kidsDone||{};if(!done[i])return Views.kidsHome();
  const act=KIDS_ACTS[i%8],got=(S.kidsGift||{})[i]||0;
  return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${ur?act[1]:act[2]}</h2></div>
- <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=172" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
+ <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=175" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
  <div class="kids-stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${got>=n?"on":""}" onclick="Practice.kidsStar(${i},${n})">★</button>`).join("")}</div>
  ${got>=5?`<p class="kids-pace">🌟 ${ur?"ماشاء اللہ! سرگرمی مکمل — ۳ ستارے ملے":"Masha Allah! Activity complete — 3 stars"}</p>`:""}</section></main>`},
 kidsStar(i,n){S.kidsGift=S.kidsGift||{};const before=S.kidsGift[i]||0;S.kidsGift[i]=Math.max(before,n);if(before<5&&S.kidsGift[i]>=5)addPoints(3);save();render()},

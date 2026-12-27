@@ -248,7 +248,8 @@ async checkHeads(heads,session,cur,heardText,secs,model){
  if(!model.calibration)throw new Error("calibration unavailable");
  const cal=model.calibration.json;
  let units,wordsOf,wordCount,readCount=null,remainCount=null,startOffset=0;
- const optIn=cur.kids?(cur.kind==="qaida"?["cons_sub","cons_del"]:["cons_sub"]):undefined;
+ const KIDS_CHECK_HARAKAT=false; // false = only letter mistakes for children
+ const optIn=(cur.kids&&!KIDS_CHECK_HARAKAT)?(cur.kind==="qaida"?["cons_sub","cons_del"]:["cons_sub"]):undefined;
  if(cur.kind==="quran"){
   this.refCache=this.refCache||{};const rk=cur.n+":"+cur.a;
   if(!this.refCache[rk])this.refCache[rk]=await model.reference.units(cur.n,cur.a);
