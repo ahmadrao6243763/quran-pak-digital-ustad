@@ -63,8 +63,8 @@ win(){if(this.done)return;this.done=true;S.kidsGift=S.kidsGift||{};if((S.kidsGif
 say(t){const e=document.getElementById("kgMsg");if(e)e.textContent=t},
 letters(){return QAIDA[0].items.map(x=>x.g)},
 start(i){const box=this.box=document.getElementById("kgame");if(!box)return;this.i=i;this.done=false;
- const k=((i%16)+16)%16;this.seed=Math.floor(Math.abs(i)/16);
- [this.football,this.boxes,this.match,this.pencils,this.mosque,this.count,this.sort,this.trace,this.balloon,this.memory,this.order,this.habit,this.maze,this.hunt,this.words,this.odd][k].call(this)},
+ const k=((i%32)+32)%32;this.seed=Math.floor(Math.abs(i)/32);
+ [this.football,this.boxes,this.match,this.pencils,this.mosque,this.count,this.sort,this.trace,this.balloon,this.memory,this.order,this.habit,this.maze,this.hunt,this.words,this.odd,this.wudu,this.salah,this.qibla,this.pclock,this.kindness,this.hadith,this.ayahpath,this.names,this.animals,this.duajar,this.salam,this.tour,this.hijri,this.prophets,this.sadaqah,this.hajj][k].call(this)},
 
 /* 1) فٹبال: اوپر لائن میں آپشن، نیچے بٹن، گیند اوپر جائے */
 football(){const all=this.letters();let round=0,score=0;const total=10;
@@ -315,6 +315,162 @@ odd(){const sets=[["⭐","🌙"],["🍎","🍐"],["🔴","🔵"],["ا","ب"],["�
   this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(+b.dataset.n===at){round++;this.say(this.L("⭐ شاباش! الگ چیز مل گئی","⭐ Well done! You found the different one"));draw()}
    else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say(this.L("غور سے دیکھو","Look carefully"))}})};
  draw()}
+
+,
+/* نئی تحقیقی گیمیں 17–32: ہمارے ڈیزائن میں، اردو/انگلش، تقریباً دو منٹ */
+T(p){return this.L(p[0],p[1])},
+seqGame(title,scene,decor,rounds){let r=0,step=0,doneSteps=0;const total=rounds.reduce((a,x)=>a+x.length,0);
+ const draw=()=>{if(r>=rounds.length){this.box.innerHTML=this.head(title,total,total,scene,decor)+"</div>";this.win();return}
+  const seq=rounds[r];
+  this.box.innerHTML=this.head(title,doneSteps,total,scene,decor)+
+  `<div class="kg-stage" style="font-size:1.35rem;min-height:86px">${seq.slice(0,step).map(x=>this.T(x)).join(" ⬅️ ")||this.L("شروع کرو…","Begin…")}</div>
+   <p class="kg-big">${this.L("اگلا قدم کون سا ہے؟","What is the next step?")}</p>
+   <div>${this.mix(seq.map((x,n)=>[x,n])).map(([x,n])=>`<button type="button" class="kg-btn" data-n="${n}" ${n<step?"disabled":""} style="font-size:1.1rem;min-width:128px">${this.T(x)}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(+b.dataset.n===step){step++;doneSteps++;
+    if(step===seq.length){r++;step=0;this.say(this.L("⭐ ماشاء اللہ! ترتیب مکمل","⭐ MashaAllah! Order complete"))}
+    else this.say(this.L("⭐ شاباش! اگلا قدم","⭐ Well done! Next step"));
+    draw()}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say(this.L("سوچو، اس سے پہلے کیا آتا ہے؟","Think, what comes before this?"))}})};
+ draw()},
+matchGame(title,scene,decor,pairs){let left=null,done=0;const total=pairs.length;
+ const cols=["#ef5d5d","#f59e0b","#39b36b","#0ea5b7","#7c5cd6","#ec4899","#f97316","#3b82f6"];
+ this.box.innerHTML=this.head(title,0,total,scene,decor)+
+ `<div class="kg-cols"><div class="kg-col">${this.mix(pairs.map((x,n)=>[x,n])).map(([x,n])=>`<button type="button" class="kg-btn" data-side="l" data-n="${n}" style="font-size:1.05rem;min-height:60px">${this.T(x[0])}</button>`).join("")}</div>
+  <div class="kg-col">${this.mix(pairs.map((x,n)=>[x,n])).map(([x,n])=>`<button type="button" class="kg-btn" data-side="r" data-n="${n}" style="font-size:1.05rem;min-height:60px">${this.T(x[1])}</button>`).join("")}</div></div></div>`;
+ this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(b.disabled)return;
+  if(b.dataset.side==="l"){this.box.querySelectorAll('[data-side="l"]').forEach(x=>x.classList.remove("sel"));b.classList.add("sel");left=b;return}
+  if(!left){this.say(this.L("پہلے بائیں والا خانہ چنو","Choose a box on the left first"));return}
+  if(left.dataset.n===b.dataset.n){const c=cols[done%8];left.style.background=b.style.background=c;left.style.color=b.style.color="#fff";left.disabled=b.disabled=true;left=null;done++;
+   const bar=this.box.querySelector(".kg-prog i");if(bar)bar.style.width=(done/total*100)+"%";
+   const cnt=this.box.querySelector(".kg-wrap p .num");if(cnt)cnt.textContent=done;
+   this.say(this.L("⭐ جوڑی مل گئی!","⭐ Pair matched!"));if(done===total)this.win()}
+  else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say(this.L("غور سے دیکھ کر دوبارہ ملاؤ","Look carefully and match again"))}})},
+quizGame(title,scene,decor,qs){let round=0;const total=qs.length,order=this.mix(qs.map((q,n)=>n));
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head(title,total,total,scene,decor)+"</div>";this.win();return}
+  const q=qs[order[round]],opts=this.mix([[q[1],1],[q[2],0],[q[3],0]]);
+  this.box.innerHTML=this.head(title,round,total,scene,decor)+
+  `<div class="kg-stage" style="font-size:1.45rem;min-height:96px">${this.T(q[0])}</div>
+   <div>${opts.map(([o,g])=>`<button type="button" class="kg-btn" data-g="${g}" style="font-size:1.1rem;min-width:138px">${this.T(o)}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(b.dataset.g==="1"){round++;this.say(this.L("⭐ ماشاء اللہ! صحیح جواب","⭐ MashaAllah! Correct answer"));draw()}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say(this.L("سوچ کر دوبارہ چنو","Think and choose again"))}})};
+ draw()},
+
+wudu(){this.seqGame(this.L("💧 وضو کے قدم ترتیب سے لگاؤ","💧 Put the wudu steps in order"),"count",["💧","🫧","⭐","🌙"],[
+ [["🤲 بسم اللہ","🤲 Bismillah"],["👐 ہاتھ دھوئے","👐 Wash hands"],["👄 کلی کی","👄 Rinse mouth"],["👃 ناک میں پانی","👃 Water in nose"],["😊 چہرہ دھویا","😊 Wash face"],["💪 بازو دھوئے","💪 Wash arms"],["🧕 سر کا مسح","🧕 Wipe head"],["👂 کان کا مسح","👂 Wipe ears"],["🦶 پاؤں دھوئے","🦶 Wash feet"]],
+ [["🤲 بسم اللہ","🤲 Bismillah"],["👐 ہاتھ تین بار","👐 Hands three times"],["👄 کلی تین بار","👄 Mouth three times"],["👃 ناک تین بار","👃 Nose three times"],["😊 چہرہ تین بار","😊 Face three times"],["💪 کہنی تک بازو","💪 Arms to elbows"],["🧕 سر کا مسح","🧕 Wipe head"],["🦶 ٹخنوں تک پاؤں","🦶 Feet to ankles"]]])},
+salah(){this.seqGame(this.L("🧎 نماز کے قدم ترتیب سے لگاؤ","🧎 Put the salah steps in order"),"mosque",["🕌","🌙","⭐","🌸"],[
+ [["🧍 کھڑے ہوئے","🧍 Stand"],["🙌 اللہ اکبر","🙌 Allahu Akbar"],["📖 سورۃ فاتحہ","📖 Surah Al-Fatiha"],["🙇 رکوع","🙇 Ruku"],["🧍 سیدھے کھڑے","🧍 Stand straight"],["🕋 سجدہ","🕋 Sujud"],["🧘 بیٹھے","🧘 Sit"],["👉 سلام پھیرا","👉 Say salam"]],
+ [["🌅 فجر دو رکعت","🌅 Fajr: 2 rakats"],["☀️ ظہر چار رکعت","☀️ Dhuhr: 4 rakats"],["🌤️ عصر چار رکعت","🌤️ Asr: 4 rakats"],["🌇 مغرب تین رکعت","🌇 Maghrib: 3 rakats"],["🌙 عشاء چار رکعت","🌙 Isha: 4 rakats"]]])},
+qibla(){const dirs=[[["⬆️ اوپر","⬆️ Up"],["⬇️ نیچے","⬇️ Down"],["⬅️ بائیں","⬅️ Left"],["➡️ دائیں","➡️ Right"]]];
+ const qs=[];const arrows=["⬆️","⬇️","⬅️","➡️"];
+ for(let n=0;n<10;n++){const a=arrows[n%4],good=dirs[0][n%4],w=dirs[0].filter((x,i)=>i!==n%4);
+  qs.push([[`🧭 سوئی ${a} ہے، کعبہ کس طرف ہے؟`,`🧭 The needle points ${a}. Which way is the Kaaba?`],good,w[n%3],w[(n+1)%3]])}
+ this.quizGame(this.L("🧭 قبلے کی سمت تلاش کرو","🧭 Find the Qibla direction"),"match",["🧭","🕋","⭐","🌙"],qs)},
+pclock(){this.matchGame(this.L("🕰️ نماز کو اس کے وقت سے ملاؤ","🕰️ Match the prayer to its time"),"count",["🕰️","🌅","☀️","🌙"],[
+ [["🌅 فجر","🌅 Fajr"],["صبح سورج سے پہلے","Morning, before sunrise"]],
+ [["☀️ ظہر","☀️ Dhuhr"],["دوپہر کے بعد","After midday"]],
+ [["🌤️ عصر","🌤️ Asr"],["سہ پہر","Afternoon"]],
+ [["🌇 مغرب","🌇 Maghrib"],["سورج غروب ہوتے ہی","Just after sunset"]],
+ [["🌙 عشاء","🌙 Isha"],["رات کو","At night"]],
+ [["🕌 جمعہ","🕌 Jumuah"],["جمعے کی دوپہر","Friday midday"]],
+ [["⭐ تراویح","⭐ Taraweeh"],["رمضان کی رات","Ramadan nights"]],
+ [["🌄 اشراق","🌄 Ishraq"],["سورج نکلنے کے بعد","After sunrise"]]])},
+kindness(){this.quizGame(this.L("🌱 نیکی کا باغ: اچھا کام چنو","🌱 Kindness garden: choose the good deed"),"count",["🌱","🌸","🦋","☀️"],[
+ [["دوست کی پنسل گر گئی، کیا کرو گے؟","Your friend dropped a pencil. What will you do?"],["اٹھا کر دوں گا","Pick it up and give it"],["چھپا لوں گا","Hide it"],["پاؤں سے دھکیلوں گا","Kick it away"]],
+ [["امی تھکی ہوئی ہیں، کیا کرو گے؟","Mum is tired. What will you do?"],["مدد کروں گا","Help her"],["شور کروں گا","Make noise"],["کھلونے پھیلاؤں گا","Scatter toys"]],
+ [["راستے میں پتھر پڑا ہے","There is a stone on the path"],["ہٹا دوں گا","Move it away"],["رہنے دوں گا","Leave it"],["اور رکھوں گا","Add more"]],
+ [["چھوٹا بھائی رو رہا ہے","Your little brother is crying"],["پیار سے چپ کراؤں گا","Comfort him kindly"],["ہنسوں گا","Laugh"],["دروازہ بند کروں گا","Close the door"]],
+ [["پڑوسی بزرگ سامان اٹھائے ہیں","An elderly neighbour is carrying bags"],["مدد کی پیشکش کروں گا","Offer to help"],["دوڑ جاؤں گا","Run away"],["دیکھتا رہوں گا","Just watch"]],
+ [["کھانا زیادہ ہے، دوست بھوکا ہے","You have extra food and a friend is hungry"],["بانٹ کر کھاؤں گا","Share it"],["چھپا لوں گا","Hide it"],["پھینک دوں گا","Throw it away"]],
+ [["پودے کو پانی نہیں ملا","The plant has no water"],["پانی دوں گا","Give it water"],["پتے توڑوں گا","Pull its leaves"],["مٹی پھیلاؤں گا","Scatter the soil"]],
+ [["غلطی سے دوست کو دھکا لگ گیا","You bumped your friend by mistake"],["معافی مانگوں گا","Say sorry"],["بھاگ جاؤں گا","Run away"],["الزام لگاؤں گا","Blame them"]],
+ [["مسجد میں کاغذ پڑا ہے","There is paper on the masjid floor"],["اٹھا کر کوڑے میں ڈالوں گا","Pick it up and bin it"],["رہنے دوں گا","Leave it"],["اور پھینکوں گا","Throw more"]],
+ [["بلی بھوکی لگ رہی ہے","A cat looks hungry"],["کھانا اور پانی رکھوں گا","Put out food and water"],["ڈراؤں گا","Scare it"],["پتھر ماروں گا","Throw stones"]]])},
+hadith(){this.matchGame(this.L("📜 حدیث کے الفاظ معنی سے ملاؤ","📜 Match the hadith words to the meaning"),"mosque",["📜","⭐","🌙","🌸"],[
+ [["الطُّهُورُ شَطْرُ الْإِيمَانِ","At-tuhuru shatrul-iman"],["صفائی آدھا ایمان ہے","Cleanliness is half of faith"]],
+ [["تَبَسُّمُكَ صَدَقَةٌ","Tabassumuka sadaqah"],["مسکراہٹ صدقہ ہے","A smile is charity"]],
+ [["الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ","Al-kalimatut-tayyibatu sadaqah"],["اچھی بات صدقہ ہے","A kind word is charity"]],
+ [["مَنْ غَشَّنَا فَلَيْسَ مِنَّا","Man ghashshana fa laysa minna"],["دھوکا دینے والا ہم میں سے نہیں","Whoever cheats is not one of us"]],
+ [["إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ","Innamal-a'malu bin-niyyat"],["اعمال کا دار نیتوں پر ہے","Actions depend on intentions"]],
+ [["لَا يُؤْمِنُ أَحَدُكُمْ حَتَّىٰ يُحِبَّ لِأَخِيهِ","La yu'minu ahadukum hatta yuhibba li-akhih"],["اپنے بھائی کے لیے بھی وہی پسند کرو","Wish for your brother what you wish for yourself"]],
+ [["خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ","Khayrukum man ta'allamal-Qur'an"],["بہترین وہ جو قرآن سیکھے اور سکھائے","The best learns and teaches the Quran"]],
+ [["الدِّينُ النَّصِيحَةُ","Ad-deenu an-naseehah"],["دین خیر خواہی ہے","Religion is sincere advice"]]])},
+ayahpath(){this.seqGame(this.L("📖 آیت کے الفاظ ترتیب سے لگاؤ","📖 Put the ayah words in order"),"mosque",["📖","⭐","🌙","🌸"],[
+ [["قُلْ","Qul"],["هُوَ","Huwa"],["اللَّهُ","Allahu"],["أَحَدٌ","Ahad"]],
+ [["إِنَّا","Inna"],["أَعْطَيْنَاكَ","A'taynaaka"],["الْكَوْثَرَ","Al-Kawthar"]],
+ [["وَالْعَصْرِ","Wal-'Asr"],["إِنَّ","Inna"],["الْإِنسَانَ","Al-insaana"],["لَفِي","Lafi"],["خُسْرٍ","Khusr"]],
+ [["قُلْ","Qul"],["أَعُوذُ","A'udhu"],["بِرَبِّ","Bi-rabbi"],["الْفَلَقِ","Al-Falaq"]],
+ [["قُلْ","Qul"],["أَعُوذُ","A'udhu"],["بِرَبِّ","Bi-rabbi"],["النَّاسِ","An-Naas"]]])},
+names(){this.quizGame(this.L("✨ اللہ کے خوبصورت نام: معنی چنو","✨ Beautiful names of Allah: choose the meaning"),"match",["✨","⭐","🌙","💛"],[
+ [["الرَّحْمٰنُ کا معنی؟","What does Ar-Rahman mean?"],["بے حد مہربان","The Most Merciful"],["بہت بڑا","The Most Great"],["سب سننے والا","The All-Hearing"]],
+ [["السَّمِيعُ کا معنی؟","What does As-Samee mean?"],["سب سننے والا","The All-Hearing"],["سب دیکھنے والا","The All-Seeing"],["رزق دینے والا","The Provider"]],
+ [["الْبَصِيرُ کا معنی؟","What does Al-Baseer mean?"],["سب دیکھنے والا","The All-Seeing"],["سب جاننے والا","The All-Knowing"],["بخشنے والا","The Forgiving"]],
+ [["الْعَلِيمُ کا معنی؟","What does Al-Aleem mean?"],["سب جاننے والا","The All-Knowing"],["طاقت والا","The All-Powerful"],["مہربان","The Kind"]],
+ [["الرَّزَّاقُ کا معنی؟","What does Ar-Razzaq mean?"],["رزق دینے والا","The Provider"],["زندگی دینے والا","The Giver of life"],["سلامتی والا","The Source of peace"]],
+ [["الْغَفُورُ کا معنی؟","What does Al-Ghafoor mean?"],["بہت بخشنے والا","The Most Forgiving"],["بادشاہ","The King"],["پاک ذات","The Most Pure"]],
+ [["الْقَدِيرُ کا معنی؟","What does Al-Qadeer mean?"],["ہر چیز پر قادر","Able to do all things"],["سب سے بڑا","The Greatest"],["حکمت والا","The All-Wise"]],
+ [["الْحَكِيمُ کا معنی؟","What does Al-Hakeem mean?"],["حکمت والا","The All-Wise"],["نور والا","The Light"],["دوست","The Protecting Friend"]],
+ [["السَّلَامُ کا معنی؟","What does As-Salaam mean?"],["سلامتی دینے والا","The Source of peace"],["سچا بادشاہ","The True King"],["محبت کرنے والا","The Most Loving"]],
+ [["الْوَدُودُ کا معنی؟","What does Al-Wadood mean?"],["بہت محبت کرنے والا","The Most Loving"],["ہمیشہ رہنے والا","The Everlasting"],["ظاہر","The Manifest"]]])},
+animals(){this.matchGame(this.L("🐘 جانور کو اس کی کہانی سے ملاؤ","🐘 Match the animal to its story"),"count",["🐘","🐜","🐝","🐳"],[
+ [["🐘 ہاتھی","🐘 Elephant"],["اصحاب الفیل","People of the Elephant"]],
+ [["🐜 چیونٹی","🐜 Ant"],["حضرت سلیمانؑ سے بات","Spoke to Prophet Sulayman"]],
+ [["🐝 شہد کی مکھی","🐝 Bee"],["شہد بناتی ہے، سورۃ النحل","Makes honey, Surah An-Nahl"]],
+ [["🐳 مچھلی","🐳 Whale"],["حضرت یونسؑ","Prophet Yunus"]],
+ [["🐪 اونٹنی","🐪 She-camel"],["حضرت صالحؑ کی قوم","People of Prophet Salih"]],
+ [["🐦 ہدہد","🐦 Hoopoe"],["ملکہ سبا کی خبر لایا","Brought news of Queen Saba"]],
+ [["🐄 گائے","🐄 Cow"],["سورۃ البقرہ","Surah Al-Baqarah"]],
+ [["🕷️ مکڑی","🕷️ Spider"],["غار کے منہ پر جالا","Web at the cave entrance"]]])},
+duajar(){this.quizGame(this.L("🏺 دعا کا گھڑا: موقع کی دعا چنو","🏺 Dua jar: choose the dua for the moment"),"boxes",["🏺","⭐","🌙","🌸"],[
+ [["کھانا شروع کرنے سے پہلے؟","Before starting to eat?"],["بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ","Bismillahi wa 'ala barakatillah"],["الْحَمْدُ لِلَّهِ","Alhamdulillah"],["أَسْتَغْفِرُ اللَّهَ","Astaghfirullah"]],
+ [["کھانا کھا کر؟","After eating?"],["الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا","Alhamdulillahil-ladhi at'amana"],["بِسْمِ اللَّهِ","Bismillah"],["سُبْحَانَ اللَّهِ","SubhanAllah"]],
+ [["سونے سے پہلے؟","Before sleeping?"],["اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا","Allahumma bismika amutu wa ahya"],["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا","Alhamdulillahil-ladhi ahyana"],["بِسْمِ اللَّهِ تَوَكَّلْتُ","Bismillahi tawakkaltu"]],
+ [["جاگنے پر؟","On waking up?"],["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا","Alhamdulillahil-ladhi ahyana"],["اللَّهُمَّ بِاسْمِكَ أَمُوتُ","Allahumma bismika amutu"],["غُفْرَانَكَ","Ghufranak"]],
+ [["گھر سے نکلتے وقت؟","When leaving home?"],["بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ","Bismillahi tawakkaltu 'alallah"],["بِسْمِ اللَّهِ وَلَجْنَا","Bismillahi walajna"],["الْحَمْدُ لِلَّهِ","Alhamdulillah"]],
+ [["گھر میں داخل ہوتے وقت؟","When entering home?"],["بِسْمِ اللَّهِ وَلَجْنَا","Bismillahi walajna"],["بِسْمِ اللَّهِ تَوَكَّلْتُ","Bismillahi tawakkaltu"],["أَسْتَغْفِرُ اللَّهَ","Astaghfirullah"]],
+ [["چھینک آنے پر؟","When you sneeze?"],["الْحَمْدُ لِلَّهِ","Alhamdulillah"],["يَرْحَمُكَ اللَّهُ","Yarhamukallah"],["بِسْمِ اللَّهِ","Bismillah"]],
+ [["کوئی چھینکے تو اسے کیا کہیں؟","What do we say to someone who sneezed?"],["يَرْحَمُكَ اللَّهُ","Yarhamukallah"],["الْحَمْدُ لِلَّهِ","Alhamdulillah"],["سُبْحَانَ اللَّهِ","SubhanAllah"]],
+ [["غصہ آئے تو؟","When you feel angry?"],["أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ","A'udhu billahi minash-shaytan"],["الْحَمْدُ لِلَّهِ","Alhamdulillah"],["بِسْمِ اللَّهِ","Bismillah"]],
+ [["وضو سے پہلے؟","Before wudu?"],["بِسْمِ اللَّهِ","Bismillah"],["غُفْرَانَكَ","Ghufranak"],["أَسْتَغْفِرُ اللَّهَ","Astaghfirullah"]]])},
+salam(){this.quizGame(this.L("👋 سلام گیم: صحیح جواب چنو","👋 Salam game: choose the right reply"),"boxes",["👋","⭐","🌸","☀️"],[
+ [["کوئی کہے: السلام علیکم","Someone says: Assalamu alaikum"],["وعلیکم السلام","Wa alaikum assalam"],["خدا حافظ","Goodbye"],["شکریہ","Thank you"]],
+ [["استاد آئیں تو پہلے کیا کہیں؟","When the teacher comes, what do we say first?"],["السلام علیکم","Assalamu alaikum"],["کھیل شروع کریں","Start the game"],["خاموش بیٹھیں بس","Just sit silently"]],
+ [["گھر میں داخل ہوتے وقت؟","When entering home?"],["السلام علیکم","Assalamu alaikum"],["شور مچائیں","Make noise"],["دوڑ کر جائیں","Run inside"]],
+ [["دوست سے رخصت ہوتے وقت؟","When leaving a friend?"],["السلام علیکم، فی امان اللہ","Assalamu alaikum, fi amanillah"],["کچھ نہ کہیں","Say nothing"],["منہ پھیر لیں","Turn away"]],
+ [["سلام میں پہل کرنا کیسا ہے؟","How is it to greet first?"],["بہترین عمل","A wonderful deed"],["بری بات","A bad thing"],["ضروری نہیں","Not needed"]],
+ [["مسکرا کر سلام کرنا؟","Greeting with a smile?"],["صدقہ ہے","It is charity"],["وقت ضائع ہے","Wastes time"],["منع ہے","Not allowed"]],
+ [["بڑے کو سلام کیسے کریں؟","How do we greet elders?"],["ادب سے","With respect"],["زور سے چلا کر","By shouting"],["آنکھیں بند کر کے","With eyes closed"]],
+ [["فون پر بات شروع کرتے وقت؟","When starting a phone call?"],["السلام علیکم","Assalamu alaikum"],["ہیلو ہیلو بس","Only hello hello"],["خاموش رہیں","Stay silent"]],
+ [["سلام کا جواب دینا؟","Replying to salam?"],["ضروری ہے","It is necessary"],["اختیاری ہے","It is optional"],["منع ہے","Not allowed"]],
+ [["دوست بیمار ہو تو مل کر کیا کہیں؟","Visiting a sick friend, what do we say?"],["السلام علیکم، اللہ شفا دے","Assalamu alaikum, may Allah heal you"],["جلدی اٹھو","Get up quickly"],["کھیلنے چلو","Come and play"]]])},
+tour(){this.matchGame(this.L("🕌 مسجد کے حصے کو کام سے ملاؤ","🕌 Match the masjid part to its use"),"mosque",["🕌","🌙","⭐","🌴"],[
+ [["🗼 مینار","🗼 Minaret"],["اذان کی آواز دور جاتی ہے","The adhan carries far"]],
+ [["🧱 محراب","🧱 Mihrab"],["امام کے کھڑے ہونے کی جگہ","Where the imam stands"]],
+ [["🪜 منبر","🪜 Minbar"],["جمعے کا خطبہ","The Friday khutbah"]],
+ [["💧 وضو خانہ","💧 Wudu area"],["وضو کرنے کی جگہ","Place for wudu"]],
+ [["👟 جوتوں کی جگہ","👟 Shoe rack"],["جوتے رکھنے کی جگہ","Place for shoes"]],
+ [["🧎 صفیں","🧎 Rows"],["نماز کے لیے سیدھی قطاریں","Straight lines for salah"]],
+ [["📚 قرآن کی الماری","📚 Quran shelf"],["قرآن پاک رکھنے کی جگہ","Place for the Quran"]],
+ [["🚪 دروازہ","🚪 Door"],["دایاں پاؤں پہلے رکھ کر داخل ہوں","Enter with the right foot first"]]])},
+hijri(){this.seqGame(this.L("🌙 ہجری مہینے ترتیب سے لگاؤ","🌙 Put the Hijri months in order"),"match",["🌙","⭐","✨","🕌"],[
+ [["محرم","Muharram"],["صفر","Safar"],["ربیع الاول","Rabi al-Awwal"],["ربیع الثانی","Rabi ath-Thani"],["جمادی الاول","Jumada al-Ula"],["جمادی الثانی","Jumada ath-Thaniyah"]],
+ [["رجب","Rajab"],["شعبان","Sha'ban"],["رمضان","Ramadan"],["شوال","Shawwal"],["ذوالقعدہ","Dhul-Qa'dah"],["ذوالحجہ","Dhul-Hijjah"]]])},
+prophets(){this.matchGame(this.L("🗺️ نبی کو ان کے واقعے سے ملاؤ","🗺️ Match the Prophet to his story"),"count",["🗺️","⭐","🌙","🌴"],[
+ [["حضرت نوحؑ","Prophet Nuh"],["کشتی بنائی","Built the ark"]],
+ [["حضرت ابراہیمؑ","Prophet Ibrahim"],["کعبہ کی بنیادیں اٹھائیں","Raised the foundations of the Kaaba"]],
+ [["حضرت اسماعیلؑ","Prophet Ismail"],["زمزم کا چشمہ","The spring of Zamzam"]],
+ [["حضرت یوسفؑ","Prophet Yusuf"],["خواب کی تعبیر","Interpreted dreams"]],
+ [["حضرت موسیٰؑ","Prophet Musa"],["سمندر میں راستہ","A path through the sea"]],
+ [["حضرت داؤدؑ","Prophet Dawud"],["لوہا نرم ہو جاتا","Iron became soft for him"]],
+ [["حضرت سلیمانؑ","Prophet Sulayman"],["جانوروں کی بولی سمجھتے","Understood animals"]],
+ [["حضرت یونسؑ","Prophet Yunus"],["مچھلی کے پیٹ میں دعا","Dua inside the whale"]]])},
+sadaqah(){const qs=[];for(let n=0;n<10;n++){const a=2+((n*3)%8),b=1+((n*2)%6);
+  qs.push([[`🪙 ڈبے میں ${a} سکے تھے، ${b} اور ڈالے۔ اب کتنے ہوئے؟`,`🪙 The box had ${a} coins and you added ${b} more. How many now?`],
+   [`${a+b}`,`${a+b}`],[`${a+b+1}`,`${a+b+1}`],[`${Math.max(1,a+b-1)}`,`${Math.max(1,a+b-1)}`]])}
+ this.quizGame(this.L("🪙 صدقہ ڈبہ: سکے گنو","🪙 Sadaqah box: count the coins"),"sort",["🪙","⭐","💛","🌸"],qs)},
+hajj(){this.seqGame(this.L("🕋 حج کے سفر کے پڑاؤ ترتیب سے لگاؤ","🕋 Put the Hajj journey stops in order"),"mosque",["🕋","🌙","⭐","🌴"],[
+ [["🕌 احرام باندھا","🕌 Put on ihram"],["🕋 کعبہ کا طواف","🕋 Tawaf of the Kaaba"],["⛰️ صفا و مروہ کی سعی","⛰️ Sa'i of Safa and Marwah"],["🏕️ منیٰ میں قیام","🏕️ Stay in Mina"],["🤲 عرفات میں وقوف","🤲 Standing at Arafat"],["🌙 مزدلفہ کی رات","🌙 Night in Muzdalifah"],["🪨 رمی جمرات","🪨 Stoning the Jamarat"],["🐑 قربانی","🐑 Qurbani"]],
+ [["🌙 ذوالحجہ آیا","🌙 Dhul-Hijjah came"],["🕌 احرام باندھا","🕌 Put on ihram"],["🕋 طواف کیا","🕋 Did tawaf"],["🤲 عرفات میں دعا","🤲 Dua at Arafat"],["🐑 قربانی کی","🐑 Did qurbani"],["✂️ بال کٹوائے","✂️ Cut the hair"]]])}
 
 };
 Practice.kidsGift=function(i){i=+i||0;/* ٹیسٹ: تحفہ بھی کھلا */const act=kidsAct(i);
