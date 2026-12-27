@@ -33,7 +33,7 @@ trace(){const P=[[40,150],[110,50],[190,150],[280,50]];let next=0,down=false;
  c.onpointermove=e=>{if(!down)return;const p=at(e);x.lineTo(...p);x.strokeStyle="#d2a02c";x.lineWidth=5;x.stroke();hit(p)};
  c.onpointerup=c.onpointercancel=()=>{down=false}}
 };
-Practice.kidsGift=function(i){i=+i||0;if(!(S.kidsDone||{})[i])return Views.kidsHome();const act=KIDS_ACTS[i%8];
+Practice.kidsGift=function(i){i=+i||0;/* ٹیسٹ: تحفہ بھی کھلا */const act=KIDS_ACTS[i%8];
  setTimeout(()=>KG.start(i),0);
  return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${S.lang==="ur"?act[1]:act[2]}</h2></div>
  <section class="card" style="text-align:center"><div id="kgame"></div><p id="kgMsg" class="kids-pace" aria-live="polite"></p></section></main>`};

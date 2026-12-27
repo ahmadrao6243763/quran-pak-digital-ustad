@@ -457,13 +457,13 @@ const KIDS_PICS=["lantern","kaaba","qaida-book","mosque","duas","tasbih","calend
 function kidsItems(){return[{t:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",ur:"بسم اللہ",en:"Bismillah",clip:"",rec:"bismillah"},{t:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",ur:"اعوذ باللہ",en:"Auzubillah",clip:"",rec:"auzubillah"}].concat(QAIDA[0].items.map(x=>({t:x.g,ur:x.name,en:x.name,clip:x.clip,say:x.name})))}
 function kidsUnlockDay(i){const per=S.kidsPer||3;return Math.floor(i/per)*7+(i%per)}
 function kidsDayNum(){if(!S.kidsStart){S.kidsStart=dayKey();save()}const a=new Date(S.kidsStart+"T00:00:00"),b=new Date(dayKey()+"T00:00:00");return Math.max(0,Math.round((b-a)/864e5))}
-function kidsOpen(i){const done=S.kidsDone||{};return kidsDayNum()>=kidsUnlockDay(i)&&(i===0||done[i-1]||done[i])}
+function kidsOpen(i){return true}/* ٹیسٹ کے لیے تمام تالے کھلے */
 const Practice={
 
 setKidsPer(n){S.kidsPer=n;if(!S.kidsStart)S.kidsStart=dayKey();save();render()},
 kidsJourneyHtml(){const ur=S.lang==="ur",items=kidsItems(),done=S.kidsDone||{},per=S.kidsPer||3,day=kidsDayNum();
  const cell=(it,i)=>{const isDone=!!done[i],open=kidsOpen(i),act=KIDS_ACTS[i%8];
-  return `<div class="kids-cell ${isDone?"done":open?"open":"locked"}"><button type="button" class="kids-item" ${open?`onclick="go('learn','kidsLesson',${i})"`:"disabled"}><img src="assets/art/${KIDS_PICS[i%8]}.webp" alt="" loading="lazy"><span class="kids-lock">${isDone?"✓":open?"🔓":"🔒"}</span><b dir="rtl">${esc(it.t)}</b><small>${ur?it.ur:it.en} · ${ur?"دن":"Day"} <span class="num">${kidsUnlockDay(i)+1}</span></small></button>${isDone?`<button type="button" class="kids-gift" onclick="go('learn','kidsGift',${i})">🎁 ${ur?"تحفہ کھولو":"Open gift"}<small>${act[0]} ${ur?act[1]:act[2]}</small></button>`:`<span class="kids-gift hidden">🎁 ${ur?"تحفہ چھپا ہے":"Gift hidden"}</span>`}</div>`};
+  return `<div class="kids-cell ${isDone?"done":open?"open":"locked"}"><button type="button" class="kids-item" ${open?`onclick="go('learn','kidsLesson',${i})"`:"disabled"}><img src="assets/art/${KIDS_PICS[i%8]}.webp" alt="" loading="lazy"><span class="kids-lock">${isDone?"✓":open?"🔓":"🔒"}</span><b dir="rtl">${esc(it.t)}</b><small>${ur?it.ur:it.en} · ${ur?"دن":"Day"} <span class="num">${kidsUnlockDay(i)+1}</span></small></button><button type="button" class="kids-gift" onclick="go('learn','kidsGift',${i})">🎁 ${ur?"تحفہ کھولو":"Open gift"}<small>${act[0]} ${ur?act[1]:act[2]}</small></button></div>`};
  return `<section class="card kids-journey"><h3>${ur?"🌙 میرا روزانہ سبق":"🌙 My daily lesson"}</h3>
  <p class="mut">${ur?"ہر ہفتے کتنی چیزیں سیکھنی ہیں؟ منتخب کریں۔ پہلے دن بسم اللہ، دوسرے دن اعوذ باللہ، پھر قاعدے کے حروف۔ درست پڑھنے پر اسی بٹن کے نیچے تحفہ نظر آئے گا، اگلے دن اگلا تالا کھلے گا۔":"How many each week? Day 1 Bismillah, day 2 Auzubillah, then Qaida letters. Correct recitation shows the gift under the button; the next lock opens the next day."}</p>
  <div class="kids-per">${[2,3,5].map(n=>`<button type="button" class="${per===n?"sel":""}" onclick="Practice.setKidsPer(${n})"><span class="num">${n}</span> ${ur?"ہر ہفتے":"per week"}</button>`).join("")}</div>
@@ -480,10 +480,10 @@ kidsLesson(i){i=+i||0;const ur=S.lang==="ur",it=kidsItems()[i];if(!it||!kidsOpen
  <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ok"><i></i>Result</span><button class="speakerbtn duaaudio" aria-label="listen" onclick="${speaker}">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
  <div id="recUI" class="recUI">${Recorder.idle({kind:i===0?"quran":"dua",n:1,a:1,kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:it.rec==="auzubillah"?193:0,rec:it.rec||"",clip:it.clip||"",key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t,maxSecs:60})}</div></main>`},
-kidsGift(i){i=+i||0;const ur=S.lang==="ur",done=S.kidsDone||{};if(!done[i])return Views.kidsHome();
+kidsGift(i){i=+i||0;const ur=S.lang==="ur";
  const act=KIDS_ACTS[i%8],got=(S.kidsGift||{})[i]||0;
  return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${ur?act[1]:act[2]}</h2></div>
- <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=175" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
+ <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=176" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
  <div class="kids-stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${got>=n?"on":""}" onclick="Practice.kidsStar(${i},${n})">★</button>`).join("")}</div>
  ${got>=5?`<p class="kids-pace">🌟 ${ur?"ماشاء اللہ! سرگرمی مکمل — ۳ ستارے ملے":"Masha Allah! Activity complete — 3 stars"}</p>`:""}</section></main>`},
 kidsStar(i,n){S.kidsGift=S.kidsGift||{};const before=S.kidsGift[i]||0;S.kidsGift[i]=Math.max(before,n);if(before<5&&S.kidsGift[i]>=5)addPoints(3);save();render()},
