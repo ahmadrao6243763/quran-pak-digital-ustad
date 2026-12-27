@@ -157,6 +157,7 @@ let qaidaSaySeq=0;
 function qaidaSpeak(text,clip,seq){
  const say=qaidaSayText(text,clip);if(!say)return false;
  try{
+  toast(S.lang==="ur"?"اس کی ریکارڈنگ جلد آئے گی":"Recording coming soon");return false;
   if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")return false;
   const u=new SpeechSynthesisUtterance(say);u.lang="ar-SA";u.rate=.72;u.pitch=1;
   const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
