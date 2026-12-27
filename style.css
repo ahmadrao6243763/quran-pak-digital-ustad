@@ -2925,3 +2925,11 @@ html[lang="en"] main.home .tiles.home-banners .home-banner-name{font-size:clamp(
 .kids-stars button{font-size:2.2rem;background:none;border:0;color:rgba(255,255,255,.45);cursor:pointer}
 .kids-stars button.on{color:#ffe3a1}
 @media(min-width:701px){.kids-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== v172 adults Send button visible: quran screen fits viewport,
+   huge immersive bottom padding was clipping Discard/Pause/Send ===== */
+main.quran-screen{height:100dvh;padding-bottom:12px;display:flex;flex-direction:column;overflow:hidden}
+main.quran-screen .recUI{flex:0 0 auto;margin-top:0;padding:4px 2px 0}
+.quran-screen .ayahlearn{flex:1 1 auto;min-height:0}
+.quran-screen .recbtns{margin-top:8px}
+.quran-screen .recbtns .btn{padding:12px 8px}

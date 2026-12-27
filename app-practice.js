@@ -315,10 +315,10 @@ async start(cfg){this.stopStream();this.cur={...cfg,chunks:[],said:"",candidates
  cur.stream=stream;
  try{const mr=new MediaRecorder(stream);cur.mr=mr;mr.ondataavailable=e=>{if(e.data.size)cur.chunks.push(e.data)};mr.start(200)}
  catch(e){cur.mr=null;cur.noRecording=true}
- cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,(cur.maxSecs||15)-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
+ cur.t0=Date.now();cur.timer=setInterval(()=>{if(this.cur!==cur||cur.paused)return;cur.secs=Math.floor((Date.now()-cur.t0)/1000);const left=Math.max(0,(cur.maxSecs||60)-cur.secs);const t=document.getElementById("recTime");if(t)t.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left<=0&&!cur.sending){cur.sending=true;this.send()}},250);
  try{const ctx=new AudioContext(),an=ctx.createAnalyser();const srcNode=ctx.createMediaStreamSource(stream);srcNode.connect(an);cur.ctx=ctx;cur.srcNode=srcNode;const data=new Uint8Array(an.frequencyBinCount);const draw=()=>{if(this.cur!==cur||!cur.mr)return;an.getByteFrequencyData(data);const bars=document.querySelectorAll("#recWave i");bars.forEach((b,i)=>{const v=data[Math.floor(i/bars.length*data.length*.7)]/255;b.style.height=(6+v*34)+"px"});requestAnimationFrame(draw)};draw()}catch(e){}
- if(cur.kind==="quran"){cur.liveGreen=new Set();try{QLab.liveAttach(cur,stream,abs=>{cur.liveGreen.add(abs);const spans=document.querySelectorAll(".quran-screen .ayahword");const el=spans[abs];if(el){el.classList.remove("bad","part-now","part-dim");el.classList.add("ok","live-ok");el.scrollIntoView({block:"nearest",behavior:"smooth"})}const li=document.getElementById("liveInfo");if(li)li.textContent=(S.lang==="ur"?"سبز الفاظ: ":"Green words: ")+cur.liveGreen.size+" — "+(S.lang==="ur"?"اگلا لفظ پڑھیں":"read the next word")})}catch(e){}}
- if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">${String(Math.floor((cur.maxSecs||15)/60)).padStart(2,"0")}:${String((cur.maxSecs||15)%60).padStart(2,"0")}</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
+ if(cur.kind==="quran"){cur.liveGreen=new Set();try{QLab.liveAttach(cur,stream,abs=>{cur.liveGreen.add(abs);const spans=document.querySelectorAll(".quran-screen .ayahword,.dua-screen .ayahword");const el=spans[abs];if(el){el.classList.remove("bad","part-now","part-dim");el.classList.add("ok","live-ok");el.scrollIntoView({block:"nearest",behavior:"smooth"})}const li=document.getElementById("liveInfo");if(li)li.textContent=(S.lang==="ur"?"سبز الفاظ: ":"Green words: ")+cur.liveGreen.size+" — "+(S.lang==="ur"?"اگلا لفظ پڑھیں":"read the next word")})}catch(e){}}
+ if(ui)ui.innerHTML=`<div class="recbar"><span class="recdot"></span><b class="num" id="recTime">${String(Math.floor((cur.maxSecs||60)/60)).padStart(2,"0")}:${String((cur.maxSecs||60)%60).padStart(2,"0")}</b><div class="recwave" id="recWave">${"<i></i>".repeat(28)}</div></div>
  ${cur.kind==="quran"?`<div class="liveinfo" id="liveInfo">${S.lang==="ur"?"لفظ صحیح پڑھتے ہی سبز ہو جائے گا":"A word turns green as soon as you read it"}</div>`:""}
  <div class="recbtns"><button class="btn ghost sm recdiscard" onclick="Recorder.discard()">🗑 Discard</button><button class="btn ghost sm" id="recPause" onclick="Recorder.pause()">❚❚ Pause</button><button class="btn sm recsend" onclick="Recorder.send()">➤ Send</button></div>`},
 pause(){if(!this.cur)return;const cur=this.cur,b=document.getElementById("recPause");if(cur.paused){cur.paused=false;if(cur.live)cur.live.paused=false;try{cur.mr?.resume()}catch(e){}cur.t0=Date.now()-cur.secs*1000;if(cur.noRecording)this.startSR(cur);if(b)b.innerHTML="❚❚ Pause"}else{cur.paused=true;if(cur.live)cur.live.paused=true;try{cur.mr?.pause()}catch(e){}clearTimeout(cur.srRestart);try{cur.sr?.stop()}catch(e){}if(b)b.innerHTML="▶ Resume"}},
@@ -374,7 +374,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   for(let k=0;k<readCount;k++){const ai=(cur.partStart||0)+off+k;if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=seg.marksByWord[ai]===true?true:(k<marks.length?marks[k]:seg.marksByWord[ai])}
   for(const ai of liveAbs)if(ai>=0&&ai<cur.totalWords)seg.marksByWord[ai]=true;
   if(readCount>0&&!seg.voices.some(v=>v.key===cur.key))seg.voices.push({key:cur.key,start:cur.partStart||0});
-  const allWords=cur.kind==="dua"?(cur.allWords||words):((Practice.partState&&Practice.partState.wl)?Practice.partState.wl:words);
+  const allWords=cur.allWords||(cur.kind==="dua"?words:((Practice.partState&&Practice.partState.wl)?Practice.partState.wl:words));
   const accMarks=allWords.map((_,i)=>i in seg.marksByWord?seg.marksByWord[i]:null);
   const correctN=accMarks.filter(m=>m===true).length;
   if(readCount>0&&correctN<cur.totalWords){
@@ -390,7 +390,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
   }
   if(correctN>=cur.totalWords){words=allWords;marks=accMarks.map(m=>m===true);sc=100;ok=true}
   else if(readCount>=remain&&remain>0){
-   const wl=cur.kind==="dua"?(cur.allWords||words):(Practice.partState&&Practice.partState.wl?Practice.partState.wl:words);
+   const wl=cur.allWords||(cur.kind==="dua"?words:(Practice.partState&&Practice.partState.wl?Practice.partState.wl:words));
    words=wl.slice();marks=wl.map((_,i)=>!!seg.marksByWord[i]);
    sc=words.length?Math.round(marks.filter(Boolean).length/words.length*100):0;ok=sc>=(cur.kids?40:60);
   }
@@ -398,7 +398,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  document.querySelectorAll(".resultpill").forEach(e=>{e.classList.remove("checking");e.classList.add(ok?"ok":"bad")});
  if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaMid=S.qaidaMid||{};if(ok){if(!S.qaidaDone[k])addPoints(2);else addDaily(2);S.qaidaDone[k]=1;delete S.qaidaWrong[k];delete S.qaidaMid[k]}else if(sc>0){S.qaidaMid[k]=1;S.qaidaWrong[k]=1}else{S.qaidaWrong[k]=1;delete S.qaidaMid[k]}save()}
  else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(ok){if(!S.duaDone[cur.id])addPoints(3);else addDaily(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id]}else{S.duaWrong[cur.id]=1}if(!cur.kids)S.duaLast=[cur.ci,cur.si,cur.pos];if(ok&&cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save()}
- else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);else addDaily(5);S.quranDone[k]=1;delete S.quranWrong[k]}else{S.quranWrong[k]=1}save()}
+ else{const k=cur.n+":"+cur.a;if(ok){if(!S.quranDone[k])addPoints(5);else addDaily(5);S.quranDone[k]=1;delete S.quranWrong[k];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}}else{S.quranWrong[k]=1}save()}
  const next=cur.journey!=null?`closeSheet();go('learn','kids')`:cur.kind==="qaida"?`closeSheet();Practice.nextQaida(${cur.lid},${cur.idx},'${cur.tab||"lesson"}')`:cur.kind==="dua"?(cur.kids?`closeSheet();Practice.nextKidsDua(${cur.pos})`:`closeSheet();Practice.nextDua(${cur.ci},${cur.si},${cur.pos})`):`closeSheet();go('learn','quranAyah',[${cur.n},${Math.min(SURAHS[cur.n-1][3],cur.a+1)}])`;
  const good=marks.filter(Boolean).length;
  const segVoices=cur.kind==="quran"&&this.parts[cur.keyBase]&&this.parts[cur.keyBase].voices?this.parts[cur.keyBase].voices:[];
@@ -421,7 +421,7 @@ async send(){if(!this.cur||(!this.cur.mr&&!this.cur.noRecording)||this.cur.sendi
  }
  document.querySelectorAll(".resultSheet .scanword").forEach(el=>el.classList.add(el.dataset.ok==="1"?"ok":"bad"));
  if(ui)ui.innerHTML=Recorder.idle(this.curCfg)},
-forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];save();closeSheet();go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
+forceTrue(){const cur=this.last;if(!cur)return;if(cur.kind==="qaida"){const k=qKey(cur.lid,cur.tab,cur.idx);S.qaidaForce=S.qaidaForce||{};if(!S.qaidaDone[k])addPoints(2);S.qaidaDone[k]=1;S.qaidaForce[k]=1;delete S.qaidaWrong[k];save();closeSheet();Practice.nextQaida(cur.lid,cur.idx,cur.tab)}else if(cur.kind==="dua"){S.duaDone=S.duaDone||{};S.duaWrong=S.duaWrong||{};if(!S.duaDone[cur.id])addPoints(3);S.duaDone[cur.id]=1;delete S.duaWrong[cur.id];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else if(cur.kids)Practice.nextKidsDua(cur.pos);else Practice.nextDua(cur.ci,cur.si,cur.pos)}else{const k=cur.n+":"+cur.a;if(!S.quranDone[k])addPoints(5);S.quranDone[k]=1;delete S.quranWrong[k];if(cur.journey!=null){S.kidsDone=S.kidsDone||{};S.kidsDone[cur.journey]=dayKey()}save();closeSheet();if(cur.journey!=null)go("learn","kids");else go('learn','quranAyah',[cur.n,Math.min(SURAHS[cur.n-1][3],cur.a+1)])}}
 };
 
 
@@ -478,11 +478,11 @@ kidsLesson(i){i=+i||0;const ur=S.lang==="ur",it=kidsItems()[i];if(!it||!kidsOpen
  <p class="ayah-trans">${ur?"پہلے سنو، پھر پڑھ کر سناؤ۔ بچوں کے لیے جانچ نرم ہے — الفاظ صحیح پڑھو، تجوید کی سختی نہیں۔ درست پڑھنے پر تحفہ کھلے گا۔":"Listen first, then recite. Checking is gentle for children — read the words right, no strict tajweed. Correct reading unlocks the gift."}</p>
  <div class="ayah-bottom"><button class="myvoicepill" onclick="Recorder.myVoice('dua:${id}')">🔊 My voice</button><span class="resultpill ok"><i></i>Result</span><button class="speakerbtn duaaudio" aria-label="listen" onclick="${speaker}">${icon("speaker")}</button></div><div id="myVoiceBar" class="myvoicebar"></div></div>
  <div class="mut small" id="qlStatus" style="text-align:center"></div><div class="procbar"><i id="qlBarFill"></i></div>
- <div id="recUI" class="recUI">${Recorder.idle({kind:"dua",kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:it.rec==="auzubillah"?193:0,rec:it.rec||"",clip:it.clip||"",key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t,maxSecs:60})}</div></main>`},
+ <div id="recUI" class="recUI">${Recorder.idle({kind:i===0?"quran":"dua",n:1,a:1,kids:1,journey:i,ci:-1,si:0,pos:i,id,hisn:it.rec==="auzubillah"?193:0,rec:it.rec||"",clip:it.clip||"",key:"dua:"+id,keyBase:"dua:"+id,partStart:0,totalWords:it.t.split(/\s+/).filter(Boolean).length,allWords:it.t.split(/\s+/).filter(Boolean),target:it.say||it.t,scanText:it.say||it.t,label:it.t,maxSecs:60})}</div></main>`},
 kidsGift(i){i=+i||0;const ur=S.lang==="ur",done=S.kidsDone||{};if(!done[i])return Views.kidsHome();
  const act=KIDS_ACTS[i%8],got=(S.kidsGift||{})[i]||0;
  return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn','kids')">${icon("back")}</button><h2 class="grow">🎁 ${ur?act[1]:act[2]}</h2></div>
- <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=171" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
+ <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=172" alt=""><h1>${ur?"شاباش! تحفہ کھل گیا":"Well done! Gift unlocked"}</h1><p>${act[0]} ${ur?"پانچ ستارے دباؤ اور تحفہ مکمل کرو":"Tap five stars to finish the gift"}</p>
  <div class="kids-stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${got>=n?"on":""}" onclick="Practice.kidsStar(${i},${n})">★</button>`).join("")}</div>
  ${got>=5?`<p class="kids-pace">🌟 ${ur?"ماشاء اللہ! سرگرمی مکمل — ۳ ستارے ملے":"Masha Allah! Activity complete — 3 stars"}</p>`:""}</section></main>`},
 kidsStar(i,n){S.kidsGift=S.kidsGift||{};const before=S.kidsGift[i]||0;S.kidsGift[i]=Math.max(before,n);if(before<5&&S.kidsGift[i]>=5)addPoints(3);save();render()},
@@ -631,7 +631,7 @@ paintFrom(start){const st=this.partState;if(!st)return;start=Math.max(0,Math.min
  const info=document.getElementById("partInfo");if(info)info.innerHTML=st.wl.length>12?`${S.lang==="ur"?"لفظ":"Word"} <span class="num">${start+1}/${st.wl.length}</span> — ${S.lang==="ur"?"جتنے پڑھ سکیں پڑھ کر بھیجیں":"read as many as you can"}`:"";
  const partText=st.wl.slice(start).join(" ");
  const ru=document.getElementById("recUI");
- if(ru)ru.innerHTML=Recorder.idle({kind:"quran",n:st.n,a:st.a,key:`quran:${st.n}:${st.a}:s${start}`,keyBase:`quran:${st.n}:${st.a}`,partStart:start,totalWords:st.wl.length,maxSecs:15,target:partText,scanText:partText,label:partText})},
+ if(ru)ru.innerHTML=Recorder.idle({kind:"quran",n:st.n,a:st.a,key:`quran:${st.n}:${st.a}:s${start}`,keyBase:`quran:${st.n}:${st.a}`,partStart:start,totalWords:st.wl.length,maxSecs:60,target:partText,scanText:partText,label:partText})},
 myPartVoice(){const st=this.partState;if(!st)return;Recorder.myVoice(`quran:${st.n}:${st.a}:s${st.start||0}`)},
 async loadAyah(n,a){const box=document.getElementById("ayahBox");if(!box)return;try{const[v,tr]=await Promise.all([surahText(n),translationFor(n,S.transLang)]);const ay=v[a-1];const txt=qText(ay);box.classList.add("learncard","ayahlearn");
  const clean=String(txt).replace(/[\uE000-\uF8FF\u200E\u200F\u061C]/g,"").replace(/\u00a0/g," ");
