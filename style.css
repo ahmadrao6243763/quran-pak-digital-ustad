@@ -3193,3 +3193,44 @@ main.kw-qaida .kw-qaidaletter.kw-len5{font-size:clamp(3.3rem,15.5vw,4.4rem)}
 main.kw-qaida .kw-qaidaletter.kw-len6{font-size:clamp(2.9rem,13.5vw,3.8rem)}
 main.kw-qaida .choice{font-size:clamp(1.45rem,6.8vw,2.3rem);overflow:visible}
 @media(max-height:700px){main.kw-qaida .kw-qaidaletter.kw-len2{font-size:clamp(4.6rem,22vw,6.4rem)}main.kw-qaida .kw-qaidaletter.kw-len3{font-size:clamp(4rem,19vw,5.4rem)}main.kw-qaida .kw-qaidaletter.kw-len4{font-size:clamp(3.4rem,16vw,4.6rem)}main.kw-qaida .kw-qaidaletter.kw-len5{font-size:clamp(3rem,14vw,4rem)}main.kw-qaida .kw-qaidaletter.kw-len6{font-size:clamp(2.6rem,12vw,3.4rem)}}
+
+/* ===== v186: بورڈ کا لفظ پورا بڑا، آج کا سبق اونچا، تاریخ، لکھائی بڑی صاف ===== */
+/* آج کا سبق: اونچا خانہ، بڑی لکھائی، تاریخ */
+.kw-continue{min-height:300px;padding:22px 18px;align-items:stretch}
+.kw-continue small{font-size:1.25rem}
+.kw-date{margin:4px 0 2px!important;font-size:1.12rem;font-weight:900;color:#7c2d12!important;line-height:1.95}
+.kw-continue h2.kw-front-letter,body.dark .kw-continue h2.kw-front-letter{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;font-weight:700;font-size:clamp(5.5rem,26vw,8rem);line-height:1.55;min-height:1.55em;padding:.12em .15em .18em;overflow:visible;color:#0b6fd4;text-shadow:0 4px 0 #bfe9ff}
+.kw-continue h2.kw-front-phrase,body.dark .kw-continue h2.kw-front-phrase{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;font-size:clamp(2rem,9vw,2.9rem);line-height:2;padding:.15em .1em;overflow:visible;color:#0a6b4f}
+.kw-front-sub{font-size:1.3rem;font-weight:900}
+.kw-continue .kw-locktext{font-size:1.15rem}
+.kw-continue .kw-bar{height:22px;margin-top:10px}
+.kw-continue-btns button{font-size:1.18rem;padding:16px 14px;line-height:1.85}
+/* بورڈ کا لفظ پورا، کٹے نہیں، فل بڑا */
+.kw-bigword{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif!important;font-size:clamp(7.5rem,34vw,10.5rem)!important;line-height:1.75!important;min-height:1.75em;padding:.18em .12em .25em!important;overflow:visible!important;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.kw-bigword .ayahword{display:inline-block;padding:.06em .08em;overflow:visible;line-height:1.75}
+.kw-bigword.phrase{font-size:clamp(2.6rem,11.5vw,3.8rem)!important;line-height:2.15!important;min-height:0}
+main.kw-qaida .kw-qaidaletter{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;line-height:1.75;min-height:1.75em;padding:.15em .1em .22em}
+main.kw-practice .kw-lessoncard{min-height:46dvh}
+.kw-lesson-note{font-size:1.18rem}
+main.kw-practice .learnhead h2{font-size:1.45rem;line-height:1.9;overflow:visible}
+main.kw-practice .kids-gift,main.kw-practice .kw-nextbtn{font-size:1.18rem;padding:16px;line-height:1.85}
+/* بچوں کی ساری لکھائی بڑی اور دور سے صاف */
+.kw-sign h1{font-size:2.3rem}
+.kw-site-name{font-size:1.35rem}
+.kw-sign p{font-size:1.12rem;padding:5px 22px}
+.kw-salam{font-size:1.25rem;padding:10px 18px}
+.kw-sechead{font-size:1.6rem}
+.kw-step span{font-size:1rem}
+.kids-section b{font-size:1.35rem}
+.kids-section small{font-size:1.02rem;line-height:1.85}
+.kw-game-name{font-size:1.12rem;padding:6px 18px}
+.kw-sidebtn{font-size:1.12rem;padding:15px 8px}
+.kw-parents b{font-size:1.45rem}
+.kw-parents small{font-size:1.05rem}
+.kw-note{font-size:1.08rem}
+.kw-panel p,.kw-panel li{font-size:1.08rem}
+.kids-locklabel{font-size:.98rem;padding:4px 14px}
+.kw-locknote{font-size:1.08rem;padding:10px 18px}
+.kw-wide{font-size:1.15rem;padding:16px;line-height:1.85}
+@media(max-width:520px){.kw-continue{min-height:280px}.kw-sign h1{font-size:2rem}.kw-site-name{font-size:1.18rem}.kw-step span{font-size:.9rem}}
+@media(max-height:700px){.kw-bigword{font-size:clamp(6rem,30vw,8.5rem)!important}.kw-continue{min-height:250px}}
