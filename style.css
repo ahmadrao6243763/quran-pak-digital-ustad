@@ -3251,3 +3251,12 @@ main.kw-practice .kids-gift,main.kw-practice .kw-nextbtn{font-size:1.18rem;paddi
 .kw-moreitem h3{margin:0 0 4px;color:#0a6b4f;font-size:1.3rem;line-height:1.85}
 .kw-moreitem p{margin:0;color:#173b3f;font-size:1.1rem;line-height:1.95}
 @media(max-width:380px){.kw-moregrid{grid-template-columns:1fr 1fr;gap:10px}.kw-morecard{min-height:160px;padding:16px 8px 14px}}
+.kw-listen{margin-top:10px;background:linear-gradient(180deg,#59c2ff,#1d7ed6);color:#fff;border:3px solid #fff;border-radius:999px;padding:8px 22px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 0 rgba(20,90,40,.3)}
+.kw-listen.sm{padding:5px 16px;font-size:.95rem}
+.kw-acc summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#0a6b4f;font-size:1.3rem;font-weight:800;line-height:1.85}
+.kw-acc summary::-webkit-details-marker{display:none}
+.kw-acc summary .kw-listen{margin-top:0;flex:none}
+.kw-subitem{background:#fff;border:2px solid #ffe9a8;border-radius:18px;padding:12px 14px;margin-top:10px}
+.kw-subitem h4{margin:0 0 2px;color:#0a6b4f;font-size:1.15rem;line-height:1.85}
+.kw-subitem p{margin:0;color:#173b3f;font-size:1.08rem;line-height:1.95}
+.kw-kalima{font-size:1.9rem!important;line-height:2.2!important;text-align:center;color:#0a6b4f!important;font-weight:700;padding:8px 4px}
