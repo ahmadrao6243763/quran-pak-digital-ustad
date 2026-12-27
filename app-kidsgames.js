@@ -124,12 +124,12 @@ pencils(){const allC=[["#ef4444","لال"],["#f97316","نارنجی"],["#22c55e"
  draw()},
 
 /* 5) مسجد میں رنگ بھرو */
-mosque(){const palette=["#ef4444","#f97316","#f6c453","#39b36b","#0ea5b7","#3b82f6","#7c5cd6","#ec4899"];
+mosque(){const base=["#ef4444","#f97316","#f6c453","#39b36b","#0ea5b7","#3b82f6","#7c5cd6","#ec4899"];const palette=(this.seed||0)%2?[...base.slice(4),...base.slice(0,4)]:base;
  let colour=palette[3];const painted=new Set();
  const part=(id,shape)=>shape.replace("/>",` class="kg-part" data-p="${id}" fill="#ffffff"/>`);
  this.box.innerHTML=this.head("🕌 مسجد میں خوبصورت رنگ بھرو",0,12,"mosque",["🌙","⭐","🌴","☁️"])+
  `<div class="kg-pal">${palette.map(c=>`<button type="button" class="kg-swatch${c===colour?" sel":""}" data-c="${c}" style="background:${c}" aria-label="رنگ"></button>`).join("")}</div>
-  <svg viewBox="0 0 340 300" style="width:100%;max-width:380px;background:linear-gradient(#bfe9ff,#eafff2);border-radius:18px">
+  <svg viewBox="0 0 340 300" style="width:100%;max-width:380px;background:${(this.seed||0)%2?"linear-gradient(#ffe3b3,#fff3d6)":"linear-gradient(#bfe9ff,#eafff2)"};border-radius:18px">
    ${part("sun",'<circle cx="292" cy="42" r="24"/>')}
    ${part("cloud1",'<ellipse cx="58" cy="42" rx="38" ry="17"/>')}
    ${part("cloud2",'<ellipse cx="238" cy="34" rx="32" ry="14"/>')}
@@ -180,7 +180,7 @@ sort(){const boxes=[["#ef4444","لال"],["#3b82f6","نیلا"],["#22c55e","ہر
  draw()},
 
 /* 8) لکیر پر انگلی: حرف/نمبر پر لکھو */
-trace(){const sets=[["ا","ب","ت","١","٢","٣"],["ث","ج","ح","٤","٥","٦"],["خ","د","ذ","٧","٨","٩"],["ر","ز","س","ش","ص","ض"]],chars=sets[this.i%4];let round=0;const total=chars.length;
+trace(){const sets=[["ا","ب","ت","١","٢","٣"],["ث","ج","ح","٤","٥","٦"],["خ","د","ذ","٧","٨","٩"],["ر","ز","س","ش","ص","ض"],["ط","ظ","ع","غ","ف","ق"],["ک","ل","م","ن","و","ہ"],["ء","ی","ے","ٹ","ڈ","ڑ"],["پ","چ","ژ","گ","ں","ھ"]],chars=sets[(this.i+(this.seed||0)*4)%8];let round=0;const total=chars.length;
  const draw=()=>{if(round>=total){this.box.innerHTML=this.head("✍️ لکھنا مکمل!",total,total,"trace",["📒","✏️","⭐","🌈"])+"</div>";this.win();return}
   this.box.innerHTML=this.head(`✍️ انگلی سے «${chars[round]}» پر لکیر چلاؤ`,round,total,"trace",["📒","✏️","⭐","🌈"])+
   `<canvas width="320" height="260" style="max-width:100%;background:#fff;border-radius:16px;touch-action:none"></canvas>
@@ -255,7 +255,7 @@ habit(){const qs=[
  draw()},
 
 /* 13) راستہ: ستارے جمع کرتے ہوئے تحفے تک */
-maze(){const walls=new Set([2,7,12,13,18,22]);let pos=0,stars=new Set([4,10,15,20,24]);const total=5;
+maze(){const layouts=[{walls:[6,7,8,16,17,18],stars:[4,10,14,20,24]},{walls:[1,2,3,11,12,13,21,22],stars:[4,9,15,19,24]}];const L=layouts[(this.seed||0)%2];const walls=new Set(L.walls);let pos=0,stars=new Set(L.stars);const total=5;
  const draw=()=>{this.box.innerHTML=this.head("🗺️ ستارے جمع کرو اور تحفے تک پہنچو",total-stars.size,total,"count",["🗺️","⭐","🌳","☁️"])+
   `<div class="kg-maze">${Array.from({length:25},(_,n)=>`<button type="button" class="kg-cell ${walls.has(n)?"wall":n===pos?"here":n===24?"goal":""}" data-n="${n}">${walls.has(n)?"🌳":n===pos?"🧒":stars.has(n)?"⭐":n===24?"🎁":""}</button>`).join("")}</div>
    <p class="kg-big">ساتھ والے خانے کو دباؤ</p></div>`;
