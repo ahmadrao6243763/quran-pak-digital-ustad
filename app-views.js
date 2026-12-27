@@ -79,6 +79,8 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="streak")return this.streakScreen(arg||0);
  if(view==="reminder")return this.reminderScreen();
  if(view==="kids")return this.kidsHome();
+ if(view==="kidsQuran")return Practice.kidsQuran();
+ if(view==="kidsAyah")return Practice.kidsAyah(arg);
  if(view==="kidsDuas")return Practice.kidsDuaHome();
  if(view==="kidsDuaPractice")return Practice.kidsDuaPractice(arg);
  if(view==="kidsLesson")return Practice.kidsLesson(arg);
@@ -89,6 +91,7 @@ after(){const{view,arg}=route;
  if(view==="ibadaat"||route.tab==="ibadaat"&&view==="home"){this.loadVerse("verseBox2");this.loadPrayerStrip()}
  if(view==="mushaf")this.loadMushaf(Array.isArray(arg)?arg[0]:arg,Array.isArray(arg)?arg[1]:1);
  if(view==="quranAyah")Practice.loadAyah(arg[0],arg[1]);
+ if(view==="kidsAyah")Practice.loadKidsAyah(arg[0],arg[1]);
  if(view==="prayer")this.loadPrayer();
  if(view==="qibla")this.startCompass()},
 name(){return S.user?S.user.name:t("guest")},
@@ -115,13 +118,13 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
  kidsHome(){const ur=S.lang==="ur";
   const acts=ur?[["⚽","فٹبال گول کرو"],["🧩","خانے بھرو"],["🧠","جوڑی ملاؤ"],["✏️","پینسلیں ڈبے میں"],["🕌","مسجد میں رنگ بھرو"],["⭐","گن کر بتاؤ"],["🧺","رنگ کے ڈبے میں رکھو"],["✍️","لکیر پر انگلی چلاؤ"]]:[["⚽","Football goals"],["🧩","Fill the boxes"],["🧠","Match pairs"],["✏️","Pencils in the cup"],["🕌","Colour the mosque"],["⭐","Count it"],["🧺","Sort by colour"],["✍️","Trace the line"]];
   return `<main class="kids-home"><div class="row"><button class="btn ghost sm" onclick="go('learn')" aria-label="${ur?"بڑوں کے لیے واپس":"Back to adults"}">${icon("back")}</button><h2 class="grow">${ur?"بچوں کی دنیا":"Children's World"}</h2><span class="pill">${icon("star")} <span class="num">${S.points||0}</span></span></div>
-  <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=177" alt=""><h1>${ur?"السلام علیکم، ننھے دوست!":"Assalamu alaikum, little friend!"}</h1><p>${ur?"حروف، سورتیں، دعائیں اور حدیث — ہر سبق کے پیچھے چھپا تحفہ!":"Letters, surahs, duas and hadith — a hidden gift behind every lesson!"}</p></section>
+  <section class="kids-hero"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=178" alt=""><h1>${ur?"السلام علیکم، ننھے دوست!":"Assalamu alaikum, little friend!"}</h1><p>${ur?"حروف، سورتیں، دعائیں اور حدیث — ہر سبق کے پیچھے چھپا تحفہ!":"Letters, surahs, duas and hadith — a hidden gift behind every lesson!"}</p></section>
   <section class="kids-steps" aria-label="${ur?"طریقہ":"How it works"}"><div><b class="num">1</b><span>${ur?"پہلے سنو":"Listen first"}</span></div><div><b class="num">2</b><span>${ur?"پڑھ کر سناؤ":"Recite aloud"}</span></div><div><b class="num">3</b><span>${ur?"تحفہ کھولو":"Unlock the gift"}</span></div></section>
   ${Practice.kidsJourneyHtml()}
   <p class="kids-pace">${ur?"پہلے ہفتے روز ایک چھوٹی چیز، پھر آہستہ آہستہ دو تین چیزیں — بچے پر بوجھ نہیں پڑے گا۔":"One small thing a day in the first week, then slowly two or three — no heavy burden."}</p>
   <div class="kids-sections">
    <button type="button" class="kids-section qaida" onclick="go('learn','qaida')"><img class="kids-sec-img" src="assets/art/qaida-book.webp" alt=""><b>${ur?"نورانی قاعدہ":"Noorani Qaida"}</b><small>${ur?"حروف اور تلفظ":"Letters & sounds"}</small></button>
-   <button type="button" class="kids-section quran" onclick="go('learn','quran')"><img class="kids-sec-img" src="assets/art/quran-book.webp" alt=""><b>${ur?"قرآن پاک":"Quran Pak"}</b><small>${ur?"چھوٹی سورتیں":"Short surahs"}</small></button>
+   <button type="button" class="kids-section quran" onclick="go('learn','kidsQuran')"><img class="kids-sec-img" src="assets/art/quran-book.webp" alt=""><b>${ur?"قرآن پاک":"Quran Pak"}</b><small>${ur?"چھوٹی سورتیں":"Short surahs"}</small></button>
    <button type="button" class="kids-section duas" onclick="go('learn','kidsDuas')"><img class="kids-sec-img" src="assets/art/duas.webp" alt=""><b>${ur?"چھوٹی روزمرہ دعائیں":"Short Daily Duas"}</b><small>${ur?"کھانے، پانی، بیت الخلا، سونے کی دعائیں":"Eating, water, washroom & sleeping"}</small></button>
    <button type="button" class="kids-section adults" onclick="go('learn')"><img class="kids-sec-img" src="assets/art/mosque.webp" alt=""><b>${ur?"بڑوں کے لیے":"For Adults"}</b><small>${ur?"واپس پوری ایپلیکیشن":"Back to the full app"}</small></button>
   </div>
