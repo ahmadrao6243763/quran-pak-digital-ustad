@@ -50,6 +50,12 @@ css:`<style>
 .kg-confetti i{position:absolute;top:-10px;font-style:normal;animation:kgfall 2.4s ease-in forwards}
 @keyframes kgfall{to{transform:translateY(420px) rotate(340deg);opacity:.9}}
 @keyframes kgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.kg-shake{animation:kgshake .3s 2}
+.kg-balloon{font-size:3.4rem;min-width:82px;min-height:104px;margin:6px;border:3px solid #fff;border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;cursor:pointer;box-shadow:inset -10px -12px 18px #0003,inset 10px 12px 16px #fff7,0 8px 14px #0003}
+.kg-card{font-size:2rem;min-height:78px;border:3px solid #fff;border-radius:18px;background:linear-gradient(160deg,#7c5cd6,#43307e);color:#fff;cursor:pointer;box-shadow:0 6px 0 #2c1f57}
+.kg-card.open{background:#fff7d6;color:#173b3f}.kg-card.done{background:#b9f2c8;color:#14532d}
+.kg-maze{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:360px;margin:auto}
+.kg-cell{aspect-ratio:1;border:3px solid #fff;border-radius:14px;background:#dff6c9;font-size:1.6rem;cursor:pointer}
+.kg-cell.wall{background:#8a6b45;cursor:default}.kg-cell.here{background:#ffd93b}.kg-cell.goal{background:#ffb3d9}
 </style>`,
 head(title,n,total,scene,decor){return `${this.css}<div class="kg-wrap kg-scene-${scene||"count"}"><div class="kg-decor" aria-hidden="true">${(decor||["☁️","⭐","🌙","🎈"]).map(d=>`<i>${d}</i>`).join("")}</div><p class="kg-big">${title}</p><div class="kg-prog"><i style="width:${Math.round(n/total*100)}%"></i></div><p><span class="num">${n}</span> / <span class="num">${total}</span> ⭐</p>`},
 pencil(c){return `<svg width="54" height="96" viewBox="0 0 54 96" aria-hidden="true"><path d="M27 2 44 30H10z" fill="#f3d2a2"/><path d="M27 2l7 12H20z" fill="#333"/><rect x="10" y="30" width="34" height="52" rx="4" fill="${c}"/><rect x="17" y="30" width="7" height="52" fill="#ffffff66"/><rect x="10" y="82" width="34" height="10" rx="3" fill="#f6c453"/></svg>`},
@@ -57,10 +63,8 @@ win(){if(this.done)return;this.done=true;S.kidsGift=S.kidsGift||{};if((S.kidsGif
 say(t){const e=document.getElementById("kgMsg");if(e)e.textContent=t},
 letters(){return QAIDA[0].items.map(x=>x.g)},
 start(i){const box=this.box=document.getElementById("kgame");if(!box)return;this.i=i;this.done=false;
- const k=i%8;
- if(k===0)this.football();else if(k===1)this.boxes();else if(k===2)this.match();
- else if(k===3)this.pencils();else if(k===4)this.mosque();else if(k===5)this.count();
- else if(k===6)this.sort();else this.trace()},
+ const k=((i%16)+16)%16;this.seed=Math.floor(Math.abs(i)/16);
+ [this.football,this.boxes,this.match,this.pencils,this.mosque,this.count,this.sort,this.trace,this.balloon,this.memory,this.order,this.habit,this.maze,this.hunt,this.words,this.odd][k].call(this)},
 
 /* 1) فٹبال: اوپر لائن میں آپشن، نیچے بٹن، گیند اوپر جائے */
 football(){const all=this.letters();let round=0,score=0;const total=10;
@@ -79,7 +83,7 @@ football(){const all=this.letters();let round=0,score=0;const total=10;
  draw()},
 
 /* 2) خانے بھرنا: نیچے ٹکڑے، اوپر خانے */
-boxes(){const all=this.letters().slice(0,10);const cols=["#ef5d5d","#f59e0b","#39b36b","#0ea5b7","#7c5cd6","#ec4899","#22a06b","#f97316","#3b82f6","#a16207"];
+boxes(){const L=this.letters(),st=(this.i*7)%20,all=L.slice(st,st+10).length===10?L.slice(st,st+10):L.slice(st).concat(L.slice(0,10-(L.length-st)));const cols=["#ef5d5d","#f59e0b","#39b36b","#0ea5b7","#7c5cd6","#ec4899","#22a06b","#f97316","#3b82f6","#a16207"];
  let filled=0,sel=null;
  this.box.innerHTML=this.head("🧩 ہر حرف کو اس کے خانے میں رکھو",0,10,"boxes",["🌈","☁️","⭐","🎨"])+
  `<div class="kg-grid">${all.map((g,n)=>`<div class="kg-slot" data-n="${n}">${g}</div>`).join("")}</div>
@@ -92,7 +96,7 @@ boxes(){const all=this.letters().slice(0,10);const cols=["#ef5d5d","#f59e0b","#3
   else{s.classList.add("kg-shake");setTimeout(()=>s.classList.remove("kg-shake"),650);this.say("یہ خانہ دوسرے حرف کا ہے، دوبارہ دیکھو")}})}, 
 
 /* 3) جوڑی ملاؤ: ستارے گن کر نمبر سے ملاؤ */
-match(){const nums=[1,2,3,4,5,6,7,8];let left=null,done=0;
+match(){const base=(this.seed%3),nums=[1,2,3,4,5,6,7,8].map(n=>n+base);let left=null,done=0;
  const cols=["#ef5d5d","#f59e0b","#39b36b","#0ea5b7","#7c5cd6","#ec4899","#f97316","#3b82f6"];
  this.box.innerHTML=this.head("🧠 ستارے گنو اور صحیح نمبر سے ملاؤ",0,8,"match",["🌙","⭐","✨","🪐"])+
  `<div class="kg-cols"><div class="kg-col">${this.mix(nums).map(n=>`<button type="button" class="kg-btn" data-side="l" data-n="${n}" style="font-size:1.15rem">${"⭐".repeat(n)}</button>`).join("")}</div>
@@ -100,12 +104,12 @@ match(){const nums=[1,2,3,4,5,6,7,8];let left=null,done=0;
  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(b.disabled)return;
   if(b.dataset.side==="l"){this.box.querySelectorAll('[data-side="l"]').forEach(x=>x.classList.remove("sel"));b.classList.add("sel");left=b;return}
   if(!left){this.say("پہلے ستارے والا خانہ چنو");return}
-  if(left.dataset.n===b.dataset.n){const c=cols[+b.dataset.n-1];left.style.background=b.style.background=c;left.style.color=b.style.color="#fff";left.disabled=b.disabled=true;left=null;done++;
+  if(left.dataset.n===b.dataset.n){const c=cols[(+b.dataset.n-1)%8];left.style.background=b.style.background=c;left.style.color=b.style.color="#fff";left.disabled=b.disabled=true;left=null;done++;
    const bar=this.box.querySelector(".kg-prog i");if(bar)bar.style.width=(done/8*100)+"%";this.say("⭐ جوڑی مل گئی!");if(done===8)this.win()}
   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("گن کر دوبارہ دیکھو")}})}, 
 
 /* 4) پینسلیں: اوپر سے گرتی پینسل صحیح ڈبے میں */
-pencils(){const cups=[["#ef4444","لال"],["#f97316","نارنجی"],["#22c55e","ہرا"],["#3b82f6","نیلا"]];
+pencils(){const allC=[["#ef4444","لال"],["#f97316","نارنجی"],["#22c55e","ہرا"],["#3b82f6","نیلا"],["#a855f7","جامنی"],["#ec4899","گلابی"]],off=this.i%3,cups=[0,1,2,3].map(n=>allC[(off+n)%6]);
  let round=0;const total=12,counts=[0,0,0,0];
  const draw=()=>{if(round>=total){this.box.innerHTML=this.head("✏️ ساری پینسلیں ڈبوں میں!",total,total,"pencils",["🎨","🌈","⭐","☁️"])+`<div class="kg-cups">${cups.map((c,n)=>`<div class="kg-cup" style="background:${c[0]}"><small>${"┃".repeat(counts[n])}</small><span class="num">${counts[n]}</span></div>`).join("")}</div></div>`;this.win();return}
   const cur=Math.floor(Math.random()*4);
@@ -162,7 +166,7 @@ count(){let round=0;const total=10;const things=["🦉","🌸","🐦","🌙","�
 /* 7) رنگ چھانٹی: چیز صحیح ڈبے میں */
 sort(){const boxes=[["#ef4444","لال"],["#3b82f6","نیلا"],["#22c55e","ہرا"],["#f6c453","پیلا"]];
  const items=[["🎈",0],["🐳",1],["🐸",2],["☀️",3],["🚗",0],["🦋",1],["🌿",2],["🐤",3],["🌹",0],["🐟",1],["🐢",2],["⭐",3]];
- let round=0;const total=items.length;
+ let round=0;const total=items.length;items.push(...items.splice(0,this.i%items.length));
  const draw=()=>{if(round>=total){this.box.innerHTML=this.head("🧺 ساری چیزیں ڈبوں میں!",total,total,"sort",["🧸","🎈","⭐","🌈"])+"</div>";this.win();return}
   const [emoji,good]=items[round];
   this.box.innerHTML=this.head("🧺 یہ چیز کس رنگ کے ڈبے میں جائے گی؟",round,total,"sort",["🧸","🎈","⭐","🌈"])+
@@ -176,7 +180,7 @@ sort(){const boxes=[["#ef4444","لال"],["#3b82f6","نیلا"],["#22c55e","ہر
  draw()},
 
 /* 8) لکیر پر انگلی: حرف/نمبر پر لکھو */
-trace(){const chars=["ا","ب","ت","١","٢","٣"];let round=0;const total=chars.length;
+trace(){const sets=[["ا","ب","ت","١","٢","٣"],["ث","ج","ح","٤","٥","٦"],["خ","د","ذ","٧","٨","٩"],["ر","ز","س","ش","ص","ض"]],chars=sets[this.i%4];let round=0;const total=chars.length;
  const draw=()=>{if(round>=total){this.box.innerHTML=this.head("✍️ لکھنا مکمل!",total,total,"trace",["📒","✏️","⭐","🌈"])+"</div>";this.win();return}
   this.box.innerHTML=this.head(`✍️ انگلی سے «${chars[round]}» پر لکیر چلاؤ`,round,total,"trace",["📒","✏️","⭐","🌈"])+
   `<canvas width="320" height="260" style="max-width:100%;background:#fff;border-radius:16px;touch-action:none"></canvas>
@@ -192,8 +196,118 @@ trace(){const chars=["ا","ب","ت","١","٢","٣"];let round=0;const total=char
   c.onpointerup=c.onpointercancel=()=>{down=false};
   document.getElementById("kgNext").onclick=()=>{round++;draw()}};
  draw()}
+,
+/* 9) غبارے: صحیح حرف والا غبارہ پھوڑو */
+balloon(){const all=this.letters();let round=0;const total=12;
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head("🎈 سارے غبارے پھوڑ دیے!",total,total,"boxes",["🎈","☁️","⭐","🌈"])+"</div>";this.win();return}
+  const target=all[(this.i*3+round)%all.length];
+  const opts=this.mix([target,...this.mix(all.filter(x=>x!==target)).slice(0,3)]);
+  const cols=["#ef4444","#3b82f6","#22c55e","#a855f7"];
+  this.box.innerHTML=this.head(`🎈 «${target}» والا غبارہ پھوڑو`,round,total,"boxes",["🎈","☁️","⭐","🌈"])+
+  `<div>${opts.map((o,n)=>`<button type="button" class="kg-balloon" data-o="${o}" style="background:${cols[n]}">${o}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-balloon").forEach(b=>b.onclick=()=>{if(b.dataset.o===target){b.textContent="💥";round++;setTimeout(()=>{this.say("⭐ شاباش! غبارہ پھوٹ گیا");draw()},450)}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("حرف غور سے دیکھو")}})};
+ draw()},
+
+/* 10) یادداشت کارڈ: جوڑیاں یاد کر کے ملاؤ */
+memory(){const L=this.letters(),st=(this.i*5)%24,picks=L.slice(st,st+6).length===6?L.slice(st,st+6):L.slice(st).concat(L.slice(0,6-(L.length-st)));
+ let cards=this.mix(picks.concat(picks).map((g,n)=>({g,id:n}))),open=[],done=0;
+ this.box.innerHTML=this.head("🃏 ایک جیسے حروف کی جوڑیاں ملاؤ",0,6,"match",["🌙","⭐","🃏","✨"])+
+ `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">${cards.map((c,n)=>`<button type="button" class="kg-card" data-n="${n}">؟</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-card").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;
+  if(b.classList.contains("open")||b.classList.contains("done")||open.length>=2)return;
+  b.classList.add("open");b.textContent=cards[n].g;open.push(b);
+  if(open.length===2){const[a,c]=open;
+   if(cards[+a.dataset.n].g===cards[+c.dataset.n].g){a.classList.add("done");c.classList.add("done");open=[];done++;
+    const bar=this.box.querySelector(".kg-prog i");if(bar)bar.style.width=(done/6*100)+"%";
+    this.say("⭐ جوڑی مل گئی!");if(done===6)this.win()}
+   else setTimeout(()=>{a.classList.remove("open");c.classList.remove("open");a.textContent=c.textContent="؟";open=[];this.say("یاد کر کے دوبارہ کوشش کرو")},900)}})},
+
+/* 11) ترتیب: حروف/نمبر ترتیب سے دباؤ */
+order(){const sets=[["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر"],["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠"],["س","ش","ص","ض","ط","ظ","ع","غ","ف","ق"]],seq=sets[this.i%3];
+ let next=0;const total=seq.length;
+ this.box.innerHTML=this.head("🔢 ترتیب سے دباؤ: پہلے «"+seq[0]+"»",0,total,"count",["🔢","⭐","🌈","☁️"])+
+ `<div>${this.mix(seq.map((g,n)=>[g,n])).map(([g,n])=>`<button type="button" class="kg-btn" data-n="${n}">${g}</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(+b.dataset.n===next){b.disabled=true;b.classList.add("ok");next++;
+   const bar=this.box.querySelector(".kg-prog i");if(bar)bar.style.width=(next/total*100)+"%";
+   this.say(next<total?`⭐ شاباش! اب «${seq[next]}»`:"⭐ ترتیب مکمل!");if(next===total)this.win()}
+  else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say(`پہلے «${seq[next]}» دباؤ`)}})},
+
+/* 12) اچھی عادت: سوال جواب */
+habit(){const qs=[
+ ["کھانا شروع کرنے سے پہلے کیا کہتے ہیں؟","بسم اللہ","کھیل شروع","شور مچانا"],
+ ["چھینک آئے تو کیا کہتے ہیں؟","الحمد للہ","ہنستے ہیں","بھاگتے ہیں"],
+ ["کسی سے ملیں تو پہلے کیا کہیں؟","السلام علیکم","خاموش رہیں","منہ پھیر لیں"],
+ ["غلطی ہو جائے تو کیا کریں؟","معافی مانگیں","چھپائیں","دوسرے پر ڈالیں"],
+ ["امی ابو بلائیں تو؟","فوراً آئیں","سنتے رہیں","کھیلتے رہیں"],
+ ["پانی پینے کے بعد کیا کہتے ہیں؟","الحمد للہ","بسم اللہ","کچھ نہیں"],
+ ["سونے سے پہلے کیا پڑھتے ہیں؟","سونے کی دعا","کہانی کا شور","گیم"],
+ ["دوست گر جائے تو؟","مدد کریں","ہنسیں","دیکھتے رہیں"],
+ ["مسجد میں کیسے رہیں؟","ادب سے خاموش","دوڑیں","شور کریں"],
+ ["کھانا کھا کر کیا کہتے ہیں؟","الحمد للہ","اور مانگیں","اٹھ بھاگیں"]];
+ let round=0;const total=qs.length,order=this.mix(qs.map((q,n)=>n));
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head("💚 اچھی عادتیں مکمل!",total,total,"mosque",["💚","⭐","🌙","🌸"])+"</div>";this.win();return}
+  const q=qs[order[round]],opts=this.mix([q[1],q[2],q[3]]);
+  this.box.innerHTML=this.head("💚 "+q[0],round,total,"mosque",["💚","⭐","🌙","🌸"])+
+  `<div>${opts.map(o=>`<button type="button" class="kg-btn" data-o="${o}" style="font-size:1.15rem;min-width:130px">${o}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(b.dataset.o===q[1]){round++;this.say("⭐ ماشاء اللہ! صحیح عادت");draw()}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("سوچ کر دوبارہ چنو")}})};
+ draw()},
+
+/* 13) راستہ: ستارے جمع کرتے ہوئے تحفے تک */
+maze(){const walls=new Set([2,7,12,13,18,22]);let pos=0,stars=new Set([4,10,15,20,24]);const total=5;
+ const draw=()=>{this.box.innerHTML=this.head("🗺️ ستارے جمع کرو اور تحفے تک پہنچو",total-stars.size,total,"count",["🗺️","⭐","🌳","☁️"])+
+  `<div class="kg-maze">${Array.from({length:25},(_,n)=>`<button type="button" class="kg-cell ${walls.has(n)?"wall":n===pos?"here":n===24?"goal":""}" data-n="${n}">${walls.has(n)?"🌳":n===pos?"🧒":stars.has(n)?"⭐":n===24?"🎁":""}</button>`).join("")}</div>
+   <p class="kg-big">ساتھ والے خانے کو دباؤ</p></div>`;
+  this.box.querySelectorAll(".kg-cell").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;
+   const near=Math.abs(n%5-pos%5)+Math.abs(Math.floor(n/5)-Math.floor(pos/5))===1;
+   if(!near||walls.has(n)){this.say("صرف ساتھ والے خانے میں جاؤ");return}
+   pos=n;if(stars.has(n)){stars.delete(n);this.say("⭐ ستارہ مل گیا!")}
+   if(n===24&&stars.size===0){draw();this.win();return}
+   if(n===24)this.say("پہلے سارے ستارے جمع کرو");
+   draw()})};
+ draw()},
+
+/* 14) حرف تلاش: بہت سوں میں صحیح حرف */
+hunt(){const all=this.letters();let round=0;const total=8;
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head("🔎 سارے حروف مل گئے!",total,total,"boxes",["🔎","⭐","🌈","☁️"])+"</div>";this.win();return}
+  const target=all[(this.i*4+round*3)%all.length];
+  const pool=this.mix([target,target,...this.mix(all.filter(x=>x!==target)).slice(0,18)]);
+  let left=2;
+  this.box.innerHTML=this.head(`🔎 «${target}» دو بار تلاش کرو`,round,total,"boxes",["🔎","⭐","🌈","☁️"])+
+  `<div>${pool.map(o=>`<button type="button" class="kg-btn" data-o="${o}" style="min-width:58px;min-height:58px">${o}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(b.disabled)return;
+   if(b.dataset.o===target){b.disabled=true;b.classList.add("ok");left--;
+    if(left===0){round++;setTimeout(()=>{this.say("⭐ شاباش! دونوں مل گئے");draw()},400)}else this.say("⭐ ایک مل گیا، ایک اور تلاش کرو")}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("یہ دوسرا حرف ہے")}})};
+ draw()},
+
+/* 15) الفاظ جوڑو: دعا کے الفاظ ترتیب سے */
+words(){const phrases=[["بِسْمِ","اللَّهِ","الرَّحْمٰنِ","الرَّحِيمِ"],["أَعُوذُ","بِاللَّهِ","مِنَ","الشَّيْطَانِ","الرَّجِيمِ"],["الْحَمْدُ","لِلَّهِ","رَبِّ","الْعَالَمِينَ"],["بِسْمِ","اللَّهِ","تَوَكَّلْتُ","عَلَى","اللَّهِ"],["اللَّهُمَّ","بِاسْمِكَ","أَمُوتُ","وَأَحْيَا"],["غُفْرَانَكَ","يَا","اللَّهُ"]];
+ let round=0;const total=phrases.length;
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head("📿 سارے الفاظ جڑ گئے!",total,total,"mosque",["📿","⭐","🌙","🌸"])+"</div>";this.win();return}
+  const ph=phrases[(round+this.i)%phrases.length];let next=0;
+  this.box.innerHTML=this.head("📿 الفاظ صحیح ترتیب سے دباؤ",round,total,"mosque",["📿","⭐","🌙","🌸"])+
+  `<p class="kg-big" id="kgBuilt" dir="rtl">…</p><div dir="rtl">${this.mix(ph.map((w,n)=>[w,n])).map(([w,n])=>`<button type="button" class="kg-btn" data-n="${n}" style="font-size:1.3rem">${w}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(+b.dataset.n===next){b.disabled=true;b.classList.add("ok");next++;
+    document.getElementById("kgBuilt").textContent=ph.slice(0,next).join(" ");
+    if(next===ph.length){round++;setTimeout(()=>{this.say("⭐ ماشاء اللہ! دعا بن گئی");draw()},700)}else this.say("⭐ اگلا لفظ دباؤ")}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("پہلا لفظ سوچ کر دباؤ")}})};
+ draw()},
+
+/* 16) الگ چیز: مختلف شکل/حرف پہچانو */
+odd(){const sets=[["⭐","🌙"],["🍎","🍐"],["🔴","🔵"],["ا","ب"],["🐦","🦋"],["🌸","🌻"],["٣","٥"],["🕌","🏠"],["🎈","🪁"],["☀️","⭐"]];
+ let round=0;const total=10;
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head("🔺 ساری الگ چیزیں پہچان لیں!",total,total,"sort",["🔺","⭐","🌈","☁️"])+"</div>";this.win();return}
+  const [same,diff]=sets[(round+this.i)%sets.length],at=Math.floor(Math.random()*9);
+  this.box.innerHTML=this.head("🔺 کون سی چیز الگ ہے؟",round,total,"sort",["🔺","⭐","🌈","☁️"])+
+  `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:auto">${Array.from({length:9},(_,n)=>`<button type="button" class="kg-btn" data-n="${n}" style="margin:0">${n===at?diff:same}</button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-btn").forEach(b=>b.onclick=()=>{if(+b.dataset.n===at){round++;this.say("⭐ شاباش! الگ چیز مل گئی");draw()}
+   else{b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650);this.say("غور سے دیکھو")}})};
+ draw()}
+
 };
-Practice.kidsGift=function(i){i=+i||0;/* ٹیسٹ: تحفہ بھی کھلا */const act=KIDS_ACTS[i%8];
+Practice.kidsGift=function(i){i=+i||0;/* ٹیسٹ: تحفہ بھی کھلا */const act=kidsAct(i);
  setTimeout(()=>KG.start(i),0);
  return `<main class="kids-home kw"><div class="kw-sign small"><span class="kw-leaf">⭐</span><div><h1>🎁 ${S.lang==="ur"?act[1]:act[2]}</h1><p>${S.lang==="ur"?"کھیلو اور ستارے جیتو":"Play and win stars"}</p></div><span class="kw-leaf flip">⭐</span></div><button type="button" class="kw-nextbtn prev" onclick="go('learn','kids')">⬅️ ${S.lang==="ur"?"بچوں کی دنیا":"Children's World"}</button>
  <section class="card kw-gamecard" style="text-align:center"><div id="kgame"></div><p id="kgMsg" class="kids-pace" aria-live="polite"></p></section></main>`};

@@ -3008,3 +3008,55 @@ body.dark .kids-home.kw{background:linear-gradient(180deg,#123a6e 0,#1d5a8a 30%,
 .kw-gamecard{border:4px solid #fff;border-radius:28px;box-shadow:0 8px 0 rgba(20,90,40,.3),0 18px 32px #0003}
 @media(min-width:701px){.kw-games{grid-template-columns:repeat(4,1fr)}.kw-side{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:380px){.kw-step span{font-size:.72rem}.kw-nav button{font-size:.72rem}.kw-sign h1{font-size:1.65rem}}
+
+/* v180: بچوں کا منظم ہوم پیج، پروفائل، والدین رپورٹ */
+.kw-profile{cursor:pointer;font:inherit}
+.kw-avatar{font-size:1.5rem;background:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center}
+.kw-back{border:3px solid #fff;background:linear-gradient(180deg,#35b6ff,#0b6fd4);color:#fff;font-weight:900;border-radius:999px;padding:9px 16px;box-shadow:0 5px 0 #084a96;line-height:1.8}
+.kw .kids-hero-img{max-height:300px;width:100%;object-fit:cover}
+.kw-continue{display:flex;gap:14px;align-items:center;background:linear-gradient(180deg,#fffdf4,#fff3c4);border:4px solid #fff;border-radius:28px;padding:16px;margin:14px 0;box-shadow:0 8px 0 rgba(20,90,40,.3),0 18px 32px #0003;color:#14532d}
+.kw-continue small{font-weight:900;color:#b45309}.kw-continue h2{margin:2px 0;font-size:1.7rem;line-height:2}
+.kw-continue p{margin:0 0 8px;font-weight:700}
+.kw-bar{height:16px;background:#e5e7eb;border:2px solid #fff;border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 4px #0002}
+.kw-bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,#f6c453 0 14px,#39b36b 14px 28px);border-radius:99px}
+.kw-continue-btns{display:flex;flex-direction:column;gap:9px;min-width:132px}
+.kw-start,.kw-giftbtn{border:3px solid #fff;border-radius:999px;color:#fff;font-weight:900;padding:12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.28);line-height:1.8}
+.kw-start{background:linear-gradient(180deg,#3ddc84,#0da653)}.kw-giftbtn{background:linear-gradient(180deg,#ff6b9d,#e91e63)}
+.kw-sechead{margin:20px 4px 10px;color:#fff;text-shadow:0 2px 0 rgba(20,90,40,.55),0 4px 10px #0005;font-size:1.35rem;line-height:1.9}
+.kw-sec-icon{font-size:2.6rem;line-height:1.35;filter:drop-shadow(0 5px 6px #0004)}
+.kw-game-main{background:none;border:0;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;padding:0}
+.kw-fav{position:absolute;top:8px;inset-inline-start:8px;z-index:2;border:2.5px solid #fff;background:#ffffffdd;border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;box-shadow:0 4px 8px #0003}
+.kw-wide{display:block;width:100%;margin:12px 0;border:3.5px solid #fff;border-radius:999px;color:#fff;font-weight:900;padding:13px;box-shadow:0 6px 0 rgba(0,0,0,.28);line-height:1.8}
+.kw-wide.purple{background:linear-gradient(180deg,#c44dff,#8b1fd6)}.kw-wide.green{background:linear-gradient(180deg,#3ddc84,#0da653)}
+.kw-wide.gold{background:linear-gradient(180deg,#ffc93b,#f08c00);color:#5c340f}
+.kw-mine{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kw-parents{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:linear-gradient(180deg,#fff7d6,#ffe9a8);border:4px solid #fff;border-radius:26px;padding:16px;box-shadow:0 7px 0 #d99a16,0 16px 28px #0003;color:#5c340f;position:relative;cursor:pointer;font:inherit}
+.kw-parents>span:first-child{font-size:2.8rem}.kw-parents b{display:block;font-size:1.2rem;line-height:1.9}.kw-parents small{font-weight:700;line-height:1.8}
+.kw-panel{background:#fffdf4f2;border:4px solid #fff;border-radius:28px;padding:18px;margin:14px 0;box-shadow:0 8px 0 rgba(20,90,40,.3),0 18px 32px #0003;color:#173b3f}
+.kw-panel h3{margin-top:0;color:#14532d}
+.kw-bigavatar{font-size:4.6rem;text-align:center;background:linear-gradient(180deg,#aee6ff,#eafff2);border:4px solid #fff;border-radius:50%;width:118px;height:118px;display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 8px 18px #0003}
+.kw-bigavatar.sm{font-size:2.6rem;width:72px;height:72px;margin:0}
+.kw-avatars{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.kw-avatars button{font-size:1.8rem;width:56px;height:56px;border-radius:50%;border:3px solid #d1d5db;background:#fff;cursor:pointer}
+.kw-avatars button.sel{border-color:#f6c453;outline:3px solid #39b36b;transform:scale(1.08)}
+.kw-label{display:block;font-weight:900;margin:12px 0;color:#14532d}
+.kw-input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px 16px;border:3px solid #b7e4c7;border-radius:16px;font:inherit;font-weight:700;background:#fff;color:#173b3f}
+.kw-note{background:#eafff2;border:2px dashed #39b36b;border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.9;text-align:center}
+.kw-statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0;text-align:center}
+.kw-statgrid div{background:linear-gradient(180deg,#e0f2fe,#f0fdf4);border:3px solid #fff;border-radius:18px;padding:12px 4px;box-shadow:0 5px 12px #0002}
+.kw-statgrid b{display:block;font-size:1.5rem;color:#14532d}.kw-statgrid span{font-weight:800;font-size:.85rem;line-height:1.7}
+.kw-progressrow{margin:16px 0}.kw-progressrow>span{font-weight:900}.kw-progressrow>b{float:inline-end;color:#14532d}
+.kw-progressrow .kw-bar{clear:both;margin-top:7px}
+.kw-medals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kw-medal{text-align:center;background:#f3f4f6;border:3px solid #fff;border-radius:20px;padding:14px 6px;opacity:.65}
+.kw-medal.got{background:linear-gradient(180deg,#fff7d6,#ffe9a8);opacity:1;box-shadow:0 6px 14px #0002}
+.kw-medal span{font-size:2.4rem;display:block}.kw-medal b{display:block;line-height:1.8}.kw-medal small{font-weight:800;color:#b45309}
+.kw-parenthead{display:flex;align-items:center;gap:14px}.kw-parenthead h3{margin:0}
+.kw-starpill{background:#fff7d6;border:3px solid #f6c453;border-radius:999px;padding:7px 14px;color:#92400e}
+.kw-recent{list-style:none;padding:0;margin:0}.kw-recent li{display:flex;gap:10px;align-items:center;background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:9px 13px;margin:7px 0}
+.kw-recent span{flex:1;font-weight:700}.kw-recent small{color:#6b7280}
+.kw-empty{text-align:center;background:#fffdf4ee;border:4px solid #fff;border-radius:28px;padding:28px 18px;font-size:3rem}
+.kw-empty p{font-size:1rem;font-weight:800;line-height:1.9}
+@media(max-width:520px){.kw-continue{flex-direction:column;align-items:stretch;text-align:center}.kw-continue-btns{flex-direction:row}.kw-continue-btns button{flex:1}
+ .kw-statgrid{grid-template-columns:repeat(2,1fr)}.kw-medals{grid-template-columns:repeat(2,1fr)}.kw .kids-hero-img{max-height:220px}}
+@media(min-width:701px){.kw-mine{grid-template-columns:repeat(4,1fr)}}
