@@ -3160,3 +3160,36 @@ main.kw-practice .procbar{margin:4px 0 0}
 main.kw-practice .ayatnav{margin:10px 0 2px;color:#14532d;font-weight:900}
 body.dark main.kw-practice .ayatnav{color:#eafff2}
 @media(max-width:520px){.kw-sign h1{font-size:1.75rem}.kw-site-name{font-size:1.02rem}}
+
+/* ===== v185: بچوں کے قاعدے سے ڈر والی مخرج تصویر ختم؛ ڈیش بورڈ/حرف رنگ الگ اور صاف =====
+   بڑوں کے صفحے پر مخرج تصویر ویسے ہی رہے گی — یہ رنگ صرف main.kw-qaida پر ہیں۔ */
+main.kw-qaida .kw-qaidacard,body.dark main.kw-qaida .kw-qaidacard{background:linear-gradient(180deg,#fffdf4,#fff3c4);color:#14532d;border:4px solid #fff;border-radius:30px;box-shadow:0 8px 0 rgba(20,90,40,.3),0 18px 32px #0003}
+main.kw-qaida .kw-qaida-main{grid-template-columns:1fr;justify-items:center}
+main.kw-qaida .kw-qaidaletter,body.dark main.kw-qaida .kw-qaidaletter{color:#0b6fd4;font-size:clamp(6.5rem,30vw,9rem);line-height:1.45;min-height:1.45em;text-shadow:0 5px 0 #bfe9ff,0 10px 22px rgba(11,111,212,.35)}
+main.kw-qaida .kw-qaidaletter.ok,body.dark main.kw-qaida .kw-qaidaletter.ok{color:#159947;text-shadow:0 5px 0 #c9f7c0,0 10px 22px rgba(21,153,71,.35)}
+main.kw-qaida .kw-qaidaletter.bad,body.dark main.kw-qaida .kw-qaidaletter.bad{color:#d81f12;text-shadow:0 5px 0 #ffd9d4}
+main.kw-qaida .kw-qaidaletter.qsignbig{font-size:clamp(5.4rem,24vw,7.4rem);line-height:1.25}
+main.kw-qaida .qsignmark,body.dark main.kw-qaida .qsignmark{color:#e11d48}
+main.kw-qaida .resultpill,body.dark main.kw-qaida .resultpill{background:#eafff2;color:#14532d;border:2px solid #7ed957;font-weight:800}
+main.kw-qaida .learnfoot,body.dark main.kw-qaida .learnfoot{border-top:2px dashed #a7d8a0;color:#14532d}
+main.kw-qaida .learnfoot b{color:#0b4d2a}
+main.kw-qaida .speakerbtn,body.dark main.kw-qaida .speakerbtn{background:linear-gradient(180deg,#ff7ab6,#e91e7f);color:#fff;border:3px solid #fff;box-shadow:0 5px 0 rgba(120,20,70,.4)}
+main.kw-qaida .tipcard,body.dark main.kw-qaida .tipcard{background:linear-gradient(180deg,#eafff2,#d7f7df);color:#14532d;border:3px solid #fff;border-radius:24px;box-shadow:0 6px 0 rgba(20,90,40,.28)}
+main.kw-qaida .tipcard p,body.dark main.kw-qaida .tipcard p{color:#14532d;font-weight:700}
+main.kw-qaida .langpill,body.dark main.kw-qaida .langpill{background:#fff;color:#0b6fd4;border:2px solid #59c2ff;font-weight:800}
+main.kw-qaida .choice,body.dark main.kw-qaida .choice{background:linear-gradient(180deg,#fffdf4,#fff3c4);color:#0b6fd4;border:3px solid #fff;border-radius:24px;box-shadow:0 6px 0 rgba(20,90,40,.3)}
+main.kw-qaida .choice.sel,body.dark main.kw-qaida .choice.sel{background:linear-gradient(180deg,#ffe97a,#ffd93b);color:#14532d;border:3px solid #fff;box-shadow:0 6px 0 rgba(150,100,0,.45)}
+main.kw-qaida .choice.done,body.dark main.kw-qaida .choice.done{color:#159947}
+main.kw-qaida .attemptpill,body.dark main.kw-qaida .attemptpill{background:#fffdf4;color:#14532d;border:2.5px solid #fff;font-weight:900;box-shadow:0 4px 0 rgba(20,90,40,.35)}
+main.kw-qaida .infobtn,body.dark main.kw-qaida .infobtn{background:#7b3fe4;color:#fff;border:2.5px solid #fff;font-weight:900;box-shadow:0 4px 0 rgba(60,20,120,.4)}
+main.kw-qaida .learnprogress{background:#ffffff88;border-radius:99px}
+@media(max-height:700px){main.kw-qaida .kw-qaidaletter{font-size:clamp(5.2rem,26vw,7.2rem)}main.kw-qaida .kw-qaidaletter.qsignbig{font-size:clamp(4.4rem,21vw,6rem)}}
+/* v185: تصویر ہٹنے کے بعد لفظ پورا بڑا، کٹے نہیں — لمبائی کے حساب سے سائز */
+main.kw-qaida .kw-qaidaletter{width:100%;max-width:100%;text-align:center;overflow:visible}
+main.kw-qaida .kw-qaidaletter.kw-len2{font-size:clamp(5.4rem,25vw,7.6rem)}
+main.kw-qaida .kw-qaidaletter.kw-len3{font-size:clamp(4.6rem,21vw,6.2rem)}
+main.kw-qaida .kw-qaidaletter.kw-len4{font-size:clamp(3.9rem,18vw,5.2rem)}
+main.kw-qaida .kw-qaidaletter.kw-len5{font-size:clamp(3.3rem,15.5vw,4.4rem)}
+main.kw-qaida .kw-qaidaletter.kw-len6{font-size:clamp(2.9rem,13.5vw,3.8rem)}
+main.kw-qaida .choice{font-size:clamp(1.45rem,6.8vw,2.3rem);overflow:visible}
+@media(max-height:700px){main.kw-qaida .kw-qaidaletter.kw-len2{font-size:clamp(4.6rem,22vw,6.4rem)}main.kw-qaida .kw-qaidaletter.kw-len3{font-size:clamp(4rem,19vw,5.4rem)}main.kw-qaida .kw-qaidaletter.kw-len4{font-size:clamp(3.4rem,16vw,4.6rem)}main.kw-qaida .kw-qaidaletter.kw-len5{font-size:clamp(3rem,14vw,4rem)}main.kw-qaida .kw-qaidaletter.kw-len6{font-size:clamp(2.6rem,12vw,3.4rem)}}
