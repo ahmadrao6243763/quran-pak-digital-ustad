@@ -56,14 +56,42 @@ css:`<style>
 .kg-maze{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:360px;margin:auto}
 .kg-cell{aspect-ratio:1;border:3px solid #fff;border-radius:14px;background:#dff6c9;font-size:1.6rem;cursor:pointer}
 .kg-cell.wall{background:#8a6b45;cursor:default}.kg-cell.here{background:#ffd93b}.kg-cell.goal{background:#ffb3d9}
+
+.kg-wrap{padding:18px 14px 22px}
+.kg-big{padding-inline-end:58px}
+.kg-sound{position:absolute!important;top:12px;inset-inline-end:12px;z-index:5;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#ffffffdd;font-size:1.5rem;cursor:pointer;box-shadow:0 5px 12px #0003}
+.kg-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kg-stage{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+@keyframes kgbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes kgwiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.06)}}
+@keyframes kgpopin{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+@keyframes kghop{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes kgswirl{to{transform:rotate(360deg)}}
+@keyframes kgdrop{from{top:-40px}to{top:250px}}
+@keyframes kgburst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(40deg);opacity:0}}
+@keyframes kgpressed{0%{transform:scale(1)}45%{transform:scale(.9)}100%{transform:scale(1)}}
+.kg-float{animation:kgbob 2.6s ease-in-out infinite}
+.kg-wiggle{animation:kgwiggle 1.4s ease-in-out infinite;display:inline-block}
+.kg-hop{animation:kghop .9s ease-in-out infinite;display:inline-block}
+.kg-popin{animation:kgpopin .45s ease both;display:inline-block}
+.kg-pressed{animation:kgpressed .28s ease}
+.kg-burst{position:absolute;z-index:6;pointer-events:none;font-size:1.5rem;animation:kgburst .8s ease-out forwards}
+.kg-swirl{animation:kgswirl 1.2s linear infinite}
+.kg-falling{animation:kgdrop 3.4s linear forwards}
+.kg-dragging{position:relative;z-index:8;filter:drop-shadow(0 14px 10px #0005);touch-action:none}
+.kg-paper{position:relative;height:320px;background:repeating-linear-gradient(180deg,#fffdf4 0 34px,#e8f2ff 34px 36px);border:4px solid #fff;border-radius:20px;overflow:hidden;touch-action:none;cursor:pointer}
+.kg-stamped{position:absolute;transform:translate(-50%,-50%);font-size:2.8rem;animation:kgpopin .35s ease both;pointer-events:none}
+.kg-mist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:auto;touch-action:none}
+.kg-mist button{min-height:78px;font-size:2.3rem;border:3px solid #fff;border-radius:16px;background:linear-gradient(180deg,#e8f4ff,#c9d9ea);cursor:pointer}
+.kg-mist button.clear{background:#fff7d6}
 </style>`,
-head(title,n,total,scene,decor){return `${this.css}<div class="kg-wrap kg-scene-${scene||"count"}"><div class="kg-decor" aria-hidden="true">${(decor||["☁️","⭐","🌙","🎈"]).map(d=>`<i>${d}</i>`).join("")}</div><p class="kg-big">${title}</p><div class="kg-prog"><i style="width:${Math.round(n/total*100)}%"></i></div><p><span class="num">${n}</span> / <span class="num">${total}</span> ⭐</p>`},
+head(title,n,total,scene,decor){return `${this.css}<div class="kg-wrap kg-scene-${scene||"count"}"><div class="kg-decor" aria-hidden="true">${(decor||["☁️","⭐","🌙","🎈"]).map(d=>`<i>${d}</i>`).join("")}</div><p class="kg-big">${title}</p><button type="button" class="kg-sound" onclick="KG.toggleSound(this)" aria-label="${this.L("آواز","Sound")}">${this.soundOff?"🔇":"🔊"}</button><div class="kg-prog"><i style="width:${Math.round(n/total*100)}%"></i></div><p><span class="num">${n}</span> / <span class="num">${total}</span> ⭐</p>`},
 pencil(c){return `<svg width="54" height="96" viewBox="0 0 54 96" aria-hidden="true"><path d="M27 2 44 30H10z" fill="#f3d2a2"/><path d="M27 2l7 12H20z" fill="#333"/><rect x="10" y="30" width="34" height="52" rx="4" fill="${c}"/><rect x="17" y="30" width="7" height="52" fill="#ffffff66"/><rect x="10" y="82" width="34" height="10" rx="3" fill="#f6c453"/></svg>`},
 win(){if(this.done)return;this.done=true;S.kidsGift=S.kidsGift||{};if((S.kidsGift[this.i]||0)<5){S.kidsGift[this.i]=5;addPoints(3);save()}this.say(this.L("🌟 ماشاء اللہ! سرگرمی مکمل ہو گئی، تحفہ مل گیا!","🌟 MashaAllah! Activity complete, you got the gift!"));const w=this.box&&this.box.querySelector(".kg-wrap");if(w){const c=document.createElement("div");c.className="kg-confetti";c.innerHTML=Array.from({length:26},(_,k)=>`<i style="left:${(k*37)%100}%;animation-delay:${(k%9)*.16}s">${["🎉",["⭐"],["🎈"],"🌸",["✨"]][k%5]}</i>`).join("");w.appendChild(c)}},
 say(t){const e=document.getElementById("kgMsg");if(e)e.textContent=t},
-beep(f){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this._ac=this._ac||new C();const o=this._ac.createOscillator(),g=this._ac.createGain();o.frequency.value=f||660;o.type="sine";g.gain.setValueAtTime(.12,this._ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,this._ac.currentTime+.35);o.connect(g);g.connect(this._ac.destination);o.start();o.stop(this._ac.currentTime+.36)}catch(e){}},
+beep(f){if(this.soundOff)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this._ac=this._ac||new C();const o=this._ac.createOscillator(),g=this._ac.createGain();o.frequency.value=f||660;o.type="sine";g.gain.setValueAtTime(.12,this._ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,this._ac.currentTime+.35);o.connect(g);g.connect(this._ac.destination);o.start();o.stop(this._ac.currentTime+.36)}catch(e){}},
 letters(){return QAIDA[0].items.map(x=>x.g)},
-start(i){const box=this.box=document.getElementById("kgame");if(!box)return;this.i=i;this.done=false;
+start(i){const box=this.box=document.getElementById("kgame");if(!box)return;this.i=i;this.done=false;this.token=(this.token||0)+1;try{this.soundOff=localStorage.getItem("kgSound")==="off"}catch(e){this.soundOff=false}box.onpointerdown=e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled){b.classList.remove("kg-pressed");void b.offsetWidth;b.classList.add("kg-pressed")}};
  const k=((i%61)+61)%61;this.seed=Math.floor(Math.abs(i)/61);
  [this.football,this.boxes,this.match,this.pencils,this.mosque,this.count,this.sort,this.trace,this.balloon,this.memory,this.order,this.habit,this.maze,this.hunt,this.words,this.odd,this.wudu,this.salah,this.qibla,this.pclock,this.kindness,this.hadith,this.ayahpath,this.names,this.animals,this.duajar,this.salam,this.tour,this.hijri,this.prophets,this.sadaqah,this.hajj,this.hen,this.balloonHand,this.colorMix,this.colorMatch,this.animalSounds,this.tapColor,this.heroCloud,this.shapeSort,this.popIt,this.popBalloons2,this.bubbles2,this.eggValley,this.surpriseBox,this.stamps,this.drawing,this.wipe,this.vehicles,this.catchStar,this.stackBlocks,this.fitShape,this.catchFruit,this.tidyUp,this.puzzle2,this.sizeOrder,this.finishPattern,this.ponyColor,this.puzzleBook,this.dotToDot,this.marbleTrail][k].call(this)},
 
@@ -644,6 +672,264 @@ marbleTrail(){let next=0;const total=14,pts=Array.from({length:total},(_,n)=>[8+
   this.box.querySelectorAll(".kg-marble").forEach(b=>b.onclick=()=>{if(+b.dataset.n===next){next++;this.beep(600+next*35);if(next>=total){draw();this.win()}else draw()}else this.say(this.L("چمکتا کنچا دباؤ","Tap the glowing marble"))})};draw()}
 
 };
+
+/* ===== v195: حوالہ گیمز جیسی حرکت — بڑا دباؤ، فوراً جواب، گھسیٹنا، آواز بند/چالو =====
+   خیالات gamesfortoddlers.org اور games.playful-kids.com سے؛ کوڈ، لکھائی اور ڈیزائن ہمارے اپنے۔
+   کوئی نقل نہیں: ہر گیم یہیں نئے سرے سے بنائی گئی ہے۔ */
+KG.toggleSound=function(btn){this.soundOff=!this.soundOff;try{localStorage.setItem("kgSound",this.soundOff?"off":"on")}catch(e){}
+ if(btn)btn.textContent=this.soundOff?"🔇":"🔊";if(!this.soundOff)this.beep(760);
+ this.say(this.soundOff?this.L("🔇 آواز بند","🔇 Sound off"):this.L("🔊 آواز چالو","🔊 Sound on"))};
+KG.burst=function(el,icons){const w=this.box&&this.box.querySelector(".kg-wrap");if(!w||!el)return;
+ const wr=w.getBoundingClientRect(),r=el.getBoundingClientRect(),cx=r.left-wr.left+r.width/2,cy=r.top-wr.top+r.height/2;
+ (icons||["⭐","✨","🎉","🌸"]).forEach((ic,n)=>{const sp=document.createElement("span");sp.className="kg-burst";sp.textContent=ic;
+  sp.style.left=cx+"px";sp.style.top=cy+"px";const a=n/(icons||[1,2,3,4]).length*Math.PI*2;
+  sp.style.setProperty("--dx",Math.round(Math.cos(a)*74)+"px");sp.style.setProperty("--dy",Math.round(Math.sin(a)*64-24)+"px");
+  w.appendChild(sp);setTimeout(()=>sp.remove(),850)})};
+/* گھسیٹنا: انگلی سے چیز اٹھا کر ہدف پر چھوڑو؛ سادہ دباؤ بھی چلتا ہے (حوالہ: drag or tap) */
+KG.draggable=function(el,onDrop){if(!el)return;let sx=0,sy=0,moved=false;
+ el.style.touchAction="none";
+ el.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;moved=false;el.classList.add("kg-dragging");
+  try{el.setPointerCapture(e.pointerId)}catch(err){}};
+ el.onpointermove=e=>{if(!el.classList.contains("kg-dragging"))return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>9)moved=true;
+  if(moved)el.style.transform=`translate(${dx}px,${dy}px) scale(1.18)`};
+ const end=e=>{if(!el.classList.contains("kg-dragging"))return;el.classList.remove("kg-dragging");
+  const wasMoved=moved;el.style.transform="";
+  if(wasMoved){el.style.visibility="hidden";const under=document.elementFromPoint(e.clientX,e.clientY);el.style.visibility="";
+   el.dataset.dragged="1";setTimeout(()=>delete el.dataset.dragged,350);onDrop(under)}};
+ el.onpointerup=end;el.onpointercancel=end};
+
+/* مرغی: ہلتی مرغی، انڈے اچھل کر آتے ہیں، چوزے کودتے ہیں */
+KG.hen=function(){let eggs=0,chicks=0;const total=12;
+ const draw=()=>{const phase=eggs<6?0:1;
+  this.box.innerHTML=this.head(phase?this.L("🐣 انڈوں کو دباؤ، چوزے نکلیں گے!","🐣 Tap the eggs, chicks will hatch!"):this.L("🐔 مرغی کو دباؤ، انڈے آئیں گے!","🐔 Tap the hen, eggs will come!"),eggs+chicks,total,"count",["🐔","🌻","☀️","🌿"])+
+  `<div class="kg-stage" style="font-size:4.6rem;background:linear-gradient(180deg,#aee6ff 55%,#8fe3a8 55%)">${phase?`<span class="kg-wiggle">🐔</span>`:`<button type="button" id="kgHen" class="kg-wiggle" style="font-size:5.4rem;background:none;border:none;cursor:pointer" aria-label="${this.L("مرغی","Hen")}">🐔</button>`}</div>
+   <div style="min-height:150px">${Array.from({length:eggs},(_,n)=>n<chicks?`<span class="kg-hop" style="font-size:3.4rem;animation-delay:${n*.14}s">🐣</span>`:`<button type="button" class="kg-egg kg-popin" data-n="${n}" style="font-size:3.6rem;background:none;border:none;cursor:pointer">🥚</button>`).join("")}</div></div>`;
+  const h=document.getElementById("kgHen");if(h)h.onclick=()=>{eggs++;this.beep(520+eggs*40);this.burst(h,["🥚","⭐","✨"]);this.say(this.L("🥚 انڈا آ گیا!","🥚 An egg came!"));setTimeout(draw,180)};
+  this.box.querySelectorAll(".kg-egg").forEach(b=>b.onclick=()=>{chicks++;this.beep(880+chicks*60);this.burst(b,["🐣","⭐","🌸"]);this.say(this.L("🐣 چوزہ نکل آیا!","🐣 A chick hatched!"));
+   setTimeout(()=>{draw();if(chicks>=6)this.win()},220)})};
+ draw()};
+
+/* غبارے: ہوا میں تیرتے ہیں، پھوٹنے پر رنگ کا نام */
+KG.balloonHand=function(){let popped=0;const total=12;
+ const cols=[["#ef4444","لال","Red"],["#f97316","نارنجی","Orange"],["#f6c453","پیلا","Yellow"],["#22c55e","ہرا","Green"],["#0ea5b7","فیروزی","Teal"],["#3b82f6","نیلا","Blue"],["#a855f7","جامنی","Purple"],["#ec4899","گلابی","Pink"]];
+ const spots=this.mix(Array.from({length:total},(_,n)=>n));
+ this.box.innerHTML=this.head(this.L("🎈 تیرتے غبارے دبا کر پھوڑو!","🎈 Tap the floating balloons to pop them!"),0,total,"boxes",["🎈","☁️","⭐","🌈"])+
+ `<div style="background:linear-gradient(180deg,#8fdcff,#eafff2);border:4px solid #fff;border-radius:20px;padding:14px 4px">${spots.map(n=>`<button type="button" class="kg-balloon kg-float" data-n="${n}" style="background:${cols[n%8][0]};animation-delay:${(n%6)*.35}s" aria-label="${this.L(cols[n%8][1],cols[n%8][2])}">🎈</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-balloon").forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;const c=cols[+b.dataset.n%8];
+  b.textContent="💥";b.style.opacity=".45";b.classList.remove("kg-float");popped++;this.beep(700+popped*45);this.burst(b,["💥","⭐","✨","🎉"]);
+  this.updBar(popped,total);this.say(`🎈 ${this.L(c[1],c[2])}! ${this.L("پھٹ گیا! شاباش!","Pop! Well done!")}`);
+  if(popped>=total)this.win()})};
+
+/* رنگ ملاؤ: گھومتا ہوا نیا رنگ */
+KG.colorMix=function(){const pots=[["#ef4444","لال","Red"],["#f6c453","پیلا","Yellow"],["#3b82f6","نیلا","Blue"],["#ffffff","سفید","White"],["#22c55e","ہرا","Green"],["#ec4899","گلابی","Pink"]];
+ const mixes={"0-1":["#f97316","نارنجی","Orange"],"0-2":["#7c5cd6","جامنی","Purple"],"1-2":["#22c55e","ہرا","Green"],"0-3":["#f9a8d4","ہلکا گلابی","Light pink"],"2-3":["#93c5fd","ہلکا نیلا","Light blue"],"1-3":["#fef08a","ہلکا پیلا","Light yellow"],"4-1":["#a3e635","ہلکا ہرا","Light green"],"5-2":["#a855f7","جامنی","Purple"],"0-5":["#f43f5e","گلابی لال","Rosy red"],"4-2":["#0ea5b7","فیروزی","Teal"]};
+ let round=0,sel=[];const total=8;
+ const draw=result=>{if(round>=total&&!result){this.box.innerHTML=this.head(this.L("🎨 رنگ ملانا مکمل!","🎨 Colour mixing complete!"),total,total,"pencils",["🎨","🌈","⭐","☁️"])+"</div>";this.win();return}
+  this.box.innerHTML=this.head(this.L("🎨 دو رنگ دباؤ، نیا رنگ گھوم کر بنے گا!","🎨 Tap two colours and watch them swirl!"),round,total,"pencils",["🎨","🌈","⭐","☁️"])+
+  `<div class="kg-stage" style="font-size:1.6rem;min-height:150px">${result?`<span class="kg-swirl" style="display:inline-block;width:96px;height:96px;border-radius:50%;background:conic-gradient(${result[0]},#ffffff88,${result[0]},#00000022,${result[0]});border:5px solid #fff;box-shadow:0 8px 16px #0003"></span><br><b>${this.L(result[1],result[2])}</b> ✨`:sel.length?`<span class="kg-popin" style="display:inline-block;width:74px;height:74px;border-radius:50%;background:${pots[sel[0]][0]};border:5px solid #fff"></span> ➕ ❓`:"🎨 ➕ 🎨"}</div>
+   <div class="kg-pal">${pots.map((c,n)=>`<button type="button" class="kg-swatch${sel.includes(n)?" sel":""}" data-n="${n}" style="background:${c[0]};width:72px;height:72px" aria-label="${this.L(c[1],c[2])}"></button>`).join("")}</div></div>`;
+  this.box.querySelectorAll(".kg-swatch").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(sel.includes(n))return;sel.push(n);this.beep(600+n*70);this.burst(b,["🎨","✨"]);
+   if(sel.length<2){draw();return}
+   const key=sel.slice().sort((a,b)=>a-b).join("-"),res=mixes[key]||["#b7793f","بھورا","Brown"];
+   round++;sel=[];this.say(this.L("✨ واہ! نیا رنگ بن گیا!","✨ Wow! A new colour!"));draw(res);
+   setTimeout(()=>draw(),1600)})};
+ draw()};
+
+/* پھل ٹوکری: گھسیٹ کر یا دبا کر (حوالہ: drag or tap) */
+KG.colorMatch=function(){const baskets=[["#ef4444","لال","Red"],["#f6c453","پیلا","Yellow"],["#22c55e","ہرا","Green"],["#a855f7","جامنی","Purple"]];
+ const fruits=[["🍎",0],["🍌",1],["🍐",2],["🍇",3],["🍓",0],["🍋",1],["🥝",2],["🫐",3],["🍒",0],["🍍",1],["🍏",2],["🍆",3]];
+ let round=0,sel=null;const total=fruits.length,order=this.mix(fruits.map((f,n)=>n));
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head(this.L("🧺 سارے پھل ٹوکریوں میں!","🧺 All the fruit is in the baskets!"),total,total,"sort",["🍎","🍌","🍇","🌈"])+"</div>";this.win();return}
+  const [emoji,good]=fruits[order[round]];
+  this.box.innerHTML=this.head(this.L("🍎 پھل گھسیٹ کر اسی رنگ کی ٹوکری میں ڈالو","🍎 Drag the fruit into the same-colour basket"),round,total,"sort",["🍎","🍌","🍇","🌈"])+
+  `<div class="kg-stage" style="font-size:4.6rem"><button type="button" id="kgFruit" class="${sel?"":"kg-float"}" style="font-size:5rem;background:none;border:none;cursor:grab;${sel?"transform:scale(1.18)":""}">${emoji}</button><small style="font-size:1rem">${this.L("گھسیٹو یا دباؤ، پھر ٹوکری دباؤ","Drag it, or tap it then tap a basket")}</small></div>
+   <div class="kg-cups">${baskets.map((c,n)=>`<button type="button" class="kg-cup" data-n="${n}" style="background:${c[0]}">🧺<br>${this.L(c[1],c[2])}</button>`).join("")}</div></div>`;
+  const fruit=document.getElementById("kgFruit");
+  const put=n=>{if(n!==good){const b=this.box.querySelector(`.kg-cup[data-n="${n}"]`);if(b){b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650)}
+    this.say(this.L("رنگ دیکھ کر دوبارہ چنو","Look at the colour and choose again"));return}
+   round++;sel=null;this.beep(920);this.burst(fruit,["⭐","🎉","✨"]);this.say(this.L("⭐ شاباش! ٹوکری میں چلا گیا","⭐ Well done! Into the basket it went"));setTimeout(draw,240)};
+  this.draggable(fruit,under=>{const cup=under&&under.closest&&under.closest(".kg-cup");if(cup)put(+cup.dataset.n);
+   else this.say(this.L("پھل کو ٹوکری تک لے جاؤ","Take the fruit to a basket"))});
+  fruit.onclick=()=>{if(fruit.dataset.dragged)return;sel=true;this.beep(760);this.say(this.L("اب ٹوکری دباؤ!","Now tap the basket!"));draw()};
+  this.box.querySelectorAll(".kg-cup").forEach(b=>b.onclick=()=>{if(!sel){this.say(this.L("پہلے پھل دباؤ یا گھسیٹو","Tap or drag the fruit first"));return}put(+b.dataset.n)})};
+ draw()};
+
+/* جانور: باڑے کے دروازے کھلتے ہیں، جانور کودتا ہے */
+KG.animalSounds=function(){const animals=[["🐄","گائے","Cow",330],["🐑","بھیڑ","Sheep",440],["🐔","مرغی","Hen",620],["🦆","بطخ","Duck",520],["🐱","بلی","Cat",740],["🐶","کتا","Dog",280],["🐴","گھوڑا","Horse",390],["🐦","چڑیا","Bird",980]];
+ let heard=new Set();const total=animals.length;
+ this.box.innerHTML=this.head(this.L("🏠 دروازے دباؤ، جانور باہر آئے گا!","🏠 Tap the barn doors, the animal will come out!"),0,total,"count",["🏠","🌻","☀️","🌿"])+
+ `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">${animals.map((a,n)=>`<button type="button" class="kg-btn kg-door" data-n="${n}" style="min-width:0;min-height:104px;font-size:2.6rem;background:linear-gradient(90deg,#8a5527 49%,#fff 49% 51%,#8a5527 51%);color:#fff">🚪</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-door").forEach(b=>b.onclick=()=>{const a=animals[+b.dataset.n],first=!b.dataset.open;
+  b.dataset.open="1";b.innerHTML=`<span class="kg-hop">${a[0]}</span><br><small style="font-size:.95rem">${this.L(a[1],a[2])}</small>`;
+  b.style.background="#fff7d6";b.style.color="#173b3f";this.burst(b,["⭐","🌸","✨"]);
+  this.beep(a[3]);setTimeout(()=>this.beep(a[3]*1.25),180);setTimeout(()=>this.beep(a[3]*1.5),360);
+  if(!heard.has(+b.dataset.n)){heard.add(+b.dataset.n);this.updBar(heard.size,total)}
+  this.say(`🔊 ${this.L(a[1],a[2])}!`);if(heard.size>=total)this.win()})};
+
+/* شکل خانے میں: گھسیٹ کر یا دبا کر، نام بھی سنائی دیتا ہے */
+KG.shapeSort=function(){const shapes=[["⭕","دائرہ","Circle","#ef4444"],["🟦","مربع","Square","#3b82f6"],["🔺","مثلث","Triangle","#22c55e"],["⭐","ستارہ","Star","#f6c453"],["❤️","دل","Heart","#ec4899"],["🔷","ہیرا","Diamond","#0ea5b7"]];
+ let round=0,sel=null;const total=12,order=Array.from({length:total},(_,n)=>(n+this.i)%6);
+ const draw=()=>{if(round>=total){this.box.innerHTML=this.head(this.L("🔷 ساری شکلیں اپنے خانے میں!","🔷 Every shape is in its hole!"),total,total,"sort",["🔷","⭐","🌈","☁️"])+"</div>";this.win();return}
+  const cur=order[round],holes=this.mix(shapes.map((sh,n)=>n)).slice(0,4);
+  if(!holes.includes(cur))holes[0]=cur;
+  this.box.innerHTML=this.head(this.L("🔷 شکل گھسیٹ کر ویسے ہی خانے میں ڈالو","🔷 Drag the shape into the same hole"),round,total,"sort",["🔷","⭐","🌈","☁️"])+
+  `<div class="kg-stage" style="font-size:4.4rem"><button type="button" id="kgShape" class="${sel?"":"kg-float"}" style="font-size:4.8rem;background:none;border:none;cursor:grab;${sel?"transform:scale(1.18)":""}">${shapes[cur][0]}</button><small style="font-size:1.15rem"><b>${this.L(shapes[cur][1],shapes[cur][2])}</b></small></div>
+   <div>${this.mix(holes).map(n=>`<button type="button" class="kg-btn kg-hole" data-n="${n}" style="background:${shapes[n][3]};color:#fff;min-width:96px;min-height:96px" aria-label="${this.L(shapes[n][1],shapes[n][2])}">${shapes[n][0]}</button>`).join("")}</div></div>`;
+  const shape=document.getElementById("kgShape");
+  const put=n=>{if(n!==cur){const b=this.box.querySelector(`.kg-hole[data-n="${n}"]`);if(b){b.classList.add("kg-shake");setTimeout(()=>b.classList.remove("kg-shake"),650)}
+    this.say(this.L("شکل دیکھ کر دوبارہ چنو","Look at the shape and choose again"));return}
+   round++;sel=null;this.beep(940);this.burst(shape,["⭐","🎉","✨"]);
+   this.say(`⭐ ${this.L(shapes[cur][1],shapes[cur][2])}! ${this.L("شکل خانے میں گئی","The shape fits")}`);setTimeout(draw,240)};
+  this.draggable(shape,under=>{const hole=under&&under.closest&&under.closest(".kg-hole");if(hole)put(+hole.dataset.n);
+   else this.say(this.L("شکل کو خانے تک لے جاؤ","Take the shape to a hole"))});
+  shape.onclick=()=>{if(shape.dataset.dragged)return;sel=true;this.beep(760);this.say(this.L("اب ویسا خانہ دباؤ!","Now tap the same hole!"));draw()};
+  this.box.querySelectorAll(".kg-hole").forEach(b=>b.onclick=()=>{if(!sel){this.say(this.L("پہلے شکل دباؤ یا گھسیٹو","Tap or drag the shape first"));return}put(+b.dataset.n)})};
+ draw()};
+
+/* بلبلے پھوڑو: آخر میں بورڈ پلٹتا ہے */
+KG.popIt=function(){const cols=["#ef4444","#f97316","#f6c453","#22c55e","#0ea5b7","#a855f7"];let popped=0,side=0;const total=24;
+ const draw=()=>{popped=0;
+  this.box.innerHTML=this.head(this.L("🫧 سارے بلبلے دبا کر پھوڑو!","🫧 Tap and pop all the bubbles!"),side?total:0,total,"boxes",["🫧","🌈","⭐","🎈"])+
+  `<div id="kgBoard" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:400px;margin:auto;transition:transform .6s">${Array.from({length:total},(_,n)=>`<button type="button" class="kg-pop" data-n="${n}" style="aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 32% 28%,#ffffffcc,${cols[Math.floor(n/6)]} 62%);box-shadow:inset -5px -7px 12px #0003,0 5px 9px #0003;cursor:pointer;font-size:1.2rem"></button>`).join("")}</div>
+   <p class="kg-big" id="kgFlipMsg"></p></div>`;
+  this.box.querySelectorAll(".kg-pop").forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.textContent="💥";b.style.opacity=".4";b.style.transform="scale(.8)";popped++;
+   this.beep(640+popped*26);this.burst(b,["💥","✨"]);this.updBar(popped,total);
+   this.say(`${this.L("🫧 پھٹ گیا!","🫧 Pop!")} ${popped}`);
+   if(popped>=total){const board=document.getElementById("kgBoard"),msg=document.getElementById("kgFlipMsg");
+    if(!side){side=1;if(msg)msg.textContent=this.L("🔄 بورڈ پلٹ رہا ہے… دوسری طرف بھی پھوڑو!","🔄 Flipping the board… pop the other side too!");
+     if(board)board.style.transform="rotateY(90deg)";setTimeout(draw,700)}
+    else this.win()}})};
+ draw()};
+
+/* عام دباؤ والی گیمیں: چیزیں تیرتی ہیں، دبانے پر ستارے اڑتے ہیں */
+KG.tapAll=function(title,scene,decor,items,after){let done=0;const total=items.length;
+ this.box.innerHTML=this.head(title,0,total,scene,decor)+`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:auto">${items.map((x,n)=>`<button type="button" class="kg-btn kg-tap kg-float" data-n="${n}" style="font-size:2.6rem;min-height:84px;animation-delay:${(n%8)*.3}s">${x}</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-tap").forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;
+  if(after)b.innerHTML=`<span class="kg-popin">${after[+b.dataset.n%after.length]}</span>`;
+  b.classList.remove("kg-float");b.classList.add("ok");done++;this.beep(560+done*35);this.burst(b,["⭐","✨","🎉"]);
+  this.updBar(done,total);this.say(this.L("⭐ شاباش!","⭐ Well done!"));if(done>=total)this.win()})};
+
+/* انڈا: پہلے دراڑ، پھر بچہ نکلتا ہے (حوالہ: crack the egg) */
+KG.eggValley=function(){let done=0;const total=12,kids=["🐣","🦆","🐢","🦋","🐸","🦉"];
+ this.box.innerHTML=this.head(this.L("🥚 انڈے دباؤ — پہلے دراڑ، پھر کون نکلے گا؟","🥚 Tap the eggs — first a crack, then who hatches?"),0,total,"count",["🥚","🌸","☀️","🌿"])+
+ `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:auto">${Array.from({length:total},(_,n)=>`<button type="button" class="kg-btn kg-egg2 kg-float" data-n="${n}" data-stage="0" style="font-size:2.8rem;min-height:88px;animation-delay:${(n%6)*.3}s">🥚</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-egg2").forEach(b=>b.onclick=()=>{if(b.disabled)return;
+  if(b.dataset.stage==="0"){b.dataset.stage="1";b.innerHTML=`<span class="kg-wiggle">🥚💢</span>`;this.beep(430);
+   this.say(this.L("دراڑ آ گئی! ایک بار اور دباؤ","It cracked! Tap once more"));return}
+  b.disabled=true;b.classList.remove("kg-float");b.classList.add("ok");
+  b.innerHTML=`<span class="kg-hop">${kids[+b.dataset.n%kids.length]}</span>`;done++;
+  this.beep(760+done*40);this.burst(b,["⭐","🌸","✨"]);this.updBar(done,total);
+  this.say(this.L("🐣 نکل آیا! شاباش!","🐣 It hatched! Well done!"));if(done>=total)this.win()})};
+
+/* حیرت ڈبہ: ڈھکن آہستہ آہستہ کھلتا ہے، چیز اوپر اٹھتی ہے */
+KG.surpriseBox=function(){let done=0;const total=8,inside=["🧸","🚗","⚽","🪁","🍎","⭐","🎈","🦋"];
+ this.box.innerHTML=this.head(this.L("🎁 ڈبہ دباؤ، ڈھکن آہستہ کھلے گا!","🎁 Tap a box, the lid will lift slowly!"),0,total,"boxes",["🎁","⭐","🎈","🌸"])+
+ `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:auto">${Array.from({length:total},(_,n)=>`<button type="button" class="kg-btn kg-surprise kg-float" data-n="${n}" data-stage="0" style="font-size:2.8rem;min-height:92px;animation-delay:${(n%5)*.35}s">🎁</button>`).join("")}</div></div>`;
+ this.box.querySelectorAll(".kg-surprise").forEach(b=>b.onclick=()=>{if(b.disabled)return;const st=+b.dataset.stage;
+  if(st===0){b.dataset.stage="1";b.innerHTML=`<span class="kg-wiggle">📦</span>`;this.beep(500);
+   this.say(this.L("ڈھکن ہل رہا ہے… اور دباؤ","The lid is moving… tap again"));return}
+  if(st===1){b.dataset.stage="2";b.innerHTML=`<span class="kg-wiggle">✨📦✨</span>`;this.beep(650);
+   this.say(this.L("اندر کچھ چمک رہا ہے… ایک بار اور!","Something is shining inside… once more!"));return}
+  b.disabled=true;b.classList.remove("kg-float");b.classList.add("ok");
+  b.innerHTML=`<span class="kg-popin" style="font-size:3.2rem">${inside[+b.dataset.n%inside.length]}</span>`;done++;
+  this.beep(860+done*45);this.burst(b,["🎉","⭐","✨","🎈"]);this.updBar(done,total);
+  this.say(this.L("🎉 واہ! اندر یہ تھا!","🎉 Wow! That was inside!"));if(done>=total)this.win()})};
+
+/* مہر: جہاں انگلی لگے، وہیں مہر لگتی ہے */
+KG.stamps=function(){let stamp="⭐",done=0;const total=12,stamps=["⭐","🌙","🌸","🦋","❤️","🕌"];
+ this.box.innerHTML=this.head(this.L("⭐ مہر چنو، پھر صفحے پر جہاں چاہو لگاؤ","⭐ Choose a stamp, then stamp anywhere on the page"),0,total,"trace",["⭐","🌙","🌸","🦋"])+
+ `<div>${stamps.map(s=>`<button type="button" class="kg-btn kg-stamp ${s===stamp?"sel":""}" data-s="${s}" style="min-width:70px;min-height:70px">${s}</button>`).join("")}</div>
+  <div class="kg-paper" id="kgPaper" role="button" aria-label="${this.L("صفحہ","Page")}"></div></div>`;
+ this.box.querySelectorAll(".kg-stamp").forEach(b=>b.onclick=()=>{stamp=b.dataset.s;
+  this.box.querySelectorAll(".kg-stamp").forEach(x=>x.classList.toggle("sel",x===b));this.beep(700)});
+ const paper=document.getElementById("kgPaper");
+ paper.onpointerdown=e=>{if(done>=total)return;const r=paper.getBoundingClientRect();
+  const sp=document.createElement("span");sp.className="kg-stamped";sp.textContent=stamp;
+  sp.style.left=(e.clientX-r.left)+"px";sp.style.top=(e.clientY-r.top)+"px";paper.appendChild(sp);
+  done++;this.beep(620+done*30);this.updBar(done,total);
+  this.say(this.L("⭐ مہر لگ گئی!","⭐ Stamped!"));if(done>=total)this.win()}};
+
+/* ڈرائنگ: لکیر کا رنگ خود بدلتا ہے، موٹی برش */
+KG.drawing=function(){let hue=0,drawn=0;const total=10;
+ this.box.innerHTML=this.head(this.L("🎨 انگلی چلاؤ، رنگین لکیر بنے گی","🎨 Move your finger, a rainbow line will appear"),0,total,"boxes",["🎨","🌈","⭐","☁️"])+
+ `<canvas id="kgCanvas" width="640" height="440" style="width:100%;max-width:540px;height:320px;background:#fff;border:4px solid #fff;border-radius:20px;touch-action:none;box-shadow:0 8px 18px #0002"></canvas>
+  <div><button type="button" class="kg-btn" id="kgClear" style="font-size:1.1rem">🧽 ${this.L("صاف کرو","Clear")}</button></div></div>`;
+ const cv=this.box.querySelector("#kgCanvas"),ctx=cv.getContext("2d");ctx.lineWidth=13;ctx.lineCap="round";ctx.lineJoin="round";
+ let down=false,last=null;
+ this.box.querySelector("#kgClear").onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);this.beep(420)};
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ const dot=p=>{hue=(hue+7)%360;ctx.fillStyle=`hsl(${hue},90%,55%)`;ctx.beginPath();ctx.arc(p[0],p[1],8,0,7);ctx.fill()};
+ cv.onpointerdown=e=>{down=true;last=pos(e);dot(last);try{cv.setPointerCapture(e.pointerId)}catch(err){}};
+ cv.onpointermove=e=>{if(!down)return;const q=pos(e);hue=(hue+5)%360;
+  ctx.strokeStyle=`hsl(${hue},90%,55%)`;ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+  const d=Math.hypot(q[0]-last[0],q[1]-last[1]);last=q;
+  if(d>16){drawn=Math.min(total,drawn+1);this.updBar(drawn,total);if(drawn>=total)this.win()}};
+ cv.onpointerup=cv.onpointercancel=()=>down=false};
+
+/* دھند مٹاؤ: انگلی رگڑو، تصویر نکلتی ہے */
+KG.wipe=function(){let done=0;const total=16,pic=["🕌","🌙","⭐","🌴","🌸","☀️","🦋","🕊️"];
+ this.box.innerHTML=this.head(this.L("🧽 انگلی رگڑ کر دھند مٹاؤ، تصویر دیکھو!","🧽 Rub the fog away and see the picture!"),0,total,"count",["🧽","🕌","🌙","⭐"])+
+ `<div class="kg-mist" id="kgMist">${Array.from({length:total},(_,n)=>`<button type="button" data-n="${n}">☁️</button>`).join("")}</div></div>`;
+ const clear=b=>{if(!b||b.disabled)return;b.disabled=true;b.classList.add("clear");
+  b.innerHTML=`<span class="kg-popin">${pic[+b.dataset.n%pic.length]}</span>`;done++;
+  this.beep(560+done*32);this.updBar(done,total);this.say(this.L("⭐ تصویر نکل رہی ہے!","⭐ The picture is appearing!"));
+  if(done>=total)this.win()};
+ const mist=document.getElementById("kgMist");
+ mist.onpointerdown=e=>clear(e.target.closest("button"));
+ mist.onpointermove=e=>{if(e.buttons)clear(document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#kgMist button"))}};
+
+/* گاڑیاں: دباؤ، گاڑی سڑک پر دوڑ کر جھنڈے تک */
+KG.vehicles=function(){let step=0;const total=6,vs=["🚗","🚌","🚲","🚂","✈️","⛵"],token=this.token;
+ const draw=()=>{if(step>=total){this.box.innerHTML=this.head(this.L("🏁 ساری گاڑیاں پہنچ گئیں!","🏁 Every vehicle arrived!"),total,total,"count",["🚗","☁️","🌳","☀️"])+"</div>";this.win();return}
+  this.box.innerHTML=this.head(this.L("🚗 گاڑی دباؤ، وہ دوڑ کر جھنڈے تک جائے گی","🚗 Tap the vehicle and it will drive to the flag"),step,total,"count",["🚗","☁️","🌳","☀️"])+
+  `<div style="position:relative;height:210px;background:linear-gradient(180deg,#aee6ff 52%,#8fe3a8 52% 62%,#5b6470 62%);border:4px solid #fff;border-radius:20px;overflow:hidden">
+    <span style="position:absolute;left:12px;top:14px;font-size:2rem">☀️</span><span style="position:absolute;right:70px;top:20px;font-size:1.8rem">☁️</span>
+    <div style="position:absolute;left:0;right:0;top:78%;border-top:6px dashed #fff"></div>
+    <button type="button" id="kgVeh" class="kg-wiggle" style="position:absolute;bottom:22px;left:3%;font-size:4.4rem;background:none;border:none;cursor:pointer;transition:left 1.5s ease-in" aria-label="${this.L("گاڑی","Vehicle")}">${vs[step%vs.length]}</button>
+    <span style="position:absolute;right:8px;bottom:56px;font-size:2.6rem">🏁</span></div></div>`;
+  const veh=document.getElementById("kgVeh");
+  veh.onclick=()=>{if(veh.disabled)return;veh.disabled=true;veh.classList.remove("kg-wiggle");
+   veh.style.left="76%";this.beep(480+step*60);setTimeout(()=>this.beep(720+step*60),500);
+   this.say(this.L("💨 گاڑی چل پڑی!","💨 Off it goes!"));
+   setTimeout(()=>{if(this.token!==token)return;step++;this.burst(veh,["🏁","⭐","🎉"]);draw()},1600)}};
+ draw()};
+
+/* گرتا ستارہ / پھل: آہستہ گرتا ہے، دباؤ تو پکڑا گیا، رہ جائے تو نیا آتا ہے، کوئی سزا نہیں */
+KG.falling=function(kind){let caught=0;const total=12,token=this.token;
+ const fruits=["🍎","🍐","🍇","🍓","🍊","🍌","🍉","🥭"];
+ const draw=()=>{if(this.token!==token)return;
+  if(caught>=total){this.updBar(total,total);this.win();return}
+  const x=6+Math.random()*78,icon=kind==="star"?"⭐":fruits[caught%fruits.length];
+  this.box.innerHTML=this.head(kind==="star"?this.L("⭐ گرتا ستارہ پکڑو!","⭐ Catch the falling star!"):this.L("🍎 گرتا پھل دباؤ، ٹوکری میں پکڑو","🍎 Tap the falling fruit to catch it"),
+   caught,total,kind==="star"?"match":"count",kind==="star"?["🌙","⭐","✨","🪐"]:["🍎","🌳","☀️","🦋"])+
+  `<div style="position:relative;height:320px;background:${kind==="star"?"linear-gradient(180deg,#1d2a5e,#4b3f8f)":"linear-gradient(180deg,#b8ecff,#eaffd9)"};border:4px solid #fff;border-radius:20px;overflow:hidden">
+    <button type="button" id="kgFall" class="kg-falling" style="position:absolute;left:${x}%;top:-40px;font-size:3.9rem;background:none;border:none;cursor:pointer;padding:10px">${icon}</button>
+    ${kind==="star"?`<div style="position:absolute;left:14px;bottom:10px;font-size:2.4rem">🌙</div>`:`<div style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:4.4rem">🧺</div>`}
+   </div></div>`;
+  const el=document.getElementById("kgFall");let settled=false;
+  const miss=setTimeout(()=>{if(settled||this.token!==token)return;settled=true;
+   this.say(this.L("کوئی بات نہیں، نیا آ رہا ہے!","No problem, a new one is coming!"));draw()},3450);
+  el.onclick=()=>{if(settled)return;settled=true;clearTimeout(miss);caught++;
+   this.beep(760+caught*40);this.burst(el,["⭐","✨","🎉"]);
+   this.say(this.L("⭐ پکڑ لیا! شاباش!","⭐ Caught it! Well done!"));setTimeout(draw,260)}};
+ draw()};
+KG.catchStar=function(){this.falling("star")};
+KG.catchFruit=function(){this.falling("fruit")};
+
+/* کھلونے سمیٹو: گھسیٹ کر بڑے ڈبے میں، یا دبا کر */
+KG.tidyUp=function(){let done=0;const total=12,toys=["🧸","🚗","⚽","🪁","🧩","🎈","📚","✏️","🪀","🧦","🎨","🧢"];
+ this.box.innerHTML=this.head(this.L("🧸 کھلونے گھسیٹ کر ڈبے میں رکھو","🧸 Drag the toys into the box"),0,total,"sort",["🧸","⭐","🌸","🎈"])+
+ `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:auto">${toys.map((x,n)=>`<button type="button" class="kg-btn kg-toy kg-float" data-n="${n}" style="font-size:2.6rem;min-height:84px;animation-delay:${(n%7)*.3}s">${x}</button>`).join("")}</div>
+  <div id="kgToyBox" style="margin:14px auto 0;max-width:300px;min-height:104px;border:5px dashed #fff;border-radius:20px;background:linear-gradient(180deg,#c98a4b,#9a622e);color:#fff;font-size:3.4rem;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px #0003">📦</div></div>`;
+ const put=b=>{if(b.disabled)return;b.disabled=true;b.classList.remove("kg-float");b.classList.add("ok");b.textContent="📦";done++;
+  this.beep(600+done*38);this.burst(document.getElementById("kgToyBox"),["⭐","✨","🎉"]);this.updBar(done,total);
+  this.say(this.L("⭐ ڈبے میں رکھ دیا!","⭐ Tidied away!"));if(done>=total)this.win()};
+ this.box.querySelectorAll(".kg-toy").forEach(b=>{
+  this.draggable(b,under=>{if(under&&under.closest&&under.closest("#kgToyBox"))put(b);
+   else this.say(this.L("کھلونا ڈبے تک لے جاؤ","Take the toy to the box"))});
+  b.onclick=()=>{if(b.dataset.dragged)return;put(b)}})};
+
 Practice.kidsGift=function(i){i=+i||0;/* ٹیسٹ: تحفہ بھی کھلا */const act=kidsAct(i);
  setTimeout(()=>KG.start(i),0);
  return `<main class="kids-home kw"><div class="kw-sign small"><span class="kw-leaf">⭐</span><div><h1>🎁 ${S.lang==="ur"?act[1]:act[2]}</h1><p>${S.lang==="ur"?"کھیلو اور ستارے جیتو":"Play and win stars"}</p></div><span class="kw-leaf flip">⭐</span></div><button type="button" class="kw-nextbtn prev" onclick="go('learn','kids')">⬅️ ${S.lang==="ur"?"بچوں کی دنیا":"Children's World"}</button>
