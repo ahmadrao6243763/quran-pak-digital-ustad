@@ -111,13 +111,37 @@ render(){if(!this.surah)return;const ur=S.lang==="ur",s=SURAHS[this.surah-1],q=Q
 Player.audio.addEventListener("timeupdate",()=>Player.sync());Player.audio.addEventListener("loadedmetadata",()=>Player.sync());Player.audio.addEventListener("playing",()=>{Player.playing=true;Player.render()});Player.audio.addEventListener("pause",()=>{if(Player.surah&&Player.audio.paused){Player.playing=false;Player.render()}});Player.audio.addEventListener("ended",()=>{const s=SURAHS[Player.surah-1];if(Player.repeat){Player.play(Player.surah,Player.ayah)}else if(Player.ayah<s[3]){Player.play(Player.surah,Player.ayah+1);if(window.onAyah)onAyah(Player.surah,Player.ayah)}else{Player.playing=false;Player.render()}});
 function globalAyah(n,a){let g=0;for(let i=0;i<n-1;i++)g+=SURAHS[i][3];return g+a}
 let route={tab:"learn",view:"home",arg:null};
-function go(tab,view="home",arg=null){/* KIDS MIC LOCK: audience follows the section, so Qaida opened from Children's World keeps the soft kids check; adults home/other tabs restore the adults check. Settings keeps the audience. */
+/* v201 NAV STACK (Ali): back = the previous page step by step, forward = the
+   page you came back from. Before, every kids back button was hard-wired to
+   Children's World home, so one tap threw the child out to the home page.
+   go() remembers where you were; goBack()/goForward() walk that stack.
+   The fallback parent is used only when the stack is empty (direct entry),
+   and it does not push, so back never loops. Scroll position is restored. */
+let navBack=[],navFwd=[];
+function routeKey(r){return r.tab+"|"+r.view+"|"+JSON.stringify(r.arg===undefined?null:r.arg)}
+function applyAudience(tab,view){/* KIDS MIC LOCK: audience follows the section, so Qaida opened from Children's World keeps the soft kids check; adults home/other tabs restore the adults check. Settings keeps the audience. */
  if(String(view).startsWith("kids"))S.audience="kids";
- else if(tab!=="settings"&&(view==="home"||["read","ibadaat","progress"].includes(tab)))S.audience="adults";
- save();route={tab,view,arg};render();window.scrollTo(0,0)}
+ else if(tab!=="settings"&&(view==="home"||["read","ibadaat","progress"].includes(tab)))S.audience="adults"}
+function setRoute(tab,view,arg,scroll){applyAudience(tab,view);save();route={tab,view,arg};render();window.scrollTo(0,scroll||0)}
+function go(tab,view="home",arg=null){
+ if(routeKey({tab,view,arg})!==routeKey(route)){navBack.push({...route,scroll:window.scrollY||0});if(navBack.length>80)navBack.shift();navFwd=[]}
+ setRoute(tab,view,arg,0)}
+function goBack(fbTab,fbView,fbArg){
+ while(navBack.length&&routeKey(navBack[navBack.length-1])===routeKey(route))navBack.pop();
+ if(navBack.length){const prev=navBack.pop();navFwd.push({...route,scroll:window.scrollY||0});setRoute(prev.tab,prev.view,prev.arg,prev.scroll||0);return}
+ if(fbTab)setRoute(fbTab,fbView||"home",fbArg===undefined?null:fbArg,0)}
+function goForward(){
+ while(navFwd.length&&routeKey(navFwd[navFwd.length-1])===routeKey(route))navFwd.pop();
+ if(!navFwd.length)return;
+ const nxt=navFwd.pop();navBack.push({...route,scroll:window.scrollY||0});setRoute(nxt.tab,nxt.view,nxt.arg,nxt.scroll||0)}
+/* Back + Forward pair for every kids page. fbView/fbArg = parent page used
+   only if there is no previous page in the stack. */
+function kidsNavBtns(fbView,fbArg){const ur=S.lang==="ur";
+ const fb=fbView?`goBack('learn','${fbView}'${fbArg!==undefined?","+JSON.stringify(fbArg).replace(/"/g,"&quot;"):""})`:"goBack('learn','kids')";
+ return `<span class="kw-navbtns"><button type="button" class="kw-navbtn back" onclick="${fb}" aria-label="${ur?"پیچھے — پچھلا صفحہ":"Back — previous page"}">⬅️ ${ur?"پیچھے":"Back"}</button><button type="button" class="kw-navbtn fwd" onclick="goForward()" ${navFwd.length?"":"disabled"} aria-label="${ur?"آگے — اگلا صفحہ":"Forward — next page"}">${ur?"آگے":"Forward"} ➡️</button></span>`}
 function applyTheme(){document.body.dataset.script=qScript();const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",dark);document.body.dataset.color=S.color||"main";document.body.classList.toggle("en",S.lang==="en");document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";document.title=t("title")}
 function nav(){const items=[["learn","home"],["read","read"],["ibadaat","mosque"],["progress","chart"],["settings","gear"]];return `<nav class="bottom">${items.map(([k,i])=>`<button class="${route.tab===k?"on":""} nav-${k}" aria-label="${t(k)}" onclick="go('${k}')">${icon(i)}<span class="navlabel">${t(k)}</span></button>`).join("")}</nav>`}
-function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah","duaPractice","kids","kidsQuran","kidsAyah","kidsDuas","kidsDuaPractice","kidsLesson","kidsGift","kidsProfile","kidsParents","kidsJourney","kidsGames","kidsRewards","kidsProgress"].includes(route.view);let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
+function render(){applyTheme();const immersive=["mushaf","qaidaLesson","quranAyah","duaPractice","kids","kidsQuran","kidsAyah","kidsDuas","kidsDuaPractice","kidsLesson","kidsGift","kidsProfile","kidsParents","kidsJourney","kidsGames","kidsRewards","kidsProgress","kidsMore","kidsMoreTopic"].includes(route.view)||(S.audience==="kids"&&["qaida","qaidaGrid"].includes(route.view));let h="";try{h=Views.dispatch()}catch(e){h=`<main><div class="card">${t("offline")}</div></main>`}document.getElementById("app").innerHTML=h+(immersive?"":nav());if(Views.after)Views.after()}
 const App={init(){render();const go2=()=>{try{QLab.preload()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go2,{timeout:3000});else setTimeout(go2,1500)}};
 
 /* ===== v11 premium original Ibadaat artwork (preview match) ===== */

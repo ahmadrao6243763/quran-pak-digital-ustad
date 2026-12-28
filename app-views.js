@@ -132,7 +132,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
    lessons:Object.keys(done).length,lessonsTot:items.length,next:next<0?items.length-1:next,allDone:next<0,
    gifts:Object.values(gifts).filter(v=>v>=5).length,giftStars:Object.values(gifts).reduce((t,v)=>t+Math.min(5,v||0),0),
    duas:kidsDuaDoneN(),duasTot:KIDS_DUAS.length,ayat:ayatDone,ayatTot,favs:S.kidsFav||[],items}},
- kidsHead(title,icon){const ur=S.lang==="ur";return `<div class="kw-top"><button type="button" class="kw-back" onclick="go('learn','kids')">⬅️ ${ur?"بچوں کی دنیا":"Children's World"}</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></div>
+ kidsHead(title,icon,fbView){const ur=S.lang==="ur";return `<div class="kw-top">${kidsNavBtns(fbView||"kids")}<span class="kw-topbtns"><button type="button" class="kw-navbtn home" onclick="go('learn','kids')" aria-label="${ur?"بچوں کی دنیا — ہوم":"Children's World — home"}">🏠 ${ur?"ہوم":"Home"}</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></span></div>
   <div class="kw-sign small"><span class="kw-leaf">🌿</span><div><h1>${icon} ${title}</h1><div class="kw-site-name">${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</div></div><span class="kw-leaf flip">🌿</span></div>`},
  kidsGameCard(a,i,st){const ur=st.ur,fav=st.favs.includes(i);
   return `<div class="kw-game c${i%8}"><button type="button" class="kw-fav" onclick="Views.toggleKidsFav(${i})" aria-label="${ur?"پسندیدہ":"Favourite"}">${fav?"❤️":"🤍"}</button><span class="kw-game-lock">${kidsGiftIcon(i)}</span><span class="kw-level">${ur?"لیول":"Level"} <b class="num">1-3</b></span><button type="button" class="kw-game-main" onclick="go('learn','kidsGift',${i})"><span class="kw-game-icon">${a[0]}</span><span class="kw-game-name">${ur?a[1]:a[2]}</span></button><span class="kw-play">▶</span></div>`},
@@ -148,6 +148,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   return `<main class="kids-home kw">
   <div class="kw-top"><button type="button" class="kw-profile" onclick="go('learn','kidsProfile')"><span class="kw-avatar">${st.avatar}</span><b>${esc(st.name)}</b><i>⭐ <span class="num">${st.giftStars}</span></i></button>
   <span class="kw-topbtns"><button type="button" class="kw-round purple" onclick="go('settings')" aria-label="${ur?"سیٹنگز":"Settings"}">⚙️</button><button type="button" class="kw-round red" onclick="go('learn')">${ur?"باہر نکلیں":"Exit"} 🚪</button></span></div>
+   <div class="kw-navrow">${kidsNavBtns("home")}</div>
   <div class="kw-sign"><span class="kw-leaf">🌿</span><div><h1>${ur?"بچوں کی دنیا":"Children's World"}</h1><div class="kw-site-name">${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</div><p>${ur?"سیکھیں • کھیلیں • آگے بڑھیں":"Learn • Play • Grow"}</p></div><span class="kw-leaf flip">🌿</span></div>
   <section class="kw-scene"><img class="kids-hero-img" src="assets/art/kids-hero.png?v=187" alt=""><p class="kw-salam">${ur?"السلام علیکم":"Assalamu alaikum"}، ${esc(st.name)}! 🌈</p></section>
   <section class="kw-continue"><div class="grow"><small>${st.allDone?(ur?"ماشاء اللہ! روزانہ سبق مکمل":"Masha Allah! Daily lessons complete"):(ur?"آج کا سبق":"Today's lesson")}</small>
@@ -300,7 +301,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
      return `<article class="kw-moreitem"><h3>${num(i+1)} ${x[0]}</h3>${first?uth+indo:indo+uth}<p class="kw-note">${ur?"عربی ریکارڈنگ جلد آئے گی — کمپیوٹر عربی نہیں بولے گا، سنو بٹن صرف ترجمہ سنائے گا۔":"Arabic recording coming soon — the computer will not speak Arabic; Listen speaks only the meaning."}</p><p><b>${ur?"ترجمہ:":"Meaning:"}</b> ${x[1].m}</p><button type="button" class="kw-listen" onclick="Views.kidsSpeak('${t[0]}',${i})">🔊 ${ur?"سنو":"Listen"}</button></article>`}
     return `<article class="kw-moreitem"><h3>${num(i+1)} ${x[0]}</h3><p>${x[1]}</p><button type="button" class="kw-listen" onclick="Views.kidsSpeak('${t[0]}',${i})">🔊 ${ur?"سنو":"Listen"}</button></article>`}).join("")}
    <button type="button" class="kw-wide purple" onclick="Views.kidsStopSpeak()">⏹ ${ur?"آواز بند کریں":"Stop voice"}</button></section>`}
-  return `<main class="kids-home kw">${this.kidsHead(t[2],t[1])}${body}
+  return `<main class="kids-home kw">${this.kidsHead(t[2],t[1],"kidsMore")}${body}
   <button type="button" class="kw-wide purple" onclick="go('learn','kidsMore')">🌈 ${ur?"مزید کے تمام بٹن":"All More buttons"} ▶</button></main>`},
  kidsJourney(){const ur=S.lang==="ur";return `<main class="kids-home kw">${this.kidsHead(ur?"میرا روزانہ سبق":"My daily lesson","🌙")}${Practice.kidsJourneyHtml()}</main>`},
  kidsGames(arg){const st=this.kidsStats(),ur=st.ur,favOnly=arg==="fav";
@@ -823,7 +824,7 @@ progress(){const q=qaidaPct(),qd=Object.keys(S.quranDone).length,badges=[[S.poin
  <div class="card row"><span class="iconchip">${artTile("tasbih")}</span><b class="grow">${S.lang==="ur"?"سلسلہ":"Streak"}: <span class="num">${S.streak}</span></b><span class="pill num">${S.points} ${t("points")}</span></div>
  <div class="card"><h3>${S.lang==="ur"?"تمغے":"Badges"}</h3><div class="grid4" style="direction:inherit">${badges.map(([ok,l])=>`<div class="badge ${ok?"":"lock"}"><span class="medal" style="background:linear-gradient(135deg,var(--gold),#8A5A2B)">${icon("star")}</span><div class="small">${l}</div></div>`).join("")}</div></div>
  <div class="card"><h3>${S.lang==="ur"?"سیکھنے کی تاریخ":"Learning History"}</h3>${Object.keys(S.history).length?Object.entries(S.history).slice(-7).reverse().map(([d,p])=>`<div class="row"><span class="grow num" dir="ltr"><bdi>${d}</bdi></span><span class="pill num">${p}</span></div>`).join(""):`<p class="mut">${S.lang==="ur"?"ابھی کوئی پیش رفت نہیں، صفر سے شروع ہے":"No progress yet, starts from zero"}</p>`}</div></main>`},
-settings(){return `<main><h2>${t("settings")}</h2>
+settings(){return `<main>${S.audience==="kids"?`<div class="kw-navrow">${kidsNavBtns("kids")}</div>`:""}<h2>${t("settings")}</h2>
  <div class="card row"><span class="avatar">${icon("user")}</span><div class="grow"><b>${esc(this.name())}</b><div class="mut small">${S.user?(S.lang==="ur"?"حساب موجود ہے":"Signed in"):(S.lang==="ur"?"مہمان":"Guest")}</div></div><button class="btn sm" onclick="go('settings','account')">${S.user?(S.lang==="ur"?"حساب":"Account"):(S.lang==="ur"?"داخل ہوں":"Sign in")}</button></div>
  <button class="btn gold big installBtn" onclick="installApp()">${icon("download")}${S.lang==="ur"?"موبائل پر ایپ لگائیں":"Install app on mobile"}</button>
  <div class="card"><h3>${S.lang==="ur"?"زبان":"Language"}</h3><div class="chips"><button class="chip ${S.lang==="ur"?"on":""}" onclick="S.lang='ur';save();render()">اردو</button><button class="chip ${S.lang==="en"?"on":""}" onclick="S.lang='en';save();render()">English</button></div>

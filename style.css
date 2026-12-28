@@ -3013,6 +3013,17 @@ body.dark .kids-home.kw{background:linear-gradient(180deg,#123a6e 0,#1d5a8a 30%,
 .kw-profile{cursor:pointer;font:inherit}
 .kw-avatar{font-size:1.5rem;background:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center}
 .kw-back{border:3px solid #fff;background:linear-gradient(180deg,#35b6ff,#0b6fd4);color:#fff;font-weight:900;border-radius:999px;padding:9px 16px;box-shadow:0 5px 0 #084a96;line-height:1.8}
+/* v201 kids back/forward stack buttons: back=previous page, forward=next page, home=kids home */
+.kw-navbtns{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kw-navbtn{border:3px solid #fff;color:#fff;font-weight:900;border-radius:999px;padding:9px 15px;line-height:1.8;cursor:pointer;transition:transform .08s,opacity .15s}
+.kw-navbtn.back{background:linear-gradient(180deg,#35b6ff,#0b6fd4);box-shadow:0 5px 0 #084a96}
+.kw-navbtn.fwd{background:linear-gradient(180deg,#3ddc84,#0da653);box-shadow:0 5px 0 #076b3a}
+.kw-navbtn.home{background:linear-gradient(180deg,#ffb340,#f07d00);box-shadow:0 5px 0 #9a4d00}
+.kw-navbtn:active:not(:disabled){transform:translateY(3px)}
+.kw-navbtn:disabled{opacity:.38;box-shadow:0 2px 0 #0004;cursor:default}
+.kw-navrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.learnhead .kw-navbtn,.qhead .kw-navbtn{padding:6px 11px;font-size:.92rem;border-width:2px}
+.learnhead .kw-navbtns,.qhead .kw-navbtns{flex:none}
 .kw .kids-hero-img{max-height:300px;width:100%;object-fit:cover}
 .kw-continue{display:flex;gap:14px;align-items:center;background:linear-gradient(180deg,#fffdf4,#fff3c4);border:4px solid #fff;border-radius:28px;padding:16px;margin:14px 0;box-shadow:0 8px 0 rgba(20,90,40,.3),0 18px 32px #0003;color:#14532d}
 .kw-continue small{font-weight:900;color:#b45309}.kw-continue h2{margin:2px 0;font-size:1.7rem;line-height:2}
