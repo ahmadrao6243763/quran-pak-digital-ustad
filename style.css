@@ -3322,3 +3322,14 @@ body.dark .guide-group{color:var(--glow)}
 @media(max-width:480px){.guide-grid{grid-template-columns:1fr 1fr}.guide-hero>img{height:120px}}
 .guide-item p{white-space:pre-line}
 .guide-item p small{font-size:.72em;opacity:.75;font-weight:600}
+
+.guide-script-setting{padding:14px}
+.guide-script-setting p{margin:6px 0 10px;line-height:1.9}
+.guide-script-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide-script-btn{font:inherit;font-weight:800;padding:14px 10px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.guide-script-btn.on{border-color:var(--gold);background:linear-gradient(145deg,color-mix(in srgb,var(--teal) 82%,#000 0%),var(--teal));color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.guide-open h3{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.guide-kline{display:block}
+.guide-detail-head{margin:16px 0 4px;color:var(--teal)}
+body.dark .guide-detail-head{color:var(--glow)}
+.guide-point{line-height:2;margin:8px 2px 4px}

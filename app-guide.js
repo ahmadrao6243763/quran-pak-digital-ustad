@@ -1,4 +1,4 @@
-/* v203 Islamic Guidance Book — detailed numbered points with bracket references — adults. All fiqh according to Hanafi school.
+/* v204 Islamic Guidance Book — detailed numbered points with bracket references — adults. All fiqh according to Hanafi school.
    Fatwa references: Mufti Muhammad Taqi Usmani, Darul Uloom Karachi and
    recognised Deobandi Hanafi madaris books. Content written for this site;
    personal/complex cases must be asked from a qualified local mufti. */
@@ -7,7 +7,7 @@ const GUIDE_GROUPS=[
 ["خاندان اور معاشرت","Family & society"],["مال، معاملات اور حساب","Wealth, dealings & calculators"],
 ["زندگی کے مراحل","Stages of life"],["علم اور رہنمائی","Knowledge & guidance"]];
 const GUIDE_TOPICS=[
-["kalimas",0,"quran-book","کلمے اور معنی","Kalimas & meanings","چھ کلمے، دونوں رسم الخط، ترجمے کے ساتھ","Six kalimas in both scripts with meanings",[
+["kalimas",0,"quran-book","کلمے اور معنی","Kalimas & meanings","چھ کلمے، منتخب رسم الخط میں، ترجمہ اور تفصیل ساتھ ساتھ","Six kalimas in the selected script, meaning and detail together",[
 ["یاد کرنے کا طریقہ","How to learn","ہر کلمہ پہلے دیکھ کر درست پڑھیں، پھر ترجمہ سمجھیں، پھر بغیر دیکھے دہرائیں۔ عربی کے لیے کمپیوٹر آواز استعمال نہیں ہوگی؛ ریکارڈنگ آنے تک استاد سے سن کر درست کریں۔","Read each kalima correctly, understand its meaning, then repeat from memory. No computer voice is used for Arabic; learn the pronunciation from a teacher until recordings arrive."]]],
 ["wudu",0,"card-prayer","وضو کا طریقہ","How to make wudu","طریقہ، چار فرائض، سنتیں اور نواقض","Method, four fard acts, sunnahs and nullifiers",[
 ["وضو توڑنے والی چیزیں","What breaks wudu","حنفی فقہ کے مطابق پیشاب، پاخانہ، ہوا، بہتا خون یا پیپ، منہ بھر قے، بے ہوشی اور ایسی نیند جس میں جسم ڈھیلا پڑ جائے وضو توڑ دیتی ہے۔ صرف شک سے وضو نہیں ٹوٹتا جب تک یقین نہ ہو۔","In Hanafi fiqh, urine, stool, wind, flowing blood or pus, mouthful vomiting, unconsciousness and deep sleep break wudu. Mere doubt does not break it without certainty."],
@@ -3531,6 +3531,13 @@ const GUIDE_EXPAND_7={
 ]
 };
 const GUIDE_EXPAND=Object.assign({},GUIDE_EXPAND_1,GUIDE_EXPAND_2,GUIDE_EXPAND_3,GUIDE_EXPAND_4,GUIDE_EXPAND_5,GUIDE_EXPAND_6,GUIDE_EXPAND_7);
+const GUIDE_ALIASES={kalimas:"kalma kalima kalmay kalimas kalme کلمہ کلمے طیب tayyib tayab shahadat shahada تمجید tamjeed tamjid توحید tauheed tawhid استغفار istighfar astaghfar رد کفر radd kufr لا الہ الا اللہ la ilaha illallah ایمان مجمل مفصل iman mujmal mufassal",
+wudu:"wazu wudoo وضو",ghusl:"ghusal gusl غسل",salah:"namaz نماز",zakat:"zakaat zakah زکات زکاۃ",hajj:"haj حج",umrah:"umra عمرہ",
+fasting:"roza rozay روزہ رمضان ramadan ramzan",qurbani:"qurbani قربانی عقیقہ aqiqah",nikah:"shadi شادی نکاح",names:"naam نام معنی meaning",
+names99:"99 names اسماء حسنی",sahaba:"sahaba صحابہ",seerah:"seerat سیرت",prophets:"anbiya انبیا قصص",hadith:"hadees حدیث",
+dua:"duain دعا",adhkar:"azkar اذکار ذکر",inheritance:"wirasat وراثت میراث",women:"khawateen خواتین عورت",death:"janaza janazah جنازہ موت میت",
+travel:"safar سفر",sunnah:"sunnat سنت سنتیں",masail:"masla مسئلہ مسائل fatwa فتوی",info:"maloomat معلومات",terms:"istalah اصطلاح",
+quiz:"quiz کوئز سوال",tazkiyah:"tazkia تزکیہ",ruqyah:"ruqya رقیہ دم",dreams:"khwab خواب",history:"tareekh تاریخ"};
 const Guide={
  ur(){return S.lang==="ur"},
  topic(id){return GUIDE_TOPICS.find(t=>t[0]===id)},
@@ -3539,25 +3546,76 @@ const Guide={
   <span class="grow" style="text-align:start"><b>${ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book"}</b>
   <div class="mut small">${ur?"حنفی مسائل، سیرت، تاریخ، خاندان اور روزمرہ رہنمائی":"Hanafi rulings, seerah, history, family and daily guidance"} · <span class="num" dir="ltr">${GUIDE_TOPICS.length}</span> ${ur?"موضوعات":"topics"}</div></span>
   <span class="chev">›</span></button>`},
- row(t){const ur=this.ur();return `<button class="card row duacat guide-row" data-guide-search="${esc((t[3]+" "+t[4]+" "+t[5]+" "+t[6]).toLowerCase())}" onclick="go('learn','guideTopic','${t[0]}')">
+ row(t){const ur=this.ur();return `<button class="card row duacat guide-row" data-guide-id="${t[0]}" onclick="go('learn','guideTopic','${t[0]}')">
   <span class="duacatimg"><img src="assets/art/${t[2]}.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span>
   <span class="grow" style="text-align:start"><b>${ur?t[3]:t[4]}</b><div class="mut small">${ur?t[5]:t[6]}</div></span>
   <span class="chev">›</span></button>`},
+ norm(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ةه]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim()},
+ flat(x,out){if(x==null)return out;if(typeof x==="string"){out.push(x);return out}if(Array.isArray(x)){x.forEach(y=>this.flat(y,out));return out}if(typeof x==="object"){Object.values(x).forEach(y=>this.flat(y,out))}return out},
+ searchText(t){if(!this._st)this._st={};if(this._st[t[0]])return this._st[t[0]];
+  const parts=[t[3],t[4],t[5],t[6],t[0],GUIDE_ALIASES[t[0]]||""];
+  this.flat(t[7],parts);this.flat(GUIDE_EXPAND[t[0]]||[],parts);
+  if(t[0]==="names"){this.flat(GUIDE_NAMES_BOYS,parts);this.flat(GUIDE_NAMES_GIRLS,parts)}
+  if(t[0]==="names99")parts.push(GUIDE_99);
+  if(t[0]==="terms")this.flat(GUIDE_TERMS,parts);
+  if(t[0]==="dailyhadith")this.flat(GUIDE_DAILY,parts);
+  if(t[0]==="quiz")this.flat(GUIDE_QUIZ,parts);
+  const ids=GUIDE_REUSE[t[0]];
+  if(ids&&typeof Views!=="undefined"&&Views.kidsMoreTopics){const topics=Views.kidsMoreTopics();
+   ids.forEach(kid=>{const kt=topics.find(x=>x[0]===kid);if(kt)this.flat(kt[4],parts)})}
+  const text=this.norm(parts.join(" ").replace(/<[^>]*>/g," "));
+  const words=[...new Set(text.split(" ").filter(w=>w.length>1))];
+  return this._st[t[0]]={text,words}},
+ edit(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const cur=[i];let best=i;
+   for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));best=Math.min(best,cur[j])}
+   if(best>max)return max+1;prev=cur}
+  return prev[b.length]},
+ tokenScore(tok,st){if(st.words.includes(tok))return 4;if(st.text.includes(tok))return 3;
+  if(tok.length<3)return 0;
+  const max=tok.length>=7?2:1;
+  for(const w of st.words){if(Math.abs(w.length-tok.length)>max)continue;
+   if(w.startsWith(tok)||tok.startsWith(w))return 2;
+   if(this.edit(tok,w,max)<=max)return 1}
+  return 0},
+ matchScore(t,q){const toks=this.norm(q).split(" ").filter(Boolean);if(!toks.length)return 1;
+  const st=this.searchText(t);let score=0;
+  for(const tok of toks){const s=this.tokenScore(tok,st);if(!s)return 0;score+=s}
+  const title=this.norm(t[3]+" "+t[4]+" "+(GUIDE_ALIASES[t[0]]||""));
+  const tw=title.split(" ");
+  toks.forEach(tok=>{if(tw.includes(tok))score+=8;else if(title.includes(tok))score+=5;
+   else if(tok.length>=3&&tw.some(w=>Math.abs(w.length-tok.length)<=(tok.length>=7?2:1)&&this.edit(tok,w,tok.length>=7?2:1)<=(tok.length>=7?2:1)))score+=4});
+  return score},
+ suggestions(q){q=String(q||"").trim();if(!q)return[];
+  return GUIDE_TOPICS.map(t=>({t,s:this.matchScore(t,q)})).filter(x=>x.s>0)
+   .sort((a,b)=>b.s-a.s).slice(0,8).map(x=>x.t)},
+ setScript(k){S.script=k==="uthmani"?"uthmani":"indopak";save();render()},
+ scriptSetting(){const ur=this.ur(),cur=S.script==="uthmani"?"uthmani":"indopak";
+  const btn=(k,urL,enL)=>`<button type="button" class="guide-script-btn ${cur===k?"on":""}" aria-pressed="${cur===k}" onclick="Guide.setScript('${k}')">${ur?urL:enL}</button>`;
+  return `<div class="card guide-script-setting"><b>⚙️ ${ur?"رسم الخط کی ترتیب":"Script setting"}</b>
+  <p class="mut small">${ur?"ایک ہی ترتیب منتخب کریں — چھ کلمے اسی رسم الخط میں آئیں گے۔":"Choose one script — all six kalimas will appear in it."}</p>
+  <div class="guide-script-btns">${btn("indopak","انڈو پاک","Indo-Pak")}${btn("uthmani","عثمانی","Uthmani")}</div></div>`},
  home(){const ur=this.ur();let html="";
   GUIDE_GROUPS.forEach((g,gi)=>{const ts=GUIDE_TOPICS.filter(t=>t[1]===gi);if(!ts.length)return;
    html+=`<h3 class="guide-group" data-guide-group="${gi}">${ur?g[0]:g[1]} <span class="num" dir="ltr">(${ts.length})</span></h3>`+ts.map(t=>this.row(t)).join("")});
   return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button>
   <h2 class="grow">${ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book"}</h2></div>
+  ${this.scriptSetting()}
   <div class="card guide-hero"><img src="assets/art/${S.theme==="dark"?"banner-night":"banner-day"}.webp" alt="" onerror="this.src='assets/art/verse-bg-day.webp'">
   <div><b>${ur?"حنفی فقہ کے مطابق مکمل رہنمائی":"Complete guidance according to Hanafi fiqh"}</b>
   <p>${ur?"فتاویٰ کے حوالے: مفتی محمد تقی عثمانی، دارالعلوم کراچی اور دیوبندی حنفی مدارس کی معتبر کتب۔ ذاتی اور پیچیدہ مسائل میں مقامی مستند مفتی سے رجوع کریں۔":"Fatwa references: Mufti Muhammad Taqi Usmani, Darul Uloom Karachi and recognised Deobandi Hanafi madaris books. Consult a qualified local mufti for personal and complex cases."}</p>
   <span class="pill"><span class="num" dir="ltr">${GUIDE_TOPICS.length}</span> ${ur?"موضوعات":"topics"}</span></div></div>
-  <div class="searchwrap"><div class="search">${icon("search")}<input id="guideSearch" autocomplete="off" placeholder="${ur?"موضوع تلاش کریں… جیسے وضو، زکاۃ، حج":"Search topic… e.g. wudu, zakat, hajj"}" oninput="Guide.filter(this.value)"></div></div>
+  <div class="searchwrap"><div class="search">${icon("search")}<input id="guideSearch" autocomplete="off" placeholder="${ur?"موضوع تلاش کریں… جیسے کلمہ طیب، وضو، زکاۃ، حج":"Search topic… e.g. kalima tayyib, wudu, zakat, hajj"}" oninput="Guide.filter(this.value)" onfocus="Guide.filter(this.value)"><button type="button" class="micbtn" onclick="Views.voiceSearch('guideSearch','guideSuggest',this)" aria-label="${ur?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="guideSuggest" class="searchresults"></div></div>
   <div id="guideList">${html}<div class="card" id="guideNone" style="display:none;text-align:center"><p>${ur?"کوئی موضوع نہیں ملا":"No topic found"}</p></div></div></main>`},
- filter(q){q=String(q||"").trim().toLowerCase();let any=false;
-  document.querySelectorAll(".guide-row").forEach(r=>{const show=!q||r.dataset.guideSearch.includes(q);r.style.display=show?"":"none";if(show)any=true});
+ filter(q){q=String(q||"").trim();const ur=this.ur();let any=false;
+  const matched=q?new Set(this.suggestions(q).concat(GUIDE_TOPICS.filter(t=>this.matchScore(t,q)>0)).map(t=>t[0])):null;
+  document.querySelectorAll(".guide-row").forEach(r=>{const show=!q||matched.has(r.dataset.guideId);r.style.display=show?"":"none";if(show)any=true});
   document.querySelectorAll("[data-guide-group]").forEach(h=>{let n=h.nextElementSibling,show=false;while(n&&!n.hasAttribute("data-guide-group")&&n.id!=="guideNone"){if(n.classList.contains("guide-row")&&n.style.display!=="none")show=true;n=n.nextElementSibling}h.style.display=show?"":"none"});
-  const none=document.getElementById("guideNone");if(none)none.style.display=any?"none":""},
+  const none=document.getElementById("guideNone");if(none)none.style.display=any?"none":"";
+  const box=document.getElementById("guideSuggest");
+  if(box){const sug=q?this.suggestions(q):[];
+   box.innerHTML=sug.length?sug.map(t=>`<button type="button" class="searchitem" onclick="go('learn','guideTopic','${t[0]}')">${icon("search")}<span class="grow"><b>${ur?t[3]:t[4]}</b><span class="mut small">${ur?t[5]:t[6]}</span></span><span class="chev">›</span></button>`).join("")
+    :(q?`<div class="searchitem none">${ur?"کچھ نہیں ملا — ملتا جلتا لفظ لکھ کر دیکھیں":"Nothing found — try a similar word"}</div>`:"")}},
  item(it,i){const ur=this.ur();return `<details class="card guide-item" ${i===0?"open":""}><summary><span class="qnum duanum" style="--pc:100"><b class="num" dir="ltr">${i+1}</b></span><b class="grow">${ur?it[0]:it[1]}</b><span class="chev">›</span></summary>
   <p>${ur?it[2]:it[3]}</p></details>`},
  reuse(id){if(typeof Views==="undefined"||!Views.kidsMoreTopics)return"";
@@ -3569,10 +3627,9 @@ const Guide={
     if(id==="ghusl"&&!/غسل|Ghusl/i.test(it[0]))return;
     n++;let body="";
     if(it[1]&&typeof it[1]==="object"&&!Array.isArray(it[1])){
-      const first=S.script==="uthmani"?[it[1].u,ur?"عثمانی رسم الخط":"Uthmani script"]:[it[1].i,ur?"انڈو پاک رسم الخط":"Indo-Pak script"];
-      const second=S.script==="uthmani"?[it[1].i,ur?"انڈو پاک رسم الخط":"Indo-Pak script"]:[it[1].u,ur?"عثمانی رسم الخط":"Uthmani script"];
-      body=`<div class="guide-kalima"><span class="pill">${first[1]}</span><div class="quran" dir="rtl">${esc(first[0])}</div></div>
-      <div class="guide-kalima"><span class="pill">${second[1]}</span><div class="quran" dir="rtl">${esc(second[0])}</div></div>
+      const uth=S.script==="uthmani";
+      const lines=uth?it[1].u:it[1].i;
+      body=`<div class="guide-kalima"><div class="quran script-${uth?"uthmani":"indopak"}" dir="rtl">${(Array.isArray(lines)?lines:[lines]).map(x=>`<span class="guide-kline">${esc(x)}</span>`).join("")}</div></div>
       <p><b>${ur?"ترجمہ":"Meaning"}:</b> ${esc(it[1].m)}</p><p class="mut small">${ur?"ریکارڈنگ جلد آئے گی":"Recording coming soon"}</p>`;
     }else if(Array.isArray(it[1])){
       body=it[1].map(x=>`<div class="guide-sub"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join("");
@@ -3628,7 +3685,34 @@ const Guide={
   document.getElementById("gqOut").textContent=(ur?"اندازاً دن: ":"Estimated days: ")+days+" · "+(ur?"ہر دن فجر، ظہر، عصر، مغرب، عشا اور وتر کی قضا: ":"Each day Fajr, Zuhr, Asr, Maghrib, Isha and witr qaza: ")+(days*6)},
  fidyah(){const ur=this.ur(),count=this.num("gfF")+this.num("gfP"),total=count*this.num("gfA");
   document.getElementById("gfOut").textContent=(ur?"کل فدیے: ":"Total fidyahs: ")+count+" · Rs "+this.money(total)},
- topicPage(id){const t=this.topic(id);if(!t)return this.home();const ur=this.ur();
+ points(sec,dropFirst){const ur=this.ur();let lines=String(ur?sec[2]:sec[3]).split("\n").filter(x=>x.trim());
+  if(dropFirst&&lines.length&&/متن و معنی|Text and meaning/.test(lines[0]))lines=lines.slice(1);
+  return lines.map((ln,i)=>`<p class="guide-point">${ln.replace(/^\d+\)/,String(i+1)+")")}</p>`).join("")},
+ kalimasPage(t){const ur=this.ur(),uth=S.script==="uthmani";
+  const secs=GUIDE_EXPAND.kalimas||[];
+  let kids=[];
+  if(typeof Views!=="undefined"&&Views.kidsMoreTopics){const kt=Views.kidsMoreTopics().find(x=>x[0]==="kalimas");
+   if(kt)kids=kt[4].filter(it=>it[1]&&typeof it[1]==="object"&&!Array.isArray(it[1]))}
+  const intro=secs[0]?`<article class="card guide-item guide-open"><h3>${ur?secs[0][0]:secs[0][1]}</h3>${this.points(secs[0],false)}</article>`:"";
+  const cards=kids.map((it,i)=>{const sec=secs[i+1];
+   const lines=uth?it[1].u:it[1].i;
+   return `<article class="card guide-item guide-open guide-kalima-card" id="guideKalima${i+1}">
+   <h3><span class="qnum duanum" style="--pc:100"><b class="num" dir="ltr">${i+1}</b></span> ${esc(it[0])}</h3>
+   <div class="guide-kalima"><div class="quran script-${uth?"uthmani":"indopak"}" dir="rtl">${(Array.isArray(lines)?lines:[lines]).map(x=>`<span class="guide-kline">${esc(x)}</span>`).join("")}</div></div>
+   <p class="mut small">${ur?"ریکارڈنگ جلد آئے گی":"Recording coming soon"}</p>
+   <p><b>${ur?"ترجمہ":"Meaning"}:</b> ${esc(it[1].m)}</p>
+   ${sec?`<h4 class="guide-detail-head">${ur?"تفصیل":"Detail"}</h4>${this.points(sec,true)}`:""}
+   </article>`}).join("");
+  const rest=secs.slice(1+kids.length).map(sec=>`<article class="card guide-item guide-open"><h3>${ur?sec[0]:sec[1]}</h3>${this.points(sec,false)}</article>`).join("");
+  const learn=(t[7]||[]).map(it=>`<article class="card guide-item guide-open"><h3>${ur?it[0]:it[1]}</h3><p>${ur?it[2]:it[3]}</p></article>`).join("");
+  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
+  <h2 class="grow">${ur?t[3]:t[4]}</h2></div>
+  <div class="card guide-hero"><img src="assets/art/${t[2]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
+  <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p>
+  <span class="pill">${uth?(ur?"عثمانی رسم الخط":"Uthmani script"):(ur?"انڈو پاک رسم الخط":"Indo-Pak script")}</span></div></div>
+  ${intro}${cards}${rest}${learn}
+  <div class="card guide-ref"><b>${ur?"احتیاط":"Caution"}</b><p>${ur?"ذاتی، خاندانی، مالی یا پیچیدہ مسئلے میں اصل صورت حال کے ساتھ مقامی مستند مفتی سے رجوع کریں۔":"For personal, family, financial or complex cases consult a qualified local mufti with full facts."}</p></div></main>`},
+ topicPage(id){const t=this.topic(id);if(!t)return this.home();if(id==="kalimas")return this.kalimasPage(t);const ur=this.ur();
   const link=GUIDE_LINKS[id];
   const linkBtn=link?`<button class="btn guide-link" onclick="go('${link[0]}','${link[1]}'${link[2]!==undefined?","+JSON.stringify(link[2]):""})">${ur?"متعلقہ خانہ کھولیں":"Open related section"} ›</button>`:"";
   return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>

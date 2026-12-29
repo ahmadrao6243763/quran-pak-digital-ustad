@@ -471,7 +471,18 @@ searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push
  EVENTS.forEach((e,i)=>add(ur?e.ur:e.en,ur?"اسلامی واقعات":"Islamic Events",[e.ur,e.en,"اسلامی واقعات Islamic events calendar کیلنڈر"],()=>go("ibadaat","event",i)));
  if(typeof QARIS!=="undefined")QARIS.forEach((q,i)=>add(ur?q[1]:q[2],ur?"قاری":"Reciter",[q[1],q[2],"قاری "+q[1]],()=>{S.qari=i;save();go("read");toast(ur?q[1]:q[2])}));
  if(typeof GUIDE_TOPICS!=="undefined"){add(ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book",ur?"حنفی مسائل و رہنمائی":"Hanafi guidance",["اسلامی گائیڈنس بک","islamic guidance book","guide book","masail مسائل"],()=>go("learn","guide"));
-  GUIDE_TOPICS.forEach(gt=>add(ur?gt[3]:gt[4],ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book",[gt[3],gt[4],gt[5],gt[6],gt[0]],()=>go("learn","guideTopic",gt[0])))}
+  GUIDE_TOPICS.forEach(gt=>{const heads=[];
+   (gt[7]||[]).forEach(it=>heads.push(it[0],it[1]));
+   ((typeof GUIDE_EXPAND!=="undefined"&&GUIDE_EXPAND[gt[0]])||[]).forEach(it=>heads.push(it[0],it[1]));
+   add(ur?gt[3]:gt[4],ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book",
+    [gt[3],gt[4],gt[5],gt[6],gt[0],(typeof GUIDE_ALIASES!=="undefined"&&GUIDE_ALIASES[gt[0]])||"",heads.join(" ")],
+    ()=>go("learn","guideTopic",gt[0]))});
+  const kt=this.kidsMoreTopics().find(x=>x[0]==="kalimas");
+  if(kt)kt[4].filter(it=>it[1]&&typeof it[1]==="object"&&!Array.isArray(it[1])).forEach((it,i)=>{
+   add(it[0],ur?"اسلامی گائیڈنس بک — کلمے":"Islamic Guidance Book — Kalimas",
+    [it[0],"کلمہ kalma kalima "+(i+1),it[1].u.join(" "),it[1].i.join(" "),it[1].m,
+     ["tayyib tayab طیب","shahadat shahada شہادت","tamjeed tamjid تمجید","tauheed tawhid توحید","istighfar astaghfar استغفار","radd kufr رد کفر"][i]||""],
+    ()=>go("learn","guideTopic","kalimas"))})}
  return E},
 searchResults(raw){let q=this.normQ(raw);if(!q)return[];
  const m=q.match(/^(\d{1,3})\s+(\d{1,3})$/);
@@ -488,7 +499,8 @@ searchResults(raw){let q=this.normQ(raw);if(!q)return[];
    else if(k.startsWith(q))best=Math.max(best,80);
    else if(q.length>1&&k.includes(q))best=Math.max(best,60);
    else if(toks.length>1&&toks.every(tk=>k.includes(tk)))best=Math.max(best,50);
-   else if(toks.some(tk=>tk.length>2&&k.split(" ").some(w=>w.startsWith(tk))))best=Math.max(best,30)}
+   else if(toks.some(tk=>tk.length>2&&k.split(" ").some(w=>w.startsWith(tk))))best=Math.max(best,30);
+   else if(best<45&&typeof Guide!=="undefined"&&toks.every(tk=>tk.length>=3&&k.split(" ").some(w=>Math.abs(w.length-tk.length)<=(tk.length>=7?2:1)&&(w.startsWith(tk)||tk.startsWith(w)||Guide.edit(tk,w,tk.length>=7?2:1)<=(tk.length>=7?2:1)))))best=Math.max(best,45)}
   if(wantJuzz&&/^(پارہ|Juzz)/.test(e.title))best+=40;
   if(wantSurah&&/^(سورۃ|Surah)/.test(e.title))best+=40;
   if(wantQaida&&/\d/.test(q)&&/^(قاعدہ سبق|Qaida lesson)/.test(e.title))best+=60;
@@ -516,7 +528,9 @@ voiceSearch(inpId,resId,btn){const ur=S.lang==="ur";
   toast(ur?"بولیں… سن رہا ہوں":"Speak… listening");
   rec.onresult=e=>{if(btn)btn.classList.remove("listening");
    const txt=e.results[0][0].transcript.trim();const inp=document.getElementById(inpId);
-   if(inp){inp.value=txt;this.searchInput(inp,resId);
+   if(inp){inp.value=txt;
+    if(inpId==="guideSearch"&&typeof Guide!=="undefined"){Guide.filter(txt);return}
+    this.searchInput(inp,resId);
     if(inpId==="readSearch")this.filterSurahs(txt);
     if(inpId==="duaSearch")this.filterDuas(txt)}
    const res=this.searchResults(txt);
