@@ -1,4 +1,4 @@
-/* v204 Islamic Guidance Book — detailed numbered points with bracket references — adults. All fiqh according to Hanafi school.
+/* v206 Islamic Guidance Book — detailed numbered points with bracket references — adults. All fiqh according to Hanafi school.
    Fatwa references: Mufti Muhammad Taqi Usmani, Darul Uloom Karachi and
    recognised Deobandi Hanafi madaris books. Content written for this site;
    personal/complex cases must be asked from a qualified local mufti. */
@@ -3532,11 +3532,11 @@ const GUIDE_EXPAND_7={
 };
 const GUIDE_EXPAND=Object.assign({},GUIDE_EXPAND_1,GUIDE_EXPAND_2,GUIDE_EXPAND_3,GUIDE_EXPAND_4,GUIDE_EXPAND_5,GUIDE_EXPAND_6,GUIDE_EXPAND_7);
 const GUIDE_ALIASES={kalimas:"kalma kalima kalmay kalimas kalme کلمہ کلمے طیب tayyib tayab shahadat shahada تمجید tamjeed tamjid توحید tauheed tawhid استغفار istighfar astaghfar رد کفر radd kufr لا الہ الا اللہ la ilaha illallah ایمان مجمل مفصل iman mujmal mufassal",
-wudu:"wazu wudoo وضو",ghusl:"ghusal gusl غسل",salah:"namaz نماز",zakat:"zakaat zakah زکات زکاۃ",hajj:"haj حج",umrah:"umra عمرہ",
+wudu:"wazu wudoo وضو",ghusl:"ghusal gusl غسل",salah:"namaz نماز",zakat:"zakaat zakah zakat زکات زکاۃ زکوۃ زکاة صدقہ فطرانہ نصاب fitrana nisab",hajj:"haj حج",umrah:"umra عمرہ",
 fasting:"roza rozay روزہ رمضان ramadan ramzan",qurbani:"qurbani قربانی عقیقہ aqiqah",nikah:"shadi شادی نکاح",names:"naam نام معنی meaning",
 names99:"99 names اسماء حسنی",sahaba:"sahaba صحابہ",seerah:"seerat سیرت",prophets:"anbiya انبیا قصص",hadith:"hadees حدیث",
 dua:"duain دعا",adhkar:"azkar اذکار ذکر",inheritance:"wirasat وراثت میراث",women:"khawateen خواتین عورت",death:"janaza janazah جنازہ موت میت",
-travel:"safar سفر",sunnah:"sunnat سنت سنتیں",masail:"masla مسئلہ مسائل fatwa فتوی",info:"maloomat معلومات",terms:"istalah اصطلاح",
+travel:"safar سفر",sunnah:"sunnat سنت سنتیں",masail:"masla masail مسئلہ مسلہ مسائل فتویٰ fatwa فتوی حکم احکام",info:"maloomat معلومات",terms:"istalah اصطلاح",
 quiz:"quiz کوئز سوال",tazkiyah:"tazkia تزکیہ",ruqyah:"ruqya رقیہ دم",dreams:"khwab خواب",history:"tareekh تاریخ"};
 const Guide={
  ur(){return S.lang==="ur"},
@@ -3550,7 +3550,7 @@ const Guide={
   <span class="duacatimg"><img src="assets/art/${t[2]}.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span>
   <span class="grow" style="text-align:start"><b>${ur?t[3]:t[4]}</b><div class="mut small">${ur?t[5]:t[6]}</div></span>
   <span class="chev">›</span></button>`},
- norm(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ةه]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim()},
+ norm(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يىے]/g,"ی").replace(/ك/g,"ک").replace(/[ۃةهھ]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/[\u200c\u200d]/g,"").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim().replace(/(^| )(زکات|زکوہ|زکوت)(?= |$)/g,"$1زکاہ").replace(/(^| )مسلہ(?= |$)/g,"$1مسیلہ")},
  flat(x,out){if(x==null)return out;if(typeof x==="string"){out.push(x);return out}if(Array.isArray(x)){x.forEach(y=>this.flat(y,out));return out}if(typeof x==="object"){Object.values(x).forEach(y=>this.flat(y,out))}return out},
  searchText(t){if(!this._st)this._st={};if(this._st[t[0]])return this._st[t[0]];
   const parts=[t[3],t[4],t[5],t[6],t[0],GUIDE_ALIASES[t[0]]||""];
@@ -3578,29 +3578,86 @@ const Guide={
    if(w.startsWith(tok)||tok.startsWith(w))return 2;
    if(this.edit(tok,w,max)<=max)return 1}
   return 0},
- matchScore(t,q){const toks=this.norm(q).split(" ").filter(Boolean);if(!toks.length)return 1;
-  const st=this.searchText(t);let score=0;
-  for(const tok of toks){const s=this.tokenScore(tok,st);if(!s)return 0;score+=s}
+ matchScore(t,q){let toks=this.norm(q).split(" ").filter(Boolean);if(!toks.length)return 1;
+  const generic=new Set(["کی","کا","کو","میں","سی","پر","اور","ہی","بھی","مسایل","مسیلہ","باری","متعلق","کیسی","کیسا","کیا","ہو","ہیں","کریں","کرنا"]);
+  const main=toks.filter(tok=>!generic.has(tok));if(main.length)toks=main;
+  const st=this.searchText(t);let score=0,matched=0;
+  for(const tok of toks){const s=this.tokenScore(tok,st);if(s){matched++;score+=s}}
+  if(!matched)return 0;
+  if(matched<toks.length)score-= (toks.length-matched)*2;
   const title=this.norm(t[3]+" "+t[4]+" "+(GUIDE_ALIASES[t[0]]||""));
   const tw=title.split(" ");
+  if(tw.includes(toks[0]))score+=6;
   toks.forEach(tok=>{if(tw.includes(tok))score+=8;else if(title.includes(tok))score+=5;
    else if(tok.length>=3&&tw.some(w=>Math.abs(w.length-tok.length)<=(tok.length>=7?2:1)&&this.edit(tok,w,tok.length>=7?2:1)<=(tok.length>=7?2:1)))score+=4});
   return score},
  suggestions(q){q=String(q||"").trim();if(!q)return[];
   return GUIDE_TOPICS.map(t=>({t,s:this.matchScore(t,q)})).filter(x=>x.s>0)
    .sort((a,b)=>b.s-a.s).slice(0,8).map(x=>x.t)},
- setScript(k){S.script=k==="uthmani"?"uthmani":"indopak";save();render()},
- scriptSetting(){const ur=this.ur(),cur=S.script==="uthmani"?"uthmani":"indopak";
-  const btn=(k,urL,enL)=>`<button type="button" class="guide-script-btn ${cur===k?"on":""}" aria-pressed="${cur===k}" onclick="Guide.setScript('${k}')">${ur?urL:enL}</button>`;
-  return `<div class="card guide-script-setting"><b>⚙️ ${ur?"رسم الخط کی ترتیب":"Script setting"}</b>
+ fontPct(){return Math.min(160,Math.max(80,+S.guideFont||115))},
+ mainAttrs(){return `class="guide-main" style="--gf:${this.fontPct()/100}"`},
+ settingsBtn(){const ur=this.ur();return `<button type="button" class="btn ghost sm guide-settings-btn" onclick="Guide.settings()" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button>`},
+ readBtn(){const ur=this.ur();return `<button type="button" class="btn ghost sm guide-read-btn" id="guideReadBtn" onclick="Guide.toggleRead()" aria-label="${ur?"پڑھ کر سنائیں":"Read aloud"}">${this._reading?"⏹ "+(ur?"بند کریں":"Stop"):"🔊 "+(ur?"سنو":"Listen")}</button>`},
+ stopRead(){this._reading=false;this._readSeq=(this._readSeq||0)+1;try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  const b=document.getElementById("guideReadBtn");if(b)b.innerHTML="🔊 "+(this.ur()?"سنو":"Listen")},
+ cleanReadText(txt){const ur=this.ur();let t=String(txt||"");
+  t=t.replace(/[ﷺؓؒؑ]/g," ");
+  if(!ur){t=t.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g," ")}
+  else{
+   // Urdu mode: drop vocalised Arabic words (with harakat) so computer never speaks Arabic; plain Urdu words stay.
+   t=t.split(/\s+/).filter(w=>!/[\u064B-\u0652\u0670]/.test(w)).join(" ");
+   // Drop known Arabic phrases that may appear unvocalised inside Urdu text.
+   ["بسم اللہ الرحمن الرحیم","لا الہ الا اللہ","اللہ اکبر","الحمد للہ","سبحان اللہ","استغفر اللہ","ان شاء اللہ","ما شاء اللہ"].forEach(ph=>{t=t.split(ph).join(" ")});
+  }
+  return t.replace(/\s+/g," ").trim()},
+ pageReadText(){const main=document.querySelector(".guide-main");if(!main)return"";
+  const clone=main.cloneNode(true);
+  clone.querySelectorAll(".quran,.guide-kalima,.guide-99,script,style,button,input,select,textarea,img,.searchwrap,.guide-settings-btn,.guide-read-btn,.guide-opts,.guide-calc").forEach(el=>el.remove());
+  // Closed details: open them in clone so whole topic is read.
+  clone.querySelectorAll("details").forEach(d=>d.setAttribute("open",""));
+  return this.cleanReadText(clone.textContent||"")},
+ toggleRead(){if(this._reading){this.stopRead();return}
+  const ur=this.ur();
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){toast(ur?"اس موبائل میں آواز والا آپشن نہیں":"No voice option on this phone");return}
+  const text=this.pageReadText();
+  if(!text){toast(ur?"پڑھنے کے لیے کچھ نہیں ملا":"Nothing to read");return}
+  // Split into short chunks so long topics read fully on mobile.
+  const parts=text.match(/[^۔.!؟?\n]+[۔.!؟?]?/g)||[text];const chunks=[];let cur="";
+  parts.forEach(part=>{part=part.trim();if(!part)return;
+   if((cur+" "+part).length>180&&cur){chunks.push(cur);cur=part}else cur=cur?cur+" "+part:part;
+   while(cur.length>220){chunks.push(cur.slice(0,220));cur=cur.slice(220)}});
+  if(cur)chunks.push(cur);
+  speechSynthesis.cancel();
+  const seq=(this._readSeq=(this._readSeq||0)+1);this._reading=true;
+  const b=document.getElementById("guideReadBtn");if(b)b.innerHTML="⏹ "+(ur?"بند کریں":"Stop");
+  const lang=ur?"ur-PK":"en-US";
+  const pick=()=>{try{return speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(ur?"ur":"en"))}catch(e){return null}};
+  chunks.forEach((chunk,i)=>{const u=new SpeechSynthesisUtterance(chunk);u.lang=lang;u.rate=.92;const v=pick();if(v)u.voice=v;
+   if(i===chunks.length-1){u.onend=()=>{if(seq===this._readSeq)this.stopRead()};u.onerror=()=>{if(seq===this._readSeq)this.stopRead()}}
+   speechSynthesis.speak(u)})},
+ setScript(k){S.script=k==="uthmani"?"uthmani":"indopak";save();render();this.settings()},
+ setFont(v){S.guideFont=Math.min(160,Math.max(80,Math.round(+v)||115));save();
+  document.querySelectorAll(".guide-main").forEach(m=>m.style.setProperty("--gf",S.guideFont/100));
+  const lab=document.getElementById("guideFontPct");if(lab)lab.textContent=S.guideFont+"%";
+  const sl=document.getElementById("guideFontSlider");if(sl&&+sl.value!==S.guideFont)sl.value=S.guideFont},
+ settings(){const ur=this.ur();document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet readsettings">
+  <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
+  <div class="mut small">${ur?"رسم الخط":"Quran script"}</div>
+  ${scriptSheetHTML("Guide.setScript('KEY')")}
   <p class="mut small">${ur?"ایک ہی ترتیب منتخب کریں — چھ کلمے اسی رسم الخط میں آئیں گے۔":"Choose one script — all six kalimas will appear in it."}</p>
-  <div class="guide-script-btns">${btn("indopak","انڈو پاک","Indo-Pak")}${btn("uthmani","عثمانی","Uthmani")}</div></div>`},
+  <div class="mut small">${ur?"حروف کا سائز":"Font size"} <span class="num" id="guideFontPct" dir="ltr">${this.fontPct()}%</span></div>
+  <div class="row guide-font-row"><button type="button" class="btn ghost sm" onclick="Guide.setFont(Guide.fontPct()-10)" aria-label="${ur?"حروف چھوٹے کریں":"Smaller text"}">A−</button>
+  <input class="fontslider grow" id="guideFontSlider" type="range" min="80" max="160" step="5" value="${this.fontPct()}" dir="ltr" oninput="Guide.setFont(this.value)" aria-label="${ur?"حروف کا سائز":"Font size"}">
+  <button type="button" class="btn ghost sm" onclick="Guide.setFont(Guide.fontPct()+10)" aria-label="${ur?"حروف بڑے کریں":"Larger text"}">A+</button></div>
+  <div class="mut small">${ur?"پڑھ کر سنائیں":"Read aloud"}</div>
+  <p class="mut small">${ur?"آن کرنے پر کمپیوٹر اس صفحے کی اردو/انگریزی تحریر پڑھ کر سنائے گا۔ عربی کمپیوٹر آواز سے نہیں پڑھی جائے گی۔":"When on, the computer reads this page's Urdu/English text aloud. Arabic is never read by computer voice."}</p>
+  <button type="button" class="btn" onclick="closeSheet();Guide.toggleRead()">${this._reading?"⏹ "+(ur?"آواز بند کریں":"Stop voice"):"🔊 "+(ur?"سنو":"Listen")}</button>
+  <button class="btn ghost" onclick="closeSheet()">${ur?"بند کریں":"Close"}</button></div></div>`},
  home(){const ur=this.ur();let html="";
   GUIDE_GROUPS.forEach((g,gi)=>{const ts=GUIDE_TOPICS.filter(t=>t[1]===gi);if(!ts.length)return;
    html+=`<h3 class="guide-group" data-guide-group="${gi}">${ur?g[0]:g[1]} <span class="num" dir="ltr">(${ts.length})</span></h3>`+ts.map(t=>this.row(t)).join("")});
-  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button>
-  <h2 class="grow">${ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book"}</h2></div>
-  ${this.scriptSetting()}
+  return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn')">${icon("back")}</button>
+  <h2 class="grow">${ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book"}</h2>${this.readBtn()}${this.settingsBtn()}</div>
   <div class="card guide-hero"><img src="assets/art/${S.theme==="dark"?"banner-night":"banner-day"}.webp" alt="" onerror="this.src='assets/art/verse-bg-day.webp'">
   <div><b>${ur?"حنفی فقہ کے مطابق مکمل رہنمائی":"Complete guidance according to Hanafi fiqh"}</b>
   <p>${ur?"فتاویٰ کے حوالے: مفتی محمد تقی عثمانی، دارالعلوم کراچی اور دیوبندی حنفی مدارس کی معتبر کتب۔ ذاتی اور پیچیدہ مسائل میں مقامی مستند مفتی سے رجوع کریں۔":"Fatwa references: Mufti Muhammad Taqi Usmani, Darul Uloom Karachi and recognised Deobandi Hanafi madaris books. Consult a qualified local mufti for personal and complex cases."}</p>
@@ -3608,12 +3665,13 @@ const Guide={
   <div class="searchwrap"><div class="search">${icon("search")}<input id="guideSearch" autocomplete="off" placeholder="${ur?"موضوع تلاش کریں… جیسے کلمہ طیب، وضو، زکاۃ، حج":"Search topic… e.g. kalima tayyib, wudu, zakat, hajj"}" oninput="Guide.filter(this.value)" onfocus="Guide.filter(this.value)"><button type="button" class="micbtn" onclick="Views.voiceSearch('guideSearch','guideSuggest',this)" aria-label="${ur?"بول کر تلاش کریں":"Voice search"}">${icon("mic")}</button></div><div id="guideSuggest" class="searchresults"></div></div>
   <div id="guideList">${html}<div class="card" id="guideNone" style="display:none;text-align:center"><p>${ur?"کوئی موضوع نہیں ملا":"No topic found"}</p></div></div></main>`},
  filter(q){q=String(q||"").trim();const ur=this.ur();let any=false;
-  const matched=q?new Set(this.suggestions(q).concat(GUIDE_TOPICS.filter(t=>this.matchScore(t,q)>0)).map(t=>t[0])):null;
+  const scored=q?GUIDE_TOPICS.map(t=>({t,s:this.matchScore(t,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s):[];
+  const matched=q?new Set(scored.map(x=>x.t[0])):null;
   document.querySelectorAll(".guide-row").forEach(r=>{const show=!q||matched.has(r.dataset.guideId);r.style.display=show?"":"none";if(show)any=true});
   document.querySelectorAll("[data-guide-group]").forEach(h=>{let n=h.nextElementSibling,show=false;while(n&&!n.hasAttribute("data-guide-group")&&n.id!=="guideNone"){if(n.classList.contains("guide-row")&&n.style.display!=="none")show=true;n=n.nextElementSibling}h.style.display=show?"":"none"});
   const none=document.getElementById("guideNone");if(none)none.style.display=any?"none":"";
   const box=document.getElementById("guideSuggest");
-  if(box){const sug=q?this.suggestions(q):[];
+  if(box){const sug=scored.slice(0,8).map(x=>x.t);
    box.innerHTML=sug.length?sug.map(t=>`<button type="button" class="searchitem" onclick="go('learn','guideTopic','${t[0]}')">${icon("search")}<span class="grow"><b>${ur?t[3]:t[4]}</b><span class="mut small">${ur?t[5]:t[6]}</span></span><span class="chev">›</span></button>`).join("")
     :(q?`<div class="searchitem none">${ur?"کچھ نہیں ملا — ملتا جلتا لفظ لکھ کر دیکھیں":"Nothing found — try a similar word"}</div>`:"")}},
  item(it,i){const ur=this.ur();return `<details class="card guide-item" ${i===0?"open":""}><summary><span class="qnum duanum" style="--pc:100"><b class="num" dir="ltr">${i+1}</b></span><b class="grow">${ur?it[0]:it[1]}</b><span class="chev">›</span></summary>
@@ -3705,18 +3763,17 @@ const Guide={
    </article>`}).join("");
   const rest=secs.slice(1+kids.length).map(sec=>`<article class="card guide-item guide-open"><h3>${ur?sec[0]:sec[1]}</h3>${this.points(sec,false)}</article>`).join("");
   const learn=(t[7]||[]).map(it=>`<article class="card guide-item guide-open"><h3>${ur?it[0]:it[1]}</h3><p>${ur?it[2]:it[3]}</p></article>`).join("");
-  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
-  <h2 class="grow">${ur?t[3]:t[4]}</h2></div>
+  return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
+  <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
   <div class="card guide-hero"><img src="assets/art/${t[2]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
-  <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p>
-  <span class="pill">${uth?(ur?"عثمانی رسم الخط":"Uthmani script"):(ur?"انڈو پاک رسم الخط":"Indo-Pak script")}</span></div></div>
+  <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p></div></div>
   ${intro}${cards}${rest}${learn}
   <div class="card guide-ref"><b>${ur?"احتیاط":"Caution"}</b><p>${ur?"ذاتی، خاندانی، مالی یا پیچیدہ مسئلے میں اصل صورت حال کے ساتھ مقامی مستند مفتی سے رجوع کریں۔":"For personal, family, financial or complex cases consult a qualified local mufti with full facts."}</p></div></main>`},
  topicPage(id){const t=this.topic(id);if(!t)return this.home();if(id==="kalimas")return this.kalimasPage(t);const ur=this.ur();
   const link=GUIDE_LINKS[id];
   const linkBtn=link?`<button class="btn guide-link" onclick="go('${link[0]}','${link[1]}'${link[2]!==undefined?","+JSON.stringify(link[2]):""})">${ur?"متعلقہ خانہ کھولیں":"Open related section"} ›</button>`:"";
-  return `<main><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
-  <h2 class="grow">${ur?t[3]:t[4]}</h2></div>
+  return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
+  <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
   <div class="card guide-hero"><img src="assets/art/${t[2]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
   <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p>
   <span class="pill">${ur?"حنفی فقہ":"Hanafi fiqh"}</span></div></div>

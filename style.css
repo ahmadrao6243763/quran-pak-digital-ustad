@@ -3333,3 +3333,24 @@ body.dark .guide-group{color:var(--glow)}
 .guide-detail-head{margin:16px 0 4px;color:var(--teal)}
 body.dark .guide-detail-head{color:var(--glow)}
 .guide-point{line-height:2;margin:8px 2px 4px}
+
+/* v205 guide settings + larger writing */
+.guide-main{--gf:1.15}
+.guide-settings-btn{flex:0 0 auto}
+.guide-font-row{gap:8px;align-items:center;margin:6px 0 12px}
+.guide-main .guide-row b{font-size:calc(1.08rem*var(--gf));line-height:1.7}
+.guide-main .guide-row .mut{font-size:calc(.98rem*var(--gf));line-height:1.8}
+.guide-main .guide-hero b{font-size:calc(1.18rem*var(--gf))}
+.guide-main .guide-hero p{font-size:calc(1.02rem*var(--gf));line-height:2}
+.guide-main .guide-group{font-size:calc(1.15rem*var(--gf))}
+.guide-main .guide-item summary b,.guide-main .guide-open h3{font-size:calc(1.1rem*var(--gf));line-height:1.8}
+.guide-main .guide-item p,.guide-main .guide-point{font-size:calc(1.1rem*var(--gf));line-height:2.05}
+.guide-main .guide-item p small{font-size:.8em}
+.guide-main .guide-kalima .quran{font-size:calc(1.6rem*var(--gf));line-height:2.3}
+.guide-main .guide-name b{font-size:calc(1.1rem*var(--gf))}
+.guide-main .guide-name p{font-size:calc(1rem*var(--gf));line-height:1.9}
+.guide-main .guide-99{font-size:calc(1.55rem*var(--gf))}
+.guide-main .guide-big{font-size:calc(1.22rem*var(--gf))}
+.guide-main .guide-ref p{font-size:calc(1.02rem*var(--gf))}
+
+.guide-read-btn{flex:0 0 auto;font-weight:800}

@@ -430,7 +430,7 @@ resumeCards(){const ur=S.lang==="ur";let h="",h2="";
   S.notif={...(S.notif||{}),daily:!!d.on};S.reminder=d.time||"07:00";S.reminderDays=[...d.days];this._remDraft=null;save();
   toast(S.lang==="ur"?"یاد دہانی محفوظ ہو گئی":"Reminder saved");go("learn")},
 
-normQ(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ةه]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim()},
+normQ(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يىے]/g,"ی").replace(/ك/g,"ک").replace(/[ۃةهھ]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/[\u200c\u200d]/g,"").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim().replace(/(^| )(زکات|زکوہ|زکوت)(?= |$)/g,"$1زکاہ").replace(/(^| )مسلہ(?= |$)/g,"$1مسیلہ")},
 searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push({title,sub,keys,act});
  SURAHS.forEach(s=>{const bare=s[1].replace(/^(Al|An|Ar|As|Ash|At|Az|Adh|Ali)\s*-?\s*/i,"");
   add((ur?"سورۃ ":"Surah ")+s[1]+" · "+s[2],(ur?"سورت نمبر ":"Surah ")+s[0]+" · "+s[3]+" "+t("ayahs"),
@@ -505,7 +505,15 @@ searchResults(raw){let q=this.normQ(raw);if(!q)return[];
   if(wantSurah&&/^(سورۃ|Surah)/.test(e.title))best+=40;
   if(wantQaida&&/\d/.test(q)&&/^(قاعدہ سبق|Qaida lesson)/.test(e.title))best+=60;
   return{...e,score:best}}).filter(e=>e.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
- return ayahEntry?[ayahEntry,...scored]:scored},
+ // Guide Book topics by full-text fuzzy search, so زکاۃ/مسائل etc. always come up on home search too.
+ if(typeof Guide!=="undefined"&&Guide.suggestions){
+  const seen=new Set(scored.map(e=>e.title));
+  Guide.suggestions(raw).forEach((gt,i)=>{
+   const title=S.lang==="ur"?gt[3]:gt[4];
+   if(seen.has(title))return;seen.add(title);
+   scored.push({title,sub:S.lang==="ur"?"اسلامی گائیڈنس بک":"Islamic Guidance Book",keys:[],act:()=>go("learn","guideTopic",gt[0]),score:95-i})});
+  scored.sort((a,b)=>b.score-a.score)}
+ return ayahEntry?[ayahEntry,...scored.slice(0,8)]:scored.slice(0,8)},
 searchInput(inp,resId){const box=document.getElementById(resId);if(!box)return;
  const q=inp.value.trim();if(!q){box.innerHTML="";this._searchActs=[];return}
  const res=this.searchResults(q);this._searchActs=res.map(r=>r.act);
