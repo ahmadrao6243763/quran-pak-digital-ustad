@@ -3529,7 +3529,7 @@ const Guide={
   <div class="mut small">${ur?"حنفی مسائل، سیرت، تاریخ، خاندان اور روزمرہ رہنمائی":"Hanafi rulings, seerah, history, family and daily guidance"} · <span class="num" dir="ltr">${GUIDE_TOPICS.length}</span> ${ur?"موضوعات":"topics"}</div></span>
   <span class="chev">›</span></button>`},
  row(t){const ur=this.ur();return `<button class="card row duacat guide-row" data-guide-id="${t[0]}" onclick="go('learn','guideTopic','${t[0]}')">
-  <span class="duacatimg"><img src="assets/art/${t[2]}.webp" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span>
+  <span class="duacatimg"><img src="assets/art/${t[2]}${(t[2]==='duas'||t[2]==='mosque')?'.jpg':'.webp'}" alt="" loading="lazy" decoding="async" onerror="this.src='assets/art/card-duas.webp'"></span>
   <span class="grow" style="text-align:start"><b>${ur?t[3]:t[4]}</b><div class="mut small">${ur?t[5]:t[6]}</div></span>
   <span class="chev">›</span></button>`},
  norm(x){return String(x||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[يىے]/g,"ی").replace(/ك/g,"ک").replace(/[ۃةهھ]/g,"ہ").replace(/[أإآٱ]/g,"ا").replace(/اللہ/g,"الله").replace(/للہ/g,"لله").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/[\u200c\u200d]/g,"").replace(/['’`\-_.,:;!?()\[\]{}|/\\]/g," ").replace(/\s+/g," ").trim().replace(/(^| )(زکات|زکوہ|زکوت)(?= |$)/g,"$1زکاہ").replace(/(^| )مسلہ(?= |$)/g,"$1مسیلہ")},
@@ -3747,7 +3747,7 @@ const Guide={
   const learn=(t[7]||[]).map(it=>`<article class="card guide-item guide-open"><h3>${ur?it[0]:it[1]}</h3><p>${ur?it[2]:it[3]}</p></article>`).join("");
   return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
   <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
-  <div class="card guide-hero"><img src="assets/art/${t[2]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
+  <div class="card guide-hero"><img src="assets/art/${t[2]}${(t[2]==='duas'||t[2]==='mosque')?'.jpg':'.webp'}" alt="" onerror="this.src='assets/art/card-duas.webp'">
   <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p></div></div>
   ${intro}${cards}${rest}${learn}
   <div class="card guide-ref"><b>${ur?"احتیاط":"Caution"}</b><p>${ur?"ذاتی، خاندانی، مالی یا پیچیدہ مسئلے میں اصل صورت حال کے ساتھ مقامی مستند مفتی سے رجوع کریں۔":"For personal, family, financial or complex cases consult a qualified local mufti with full facts."}</p></div></main>`},
@@ -3756,7 +3756,7 @@ const Guide={
   const linkBtn=link?`<button class="btn guide-link" onclick="go('${link[0]}','${link[1]}'${link[2]!==undefined?","+JSON.stringify(link[2]):""})">${ur?"متعلقہ خانہ کھولیں":"Open related section"} ›</button>`:"";
   return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
   <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
-  <div class="card guide-hero"><img src="assets/art/${t[2]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
+  <div class="card guide-hero"><img src="assets/art/${t[2]}${(t[2]==='duas'||t[2]==='mosque')?'.jpg':'.webp'}" alt="" onerror="this.src='assets/art/card-duas.webp'">
   <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p>
   <span class="pill">${ur?"حنفی فقہ":"Hanafi fiqh"}</span></div></div>
   ${this.reuse(id)}

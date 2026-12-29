@@ -156,7 +156,7 @@ function artTile(kind){
 }
 
 /* ===== v13 original premium photographic artwork (reference board) ===== */
-function artImg(name){const fb=encodeURIComponent(`<svg viewBox="0 0 180 118" class="artimg" aria-hidden="true"><rect width="180" height="118" fill="#0A3D52"/><path d="M72 8a46 46 0 1 0 30 72A54 54 0 0 1 72 8z" fill="#D4A94E"/><path d="M0 118V96h22V78l8-12 8 12v18h24V84c0-16 12-22 20-34 8 12 20 18 20 34v12h24V78l8-12 8 12v18h22v22z" fill="#041A2A"/><circle cx="150" cy="26" r="5" fill="#FFE3A3"/></svg>`);return `<img class="artimg" src="assets/art/${name}.webp" alt="" loading="eager" decoding="async" onerror="this.outerHTML=decodeURIComponent('${fb}')">`}
+function artImg(name){const fb=encodeURIComponent(`<svg viewBox="0 0 180 118" class="artimg" aria-hidden="true"><rect width="180" height="118" fill="#0A3D52"/><path d="M72 8a46 46 0 1 0 30 72A54 54 0 0 1 72 8z" fill="#D4A94E"/><path d="M0 118V96h22V78l8-12 8 12v18h24V84c0-16 12-22 20-34 8 12 20 18 20 34v12h24V78l8-12 8 12v18h22v22z" fill="#041A2A"/><circle cx="150" cy="26" r="5" fill="#FFE3A3"/></svg>`);return `<img class="artimg" src="assets/art/${name}${(name==='duas'||name==='mosque')?'.jpg':'.webp'}" alt="" loading="eager" decoding="async" onerror="this.outerHTML=decodeURIComponent('${fb}')">`}
 function heroArt(){return artImg("hero")}
 function bookOpen(){return artImg("qaida-book")}
 function bookClosed(){return artImg("quran-book")}
@@ -175,7 +175,7 @@ function heroArt(){return `<img class="artimg hero-night-img" src="assets/art/ba
    buttons (qaida/quran tiles, ibadaat tiles, home/book/play/mic/listen/
    calendar icons). Already-cut icon files in that zip (25-29) are NOT
    used. Pictures are never cropped: CSS object-fit:contain. */
-function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mosque",qibla:"kaaba",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return `<img class="artimg btnimg" src="assets/art/${m[name]||name}.webp${name==="quran"?"?v=155":""}" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
+function btnImg(name){const m={qaida:"qaida-book",quran:"quran-book",prayer:"mosque",qibla:"kaaba",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return `<img class="artimg btnimg" src="assets/art/${m[name]||name}${((m[name]||name)==='duas'||(m[name]||name)==='mosque')?'.jpg':'.webp'}${name==="quran"?"?v=155":""}" alt="" loading="eager" decoding="async" onerror="this.remove()">`}
 function bookOpen(){return btnImg("qaida")}
 function bookClosed(){return btnImg("quran")}
 function artTile(kind){const m={prayer:"prayer",qibla:"qibla",tasbih:"tasbih",duas:"duas",calendar:"calendar"};return m[kind]?btnImg(m[kind]):artImg("teacher")}
