@@ -3320,3 +3320,5 @@ body.dark .guide-group{color:var(--glow)}
 .guide-ref{border-color:var(--gold)}
 .guide-ref p{line-height:2}
 @media(max-width:480px){.guide-grid{grid-template-columns:1fr 1fr}.guide-hero>img{height:120px}}
+.guide-item p{white-space:pre-line}
+.guide-item p small{font-size:.72em;opacity:.75;font-weight:600}
