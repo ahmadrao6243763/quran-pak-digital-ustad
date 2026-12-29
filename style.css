@@ -3358,3 +3358,10 @@ body.dark .guide-detail-head{color:var(--glow)}
 .guide-case-head{display:block;color:var(--teal);font-size:1.08em;margin:14px 0 2px;line-height:1.8}
 body.dark .guide-case-head{color:var(--glow)}
 .guide-case-ruling-head{background:color-mix(in srgb,var(--teal) 12%,transparent);border:1.5px solid var(--teal);border-radius:12px;padding:6px 10px}
+
+/* v211 guide topic header: whole picture, big title/subtitle */
+.guide-topic-hero>img{width:100%;height:auto;max-height:340px;object-fit:contain;background:#062a33}
+.guide-main .guide-topic-hero>div{padding:18px 18px 20px}
+.guide-main .guide-topic-hero b{font-size:calc(1.55rem*var(--gf));line-height:1.7;display:block}
+.guide-main .guide-topic-hero p{font-size:calc(1.22rem*var(--gf));line-height:2.05;margin:8px 0 12px}
+@media(max-width:480px){.guide-topic-hero>img{max-height:320px}}

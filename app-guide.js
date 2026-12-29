@@ -3747,7 +3747,7 @@ const Guide={
   const learn=(t[7]||[]).map(it=>`<article class="card guide-item guide-open"><h3>${ur?it[0]:it[1]}</h3><p>${ur?it[2]:it[3]}</p></article>`).join("");
   return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
   <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
-  <div class="card guide-hero"><img src="assets/art/guide-${t[0]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
+  <div class="card guide-hero guide-topic-hero"><img src="assets/art/guide-${t[0]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
   <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p></div></div>
   ${intro}${cards}${rest}${learn}
   <div class="card guide-ref"><b>${ur?"احتیاط":"Caution"}</b><p>${ur?"ذاتی، خاندانی، مالی یا پیچیدہ مسئلے میں اصل صورت حال کے ساتھ مقامی مستند مفتی سے رجوع کریں۔":"For personal, family, financial or complex cases consult a qualified local mufti with full facts."}</p></div></main>`},
@@ -3756,7 +3756,7 @@ const Guide={
   const linkBtn=link?`<button class="btn guide-link" onclick="go('${link[0]}','${link[1]}'${link[2]!==undefined?","+JSON.stringify(link[2]):""})">${ur?"متعلقہ خانہ کھولیں":"Open related section"} ›</button>`:"";
   return `<main ${this.mainAttrs()}><div class="row"><button class="btn ghost sm" onclick="go('learn','guide')">${icon("back")}</button>
   <h2 class="grow">${ur?t[3]:t[4]}</h2>${this.readBtn()}${this.settingsBtn()}</div>
-  <div class="card guide-hero"><img src="assets/art/guide-${t[0]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
+  <div class="card guide-hero guide-topic-hero"><img src="assets/art/guide-${t[0]}.webp" alt="" onerror="this.src='assets/art/card-duas.webp'">
   <div><b>${ur?t[3]:t[4]}</b><p>${ur?t[5]:t[6]}</p>
   <span class="pill">${ur?"حنفی فقہ":"Hanafi fiqh"}</span></div></div>
   ${this.reuse(id)}
