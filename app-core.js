@@ -121,7 +121,7 @@ let navBack=[],navFwd=[];
 function routeKey(r){return r.tab+"|"+r.view+"|"+JSON.stringify(r.arg===undefined?null:r.arg)}
 function applyAudience(tab,view){/* KIDS MIC LOCK: audience follows the section, so Qaida opened from Children's World keeps the soft kids check; adults home/other tabs restore the adults check. Settings keeps the audience. */
  if(String(view).startsWith("kids"))S.audience="kids";
- else if(tab!=="settings"&&(view==="home"||["read","ibadaat","progress"].includes(tab)))S.audience="adults"}
+ else if(tab!=="settings"&&(view==="home"||view==="guide"||view==="guideTopic"||["read","ibadaat","progress"].includes(tab)))S.audience="adults"}
 function setRoute(tab,view,arg,scroll){applyAudience(tab,view);save();route={tab,view,arg};render();window.scrollTo(0,scroll||0)}
 function go(tab,view="home",arg=null){
  if(routeKey({tab,view,arg})!==routeKey(route)){navBack.push({...route,scroll:window.scrollY||0});if(navBack.length>80)navBack.shift();navFwd=[]}

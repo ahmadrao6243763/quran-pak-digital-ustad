@@ -78,6 +78,8 @@ dispatch(){const{tab,view,arg}=route;
   if(view==="event")return this.eventDetail(arg);
  if(view==="streak")return this.streakScreen(arg||0);
  if(view==="reminder")return this.reminderScreen();
+ if(view==="guide")return Guide.home();
+ if(view==="guideTopic")return Guide.topicPage(arg);
  if(view==="kids")return this.kidsHome();
  if(view==="kidsQuran")return Practice.kidsQuran();
  if(view==="kidsAyah")return Practice.kidsAyah(arg);
@@ -112,7 +114,8 @@ home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"s
  <div class="tiles home-banners"><button class="tile home-banner qaida-banner" onclick="go('learn','qaida')" aria-label="${S.lang==="ur"?"نورانی قاعدہ":"Noorani Qaida"}"><img src="assets/art/home-qaida-button.png?v=161" alt="" loading="eager" decoding="async"><span class="home-banner-name">${S.lang==="ur"?"نورانی قاعدہ":"Noorani Qaida"}</span></button>
  <button class="tile home-banner quran-banner" onclick="go('learn','quran')" aria-label="${S.lang==="ur"?"قرآن پاک":"Quran Pak"}"><img src="assets/art/home-quran-button.png?v=161" alt="" loading="eager" decoding="async"><span class="home-banner-name">${S.lang==="ur"?"قرآن پاک":"Quran Pak"}</span></button></div>
  ${this.homeCards()}
- <button class="btn gold big installBtn" onclick="installApp()">${icon("download")}${S.lang==="ur"?"موبائل پر ایپ لگائیں":"Install app on mobile"}</button></main>`},
+ <button class="btn gold big installBtn" onclick="installApp()">${icon("download")}${S.lang==="ur"?"موبائل پر ایپ لگائیں":"Install app on mobile"}</button>
+ ${typeof Guide!=="undefined"?Guide.strip():""}</main>`},
 homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
  const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const k=dayKey(d);const pc=dayPct(k);const done=pc>=100;const today=d.toDateString()===now.toDateString();
   return `<span class="streakday ${done?"active done":""} ${today?"today":""}" title="${pc}%"><i style="--p:${pc}"><b>${done?"✦":today?"●":"·"}</b></i><em>${ur?["پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ","اتوار"][i]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</em></span>`}).join("");const todayPc=dayPct(dayKey(now));
@@ -467,6 +470,8 @@ searchIndex(){const ur=S.lang==="ur",E=[];const add=(title,sub,keys,act)=>E.push
  ADHKAR.forEach((d,i)=>add(d,ur?"تسبیح":"Tasbih",[d,"تسبیح ذکر"],()=>go("ibadaat","tasbih",i)));
  EVENTS.forEach((e,i)=>add(ur?e.ur:e.en,ur?"اسلامی واقعات":"Islamic Events",[e.ur,e.en,"اسلامی واقعات Islamic events calendar کیلنڈر"],()=>go("ibadaat","event",i)));
  if(typeof QARIS!=="undefined")QARIS.forEach((q,i)=>add(ur?q[1]:q[2],ur?"قاری":"Reciter",[q[1],q[2],"قاری "+q[1]],()=>{S.qari=i;save();go("read");toast(ur?q[1]:q[2])}));
+ if(typeof GUIDE_TOPICS!=="undefined"){add(ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book",ur?"حنفی مسائل و رہنمائی":"Hanafi guidance",["اسلامی گائیڈنس بک","islamic guidance book","guide book","masail مسائل"],()=>go("learn","guide"));
+  GUIDE_TOPICS.forEach(gt=>add(ur?gt[3]:gt[4],ur?"اسلامی گائیڈنس بک":"Islamic Guidance Book",[gt[3],gt[4],gt[5],gt[6],gt[0]],()=>go("learn","guideTopic",gt[0])))}
  return E},
 searchResults(raw){let q=this.normQ(raw);if(!q)return[];
  const m=q.match(/^(\d{1,3})\s+(\d{1,3})$/);

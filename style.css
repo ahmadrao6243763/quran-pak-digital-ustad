@@ -3281,3 +3281,42 @@ main.kw-practice .kids-gift,main.kw-practice .kw-nextbtn{font-size:1.18rem;paddi
 .kw-klabel{text-align:center!important;color:#b3541e!important;font-weight:900;font-size:1.05rem!important}
 .kw-kline{display:block}
 .kw-kalima{margin:0!important}
+
+/* v202 Islamic Guidance Book (adults) */
+.guide-strip{width:100%;text-align:start;color:var(--ink);cursor:pointer;font:inherit}
+.guide-strip b{font-size:1.12rem}
+.guide-strip-img{width:64px;height:64px;flex:0 0 64px}
+.guide-hero{padding:0;overflow:hidden}
+.guide-hero>img{width:100%;height:150px;object-fit:cover;display:block}
+.guide-hero>div{padding:14px}
+.guide-hero b{font-size:1.15rem}
+.guide-hero p{margin:6px 0 10px;line-height:1.9}
+.guide-group{margin:20px 4px 4px;color:var(--teal)}
+body.dark .guide-group{color:var(--glow)}
+.guide-row{width:100%;text-align:start;color:var(--ink);cursor:pointer;font:inherit}
+.guide-item summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.guide-item summary::-webkit-details-marker{display:none}
+.guide-item[open] summary .chev{transform:rotate(90deg)}
+.guide-item p{line-height:2;margin:10px 2px 4px}
+.guide-sub{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.guide-kalima{border:1.5px solid var(--line);border-radius:16px;padding:10px;margin-top:10px;text-align:center}
+.guide-kalima .quran{font-size:1.45rem;line-height:2.3;margin-top:8px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.guide-name{margin:0;text-align:center}
+.guide-name b{display:block;font-size:1.08rem}
+.guide-name p{margin:6px 0 0;line-height:1.8}
+.guide-99{font-size:1.5rem;line-height:2}
+.guide-big{font-size:1.2rem;font-weight:700;line-height:2}
+.guide-daily{text-align:center}
+.guide-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.guide-opt{white-space:normal}
+.guide-right{background:linear-gradient(135deg,#0B7A4B,#19B87A)!important;color:#fff!important;border-color:var(--gold)!important}
+.guide-wrong{background:linear-gradient(135deg,#B3261E,#D64545)!important;color:#fff!important}
+.guide-feedback{font-weight:700}
+.guide-calc label{display:block;margin:10px 0;font-weight:700}
+.guide-calc input{margin-top:6px}
+.guide-calc .btn{width:100%;margin-top:8px}
+.guide-link{width:100%}
+.guide-ref{border-color:var(--gold)}
+.guide-ref p{line-height:2}
+@media(max-width:480px){.guide-grid{grid-template-columns:1fr 1fr}.guide-hero>img{height:120px}}
