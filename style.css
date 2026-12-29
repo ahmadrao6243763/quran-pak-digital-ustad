@@ -3354,3 +3354,7 @@ body.dark .guide-detail-head{color:var(--glow)}
 .guide-main .guide-ref p{font-size:calc(1.02rem*var(--gf))}
 
 .guide-read-btn{flex:0 0 auto;font-weight:800}
+
+.guide-case-head{display:block;color:var(--teal);font-size:1.08em;margin:14px 0 2px;line-height:1.8}
+body.dark .guide-case-head{color:var(--glow)}
+.guide-case-ruling-head{background:color-mix(in srgb,var(--teal) 12%,transparent);border:1.5px solid var(--teal);border-radius:12px;padding:6px 10px}
