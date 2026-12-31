@@ -1,4 +1,5 @@
-/* v217 — Ali old teacher/student/admin system merged: sanad, CNIC, verification card, Wifaq, bio, photo approval, receipt, reports, docs-delete, admin 7 sections. Signup order unchanged.
+/* v218 — استاد فہرست: لمبے لیٹے کارڈ، صرف تصویر+نام+«دیکھیں»؛ دیکھیں پر مکمل پروفائل (نمونہ تصویر جیسی، دن/رات)۔ صرف تصدیق شدہ + آن لائن (مدت باقی) استاد۔
+   v217 — Ali old teacher/student/admin system merged: sanad, CNIC, verification card, Wifaq, bio, photo approval, receipt, reports, docs-delete, admin 7 sections. Signup order unchanged.
    v216 — منتظم پینل: اکاؤنٹ کھلتے ہی is_admin تازہ چیک، غلطی چھپی نہیں رہتی، «منتظم چیک کریں» بٹن۔
    v215 — سائن اپ پہلے (صرف ای میل+پاس ورڈ)، تصدیق کے بعد پروفائل: اوپر پڑھنے والا / پڑھانے والا، الگ الگ خانے۔
    v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
@@ -10,7 +11,7 @@
 const Profiles={
 REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,needsProfile:false,authEmail:"",setupRole:"student",
 D:{teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,filter:"all",loadedFor:"",profileErr:""},_refreshing:false,_lastCheck:0,
+   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,filter:"all",openId:null,loadedFor:"",profileErr:""},_refreshing:false,_lastCheck:0,
 ur(){return S.lang==="ur"},
 L(ur,en){return this.ur()?ur:en},
 status(s){const m={
@@ -124,7 +125,7 @@ async restore(){if(!SB)return;try{
 async logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
  this.needsProfile=false;this.authEmail="";
  this.D={teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,loadedFor:"",profileErr:""};
+   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,filter:"all",openId:null,loadedFor:"",profileErr:""};
  Verify.logout()},
 
 /* ---------- ڈیٹا لوڈ ---------- */
@@ -159,46 +160,78 @@ after(view){
 /* ---------- استاد فہرست (طالب علم دیکھتا ہے) ---------- */
 blurPhone(){return `<span class="blurphone" dir="ltr">03•• •••••••</span>
  <span class="mut small">${this.L("نمبر درخواست قبول ہونے پر نظر آئے گا","Number shown after request is accepted")}</span>`},
-teacherCard(x){
+teacherPhoto(x){
  const fem=x.gender==="female";
- return `<div class="card teacher"><div class="thead">
- <span class="tphoto"><span class="avatar">${x.photo_url?`<img src="${esc(x.photo_url)}" alt="">`:fem?femaleAvatar():artImg("teacher")}</span>
- <span class="tick" title="${this.L("تصدیق شدہ","Verified")}">${icon("check")}</span></span>
- <div class="grow"><h3>${esc(x.name)} <span class="vtick" aria-label="verified">✔</span></h3>
- <div class="mut">${esc(x.education||(fem?"عالمہ، حافظہ":"حافظِ قرآن"))}${x.wifaq_registered?" · "+this.L("وفاق رجسٹرڈ ✅","Wifaq registered ✅"):""}</div>${x.bio?`<div class="mut small">${esc(x.bio)}</div>`:""}
- <span class="pill">${this.L(fem?"تصدیق شدہ استانی":"تصدیق شدہ استاد","Verified teacher")}</span></div></div>
- <div class="tstats">
-  <div><b>${esc(x.experience||"—")}</b><span class="mut small">${this.L("تجربہ","Experience")}</span></div>
-  <div><b>${esc(x.city||"—")}</b><span class="mut small">${this.L("شہر","City")}</span></div>
-  <div><b>${esc(x.country||"Pakistan")}</b><span class="mut small">${this.L("ملک","Country")}</span></div></div>
- <div class="trow">${icon("read")}<span class="grow">${esc(x.subjects||"نورانی قاعدہ، ناظرہ قرآن")}</span></div>
- <div class="trow">${icon("clock")}<span class="grow">${esc(x.class_time||this.L("کلاس کا وقت استاد طے کرے گا","Class time set by teacher"))} · ${this.L("ویڈیو کلاس 30 منٹ، اسی ویب سائٹ پر","30-min video class on this site")}</span></div>
- <div class="trow"><span class="grow">${this.blurPhone()}</span></div>
- <div class="chips"><button class="btn big" style="flex:1" onclick="Profiles.request(${+x.id})">${this.L("ریکویسٹ بھیجیں","Send request")}</button>
- <button class="chip" onclick="Profiles.report(${+x.id})">${this.L("رپورٹ","Report")}</button></div></div>`},
+ return `<span class="tphoto2"><span class="avatar">${x.photo_url?`<img src="${esc(x.photo_url)}" alt="">`:fem?femaleAvatar():artImg("teacher")}</span>
+ <span class="tick" title="${this.L("تصدیق شدہ","Verified")}">${icon("check")}</span></span>`},
+/* فہرست کا کارڈ: لمبا لیٹا ہوا، صرف تصویر + نام + چھوٹا «دیکھیں» بٹن */
+teacherCard(x){
+ return `<div class="tlist-card">${this.teacherPhoto(x)}
+ <b class="tlist-name">${esc(x.name)}</b>
+ <button class="tlist-view" onclick="Profiles.viewTeacher(${+x.id})">${this.L("دیکھیں","View")}</button></div>`},
+viewTeacher(id){this.D.openId=+id;render();window.scrollTo(0,0)},
+closeTeacher(){this.D.openId=null;render();window.scrollTo(0,0)},
+videoInfo(id){
+ const ok=(this.D.myReq||[]).some(r=>+r.teacher_id===+id&&r.status==="accepted");
+ if(ok){go("settings","myRequests");return}
+ toast(this.L("ویڈیو کلاس درخواست قبول ہونے کے بعد اسی ویب سائٹ پر کھلے گی۔","Video class opens on this site after your request is accepted."))},
+/* مکمل پروفائل — نمونہ تصویر جیسی، دن اور رات دونوں میں */
+teacherProfileHTML(x){
+ const fem=x.gender==="female";
+ const exp=String(x.experience||"").trim();
+ const expTxt=!exp?"—":(/^\d+$/.test(exp)?exp+" "+this.L("سال","years"):exp);
+ const place=[x.city,x.country||"Pakistan"].filter(Boolean).join(this.ur()?"، ":", ");
+ const subs=String(x.subjects||"").split(/[,،\/]/).map(v=>v.trim()).filter(Boolean);
+ const box=(label,val)=>`<div class="tprof-box"><span>${label}</span><b>${esc(val||"—")}</b></div>`;
+ return `<main class="tprof-page">
+ <div class="row"><button class="btn ghost sm" onclick="Profiles.closeTeacher()">${icon("back")}</button>
+ <h2 class="grow tprof-title">${this.L("استاد تلاش کریں","Find a Teacher")}</h2><span style="width:44px"></span></div>
+ <div class="tprof-card">
+  <div class="tprof-photo">${this.teacherPhoto(x)}</div>
+  <h3 class="tprof-name">${esc(x.name)}</h3>
+  <div class="tprof-badge">${x.wifaq_registered
+    ?this.L("وفاق المدارس رجسٹرڈ، تصدیق شدہ","Wifaq registered, verified")
+    :this.L(fem?"تصدیق شدہ استانی":"تصدیق شدہ استاد","Verified teacher")}</div>
+  <div class="tprof-grid">
+   ${box(this.L("تعلیم","Education"),x.education||(fem?"عالمہ، حافظہ":"حافظِ قرآن"))}
+   ${box(this.L("تجربہ","Experience"),expTxt)}
+   ${box(this.L("کلاس کا وقت","Class time"),x.class_time||this.L("استاد طے کرے گا","Set by teacher"))}
+   ${box(this.L("شہر، ملک","City, country"),place)}
+  </div>
+  ${subs.length?`<div class="tprof-subs"><span class="tprof-subs-label">${this.L("مضامین:","Subjects:")}</span>
+   <div class="tprof-chips">${subs.map(v=>`<span>${esc(v)}</span>`).join("")}</div></div>`:""}
+  ${x.bio?`<p class="tprof-bio">${esc(x.bio)}</p>`:""}
+  <div class="tprof-phone">${this.L("موبائل نمبر چھپا ہوا ہے، قبول ہونے کے بعد نظر آئے گا","Mobile number is hidden — shown after acceptance")}</div>
+ </div>
+ <div class="tprof-actions">
+  <button class="tprof-req" onclick="Profiles.request(${+x.id})">${this.L("ریکویسٹ بھیجیں","Send request")}</button>
+  <button class="tprof-video" onclick="Profiles.videoInfo(${+x.id})">${this.L("ویڈیو کلاس","Video class")}</button>
+ </div>
+ <button class="tprof-report" onclick="Profiles.report(${+x.id})">${this.L("رپورٹ","Report")}</button>
+ </main>`},
 listHTML(){
- const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
- <h2 class="grow" style="text-align:center">${this.L("تصدیق شدہ استاد","Verified Teachers")}</h2></div>
- ${S.child?`<p class="mut small">${esc(S.child.name)} · <span class="num">${Verify.age(S.child.dob)}</span> ${this.L("سال","years")} — ${this.L("10 سال سے کم بچے کے لیے تمام استاد؛ 10 سال یا بڑے لڑکے کے لیے مرد استاد، لڑکی کے لیے استانی۔","Under 10: all teachers; 10+ boy: male, girl: lady teacher.")}</p>`:""}
- <div class="chips"><button class="chip" onclick="go('settings','myRequests')">${this.L("میری درخواستیں","My requests")}</button>
+ /* «دیکھیں» دبایا ہو تو مکمل پروفائل، ورنہ صرف لمبے کارڈوں کی فہرست */
+ if(this.D.openId&&this.D.teachers){
+  const open=this.D.teachers.find(x=>+x.id===+this.D.openId);
+  if(open)return this.teacherProfileHTML(open);
+  this.D.openId=null}
+ const head=`<main class="tlist-page"><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
+ <h2 class="grow tprof-title">${this.L("استاد تلاش کریں","Find a Teacher")}</h2><span style="width:44px"></span></div>
+ ${S.child?`<p class="mut small" style="text-align:center">${esc(S.child.name)} · <span class="num">${Verify.age(S.child.dob)}</span> ${this.L("سال","years")} — ${this.L("10 سال سے کم بچے کے لیے تمام استاد؛ 10 سال یا بڑے لڑکے کے لیے مرد استاد، لڑکی کے لیے استانی۔","Under 10: all teachers; 10+ boy: male, girl: lady teacher.")}</p>`:""}
+ <div class="chips" style="justify-content:center"><button class="chip" onclick="go('settings','myRequests')">${this.L("میری درخواستیں","My requests")}</button>
  ${S.user&&S.user.role==="teacher"?`<button class="chip" onclick="go('settings','teacherDash')">${this.L("استاد ڈیش بورڈ","Teacher dashboard")}</button>`:""}
  ${S.user&&S.user.isAdmin?`<button class="chip" onclick="go('settings','admin')">${this.L("منتظم","Admin")}</button>`:""}</div>`;
- if(!SB||this.D.teachers===null&&!this.D.loadErr){
-  const local=Verify.teachers();
-  return head+(SB?`<div class="card">${this.L("استاد لوڈ ہو رہے ہیں…","Loading teachers…")}</div>`:"")
-   +(local.length?`<p class="mut small">${this.L("نمونہ پروفائل (اصل استاد آن لائن آتے ہی یہ ہٹ جائیں گے)","Sample profiles")}</p>`
-     +local.map(x=>this.teacherCard({id:0,name:x.name,gender:x.gender,
-       education:x.edu,experience:x.exp,city:x.city||"",country:x.country||"Pakistan",
-       subjects:x.subj,class_time:x.time,photo_url:x.photo})).join("")
-     :`<div class="card">${this.L("کوئی استاد دستیاب نہیں","No teacher available")}</div>`)+`</main>`}
+ const filt=`<div class="tlist-filter">${[["all",this.L("سب اساتذہ","All")],["male",this.L("مرد استاد","Male")],["female",this.L("خواتین اساتذہ","Lady")]]
+  .map(([k,l])=>`<button class="chip ${this.D.filter===k?"on":""}" onclick="Profiles.D.filter='${k}';render()">${l}</button>`).join("")}</div>`;
+ if(!SB)return head+`<div class="card" style="text-align:center">${this.L("استاد دیکھنے کے لیے انٹرنیٹ چاہیے۔","Internet is needed to see teachers.")}</div></main>`;
+ if(this.D.teachers===null&&!this.D.loadErr)
+  return head+filt+`<div class="card" style="text-align:center">${this.L("استاد لوڈ ہو رہے ہیں…","Loading teachers…")}</div></main>`;
+ /* صرف تصدیق شدہ اور آن لائن استاد آتے ہیں (ڈیٹا بیس: verification approved + مدت باقی)؛ نمونہ پروفائل نہیں */
  const all=this.D.teachers||[];
  const list=all.filter(x=>this.D.filter==="all"||x.gender===this.D.filter);
- return head+`<div class="card"><select onchange="Profiles.D.filter=this.value;render()">
-  <option value="all" ${this.D.filter==="all"?"selected":""}>${this.L("سب اساتذہ","All teachers")}</option>
-  <option value="female" ${this.D.filter==="female"?"selected":""}>${this.L("خواتین اساتذہ","Lady teachers")}</option>
-  <option value="male" ${this.D.filter==="male"?"selected":""}>${this.L("مرد اساتذہ","Male teachers")}</option></select></div>`+(this.D.loadErr?`<div class="card">${esc(this.D.loadErr)}</div>`:"")
-  +(list.length?list.map(x=>this.teacherCard(x)).join("")
-    :`<div class="card">${this.L("اس وقت کوئی تصدیق شدہ استاد آن لائن نہیں۔ استاد کی مدت ختم ہو جائے تو پروفائل نظر نہیں آتا۔","No verified teacher online right now.")}</div>`)
+ return head+filt+(this.D.loadErr?`<div class="card">${esc(this.D.loadErr)}</div>`:"")
+  +(list.length?`<div class="tlist">${list.map(x=>this.teacherCard(x)).join("")}</div>`
+    :`<div class="card" style="text-align:center">${this.L("اس وقت کوئی تصدیق شدہ استاد آن لائن نہیں۔ استاد کی مدت ختم ہو جائے تو پروفائل نظر نہیں آتا۔","No verified teacher online right now.")}</div>`)
   +`</main>`},
 async report(teacherId){
  if(!teacherId||!S.user){toast(this.L("پہلے داخل ہوں۔","Sign in first."));return}
