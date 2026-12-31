@@ -1,11 +1,12 @@
-/* v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
+/* v215 — سائن اپ پہلے (صرف ای میل+پاس ورڈ)، تصدیق کے بعد پروفائل: اوپر پڑھنے والا / پڑھانے والا، الگ الگ خانے۔
+   v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
    اصل نظام Supabase میں ہے (supabase-schema.sql v214): درخواست پہلے
    منتظم کے پاس، پھر استاد کے پاس؛ قبول ہونے پر ہی نمبر دونوں کو نظر
    آتے ہیں، اس سے پہلے دھندلے۔ بچوں کے نمبر کبھی نظر نہیں آتے۔
    استاد: رجسٹریشن 300 روپے (پہلا مہینہ شامل)، پھر 500 روپے ماہانہ؛
    مدت ختم ہو تو پروفائل آن لائن نظر نہیں آتا۔ */
 const Profiles={
-REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,
+REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,needsProfile:false,authEmail:"",setupRole:"student",
 D:{teachers:null,myReq:null,inbox:null,classes:null,profile:null,
    adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""},
 ur(){return S.lang==="ur"},
@@ -32,35 +33,60 @@ err(e){const m=String(e&&e.message||e||"");
  if(/already|duplicate|unique/i.test(m))return this.L("یہ پہلے سے موجود ہے — درخواست پہلے ہی بھیجی جا چکی ہے۔","Already exists — request already sent.");
  return this.L("انٹرنیٹ یا سرور کا مسئلہ ہے، دوبارہ کوشش کریں۔","Network/server problem, please retry.")+" ("+m.slice(0,90)+")"},
 
-/* ---------- حساب: Supabase اصل، مقامی صرف آف لائن متبادل ---------- */
-async register(f){
- if(SB){try{
-  const{data,error}=await SB.auth.signUp({email:f.email.toLowerCase(),password:f.password});
+/* ---------- حساب: مرحلہ 1 سائن اپ (صرف ای میل+پاس ورڈ) ----------
+   مرحلہ 2 ای میل لنک سے تصدیق، مرحلہ 3 پروفائل (پڑھنے والا/پڑھانے والا)۔
+   پروفائل کا ڈیٹا سائن اپ کے ساتھ نہیں جاتا، اس لیے تصدیق کے بعد بھی
+   کچھ ضائع نہیں ہوتا — داخل ہوتے ہی پروفائل والا صفحہ کھلتا ہے۔ */
+async signup(email,password){
+ email=String(email||"").trim().toLowerCase();
+ if(!/@/.test(email)||String(password||"").length<6)
+  return{err:this.L("ای میل لکھیں اور پاس ورڈ کم از کم 6 حروف کا رکھیں۔","Enter email and a password of at least 6 characters.")};
+ if(!SB)return{err:this.L("سائن اپ کے لیے انٹرنیٹ چاہیے۔","Internet is needed to sign up.")};
+ try{
+  const{data,error}=await SB.auth.signUp({email,password,
+   options:{emailRedirectTo:location.origin+location.pathname}});
   if(error)throw error;
-  if(!data.session)return{err:this.L("حساب بن گیا۔ ای میل پر تصدیقی لنک آیا ہوگا، اسے دبا کر پھر داخل ہوں۔ (منتظم Supabase میں ای میل تصدیق بند بھی کر سکتا ہے۔)","Account created. Confirm via the email link, then sign in.")};
-  const cnicHash=f.cnic?await Verify.hash(f.cnic.replace(/\D/g,"")):"";
-  await this.rpc("register_account",{p:{role:f.role,name:f.name,gender:f.gender,
-    email:f.email,phone:Verify.normPhone(f.phone),cnic_hash:cnicHash,
-    city:f.city||"",country:f.country||"Pakistan",education:f.edu||"",
-    experience:f.exp||"",subjects:f.subj||"",class_time:f.time||"",
-    photo_url:f.photo||"",photo_permission:!!f.photoPerm,
-    child_name:(f.children&&f.children[0]||{}).name||"",
-    child_dob:(f.children&&f.children[0]||{}).dob||"",
-    child_gender:(f.children&&f.children[0]||{}).gender||""}});
-  await this.refreshProfile();return{ok:true};
+  this.authEmail=email;
+  if(data.session){this.needsProfile=true;return{ok:true,needProfile:true}}
+  return{ok:true,confirm:true};
  }catch(e){if(/already registered|already exists/i.test(e.message||""))
-   return{err:this.L("یہ ای میل پہلے سے موجود ہے، داخل ہوں۔","Email already registered, sign in.")};
-  return{err:this.err(e)}}}
- return Verify.register(f)},
+   return{err:this.L("یہ ای میل پہلے سے موجود ہے — نیچے سے داخل ہوں۔","Email already registered — sign in below.")};
+  return{err:this.err(e)}}},
+/* مرحلہ 3: پروفائل مکمل کرنا — قسم کے حساب سے الگ خانے */
+async completeProfile(f){
+ if(!SB)return{err:this.L("انٹرنیٹ چاہیے۔","Internet needed.")};
+ try{
+  const{data}=await SB.auth.getSession();
+  const email=(data&&data.session&&data.session.user.email)||this.authEmail||f.email||"";
+  const cnicHash=f.cnic?await Verify.hash(f.cnic.replace(/\D/g,"")):"";
+  await this.rpc("register_account",{p:{role:f.role,name:f.name,gender:f.gender||"male",
+    email,phone:Verify.normPhone(f.phone),cnic_hash:cnicHash,
+    city:f.city||"",country:f.country||"Pakistan",
+    education:f.role==="teacher"?(f.edu||""):"",
+    experience:f.role==="teacher"?(f.exp||""):"",
+    subjects:f.role==="teacher"?(f.subj||""):"",
+    class_time:f.role==="teacher"?(f.time||""):"",
+    photo_url:f.role==="teacher"?(f.photo||""):"",
+    photo_permission:f.role==="teacher"&&!!f.photoPerm,
+    child_name:f.role==="student"?(f.childName||""):"",
+    child_dob:f.role==="student"?(f.childDob||""):"",
+    child_gender:f.role==="student"?(f.childGender||""):""}});
+  this.needsProfile=false;
+  await this.refreshProfile();
+  return S.user?{ok:true}:{err:this.L("پروفائل محفوظ نہیں ہوا، دوبارہ کوشش کریں۔","Profile not saved, please retry.")};
+ }catch(e){return{err:this.err(e)}}},
 async login(idRaw,password){
  if(SB&&/@/.test(idRaw)){try{
   const{error}=await SB.auth.signInWithPassword(
     {email:idRaw.trim().toLowerCase(),password});
   if(error)throw error;
+  this.authEmail=idRaw.trim().toLowerCase();
   await this.refreshProfile();
-  if(!S.user)return{err:this.L("حساب کا پروفائل نہیں ملا — نیا حساب بنائیں۔","Profile not found — create account.")};
-  return{ok:true};
- }catch(e){const r=await Verify.login(idRaw,password);
+  if(!S.user){this.needsProfile=true;return{ok:true,needProfile:true}}
+  this.needsProfile=false;return{ok:true};
+ }catch(e){if(/email not confirmed/i.test(e.message||""))
+   return{err:this.L("پہلے ای میل پر آیا تصدیقی لنک دبائیں، پھر داخل ہوں۔","Confirm via the email link first, then sign in.")};
+  const r=await Verify.login(idRaw,password);
    if(r.ok)return r;return{err:this.err(e)}}}
  return Verify.login(idRaw,password)},
 async refreshProfile(){
@@ -72,13 +98,17 @@ async refreshProfile(){
    const ch=(p.children||[])[0];
    if(ch)S.child={id:ch.id,name:ch.name,dob:ch.dob,
      gender:ch.gender==="female"?"girl":"boy",seeking:!!ch.seeking_teacher};
-   this.D.profile=p;save();return p}
+   this.D.profile=p;this.needsProfile=false;save();return p}
   if(p&&p.is_admin&&S.user)S.user.isAdmin=true;
  }catch(e){}return null},
 async restore(){if(!SB)return;try{
   const{data}=await SB.auth.getSession();
-  if(data&&data.session)await this.refreshProfile()}catch(e){}},
+  if(data&&data.session){this.authEmail=data.session.user.email||"";
+   const p=await this.refreshProfile();
+   if(!p||!p.account)this.needsProfile=true;
+   if(this.needsProfile&&typeof render==="function")render()}}catch(e){}},
 async logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
+ this.needsProfile=false;this.authEmail="";
  this.D={teachers:null,myReq:null,inbox:null,classes:null,profile:null,
    adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""};
  Verify.logout()},

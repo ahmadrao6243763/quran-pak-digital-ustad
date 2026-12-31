@@ -880,26 +880,78 @@ teachers(){const list=Verify.teachers();return `<main><div class="row"><button c
  <div class="trow">${icon("check")}<span class="grow">${S.lang==="ur"?(x.gender==="female"?"تصدیق شدہ استانی":"تصدیق شدہ استاد"):"Verified teacher"}</span></div>
  <button class="btn big" onclick="Views.reqTeacher('${x.id}')">${S.lang==="ur"?(x.gender==="female"?"استانی سے رابطہ کریں":"استاد سے رابطہ کریں"):"Contact teacher"}</button></div>`).join(""):`<div class="card">${S.lang==="ur"?"کوئی استاد دستیاب نہیں":"No teacher available"}</div>`}</main>`},
 async reqTeacher(id){const x=Verify.teachers().find(y=>y.id===id);const r=await Verify.request(x);toast(r.err||(S.lang==="ur"?"درخواست بھیج دی گئی":"Request sent"))},
-account(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"حساب":"Account"}</h2></div>
- ${S.user?`<div class="card"><b>${esc(S.user.name)}</b><p class="mut">${S.user.role}</p><button class="btn" onclick="Profiles.logout().then(()=>render())">${S.lang==="ur"?"باہر نکلیں":"Sign out"}</button></div>`:""}
- <div class="card"><h3>${S.lang==="ur"?"داخل ہوں":"Sign in"}</h3><label>${S.lang==="ur"?"ای میل یا موبائل":"Email or mobile"}</label><input id="liId"><label>${S.lang==="ur"?"خفیہ لفظ":"Password"}</label><input id="liPass" type="password"><p><button class="btn big" onclick="Views.doLogin()">${S.lang==="ur"?"داخل ہوں":"Sign in"}</button></p></div>
- <div class="card"><h3>${S.lang==="ur"?"نیا حساب":"Create account"}</h3>
- <label>${S.lang==="ur"?"نام":"Name"}</label><input id="rName"><label>${S.lang==="ur"?"ای میل":"Email"}</label><input id="rEmail" type="email">
- <label>${S.lang==="ur"?"موبائل نمبر":"Mobile"}</label><input id="rPhone"><label>${S.lang==="ur"?"شناختی کارڈ نمبر":"CNIC"}</label><input id="rCnic">
- <label>${S.lang==="ur"?"خفیہ لفظ":"Password"}</label><input id="rPass" type="password">
- <label>${S.lang==="ur"?"قسم":"Role"}</label><select id="rRole"><option value="student">${S.lang==="ur"?"طالب علم / سرپرست":"Student / Guardian"}</option><option value="teacher">${S.lang==="ur"?"استاد":"Teacher"}</option></select>
- <label>${S.lang==="ur"?"جنس (استاد کے لیے)":"Gender (teacher)"}</label><select id="rGender"><option value="male">${S.lang==="ur"?"مرد":"Male"}</option><option value="female">${S.lang==="ur"?"خاتون":"Female"}</option></select>
- <label>${S.lang==="ur"?"تعلیم (استاد)":"Education"}</label><input id="rEdu"><label>${S.lang==="ur"?"تجربہ":"Experience"}</label><input id="rExp">
- <label>${S.lang==="ur"?"شہر":"City"}</label><input id="rCity"><label>${S.lang==="ur"?"ملک":"Country"}</label><input id="rCountry" value="Pakistan"><label>${S.lang==="ur"?"مضامین (استاد)":"Subjects (teacher)"}</label><input id="rSubj" placeholder="نورانی قاعدہ، ناظرہ قرآن"><label>${S.lang==="ur"?"کلاس کا وقت (استاد)":"Class timing (teacher)"}</label><input id="rTime"><label>${S.lang==="ur"?"بچے کا نام":"Child name"}</label><input id="rChild"><label>${S.lang==="ur"?"بچے کی تاریخ پیدائش":"Child date of birth"}</label><input id="rDob" type="date">
- <label>${S.lang==="ur"?"بچہ":"Child"}</label><select id="rChildGender"><option value="boy">${S.lang==="ur"?"لڑکا":"Boy"}</option><option value="girl">${S.lang==="ur"?"لڑکی":"Girl"}</option></select>
- <label>${S.lang==="ur"?"تصویر (استاد)":"Photo (teacher)"}</label><input id="rPhoto" type="file" accept="image/*" onchange="compressPhoto(this.files[0],d=>window._photo=d)">
- <label class="row"><input type="checkbox" id="rPerm" style="width:auto"> ${S.lang==="ur"?"میری تصویر دکھانے کی اجازت ہے":"Allow showing my photo"}</label>
- <p><button class="btn big" onclick="Views.doRegister()">${S.lang==="ur"?"حساب بنائیں":"Create account"}</button></p>
- <p class="mut small">${S.lang==="ur"?"استاد کے لیے رجسٹریشن 300 روپے (پہلا مہینہ شامل)، پھر 500 روپے ماہانہ؛ مدت ختم ہو تو پروفائل نظر نہیں آتا۔ طالب علم کے لیے مفت۔ ایک موبائل، ایک ای میل، ایک شناختی کارڈ پر ایک ہی حساب۔ پانچ غلط کوششوں پر بارہ گھنٹے بند۔":"One account per mobile/email/CNIC. Five failed attempts lock for 12 hours."}</p></div></main>`},
-async doLogin(){const r=await Profiles.login(document.getElementById("liId").value,document.getElementById("liPass").value);if(r.err)toast(r.err);else{toast(S.lang==="ur"?"خوش آمدید":"Welcome");go("learn")}},
-async doRegister(){const v=id=>document.getElementById(id).value.trim();const child=v("rChild")&&v("rDob")?[{name:v("rChild"),dob:v("rDob"),gender:v("rChildGender")}]:[];
- const r=await Profiles.register({name:v("rName"),email:v("rEmail"),phone:v("rPhone"),cnic:v("rCnic"),password:v("rPass"),role:v("rRole"),gender:v("rGender"),edu:v("rEdu"),exp:v("rExp"),city:v("rCity"),country:v("rCountry"),subj:v("rSubj"),time:v("rTime"),children:child,photo:window._photo||"",photoPerm:document.getElementById("rPerm").checked});
- if(r.err)toast(r.err);else{toast(S.lang==="ur"?"حساب بن گیا":"Account created");go("learn")}},
+account(){const ur=S.lang==="ur";
+ const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow">${ur?"حساب":"Account"}</h2></div>`;
+ /* داخل شدہ — پروفائل مکمل */
+ if(S.user)return head+`<div class="card"><b>${esc(S.user.name)}</b>
+  <p class="mut">${S.user.role==="teacher"?(ur?"پڑھانے والا (استاد)":"Teacher"):(ur?"پڑھنے والا (طالب علم)":"Student")}${S.user.email?" · "+esc(S.user.email):""}</p>
+  <div class="chips">${S.user.role==="teacher"?`<button class="chip" onclick="go('settings','teacherDash')">${ur?"استاد ڈیش بورڈ":"Teacher dashboard"}</button>`:`<button class="chip" onclick="go('settings','myRequests')">${ur?"میری درخواستیں":"My requests"}</button><button class="chip" onclick="go('settings','teachers')">${ur?"استاد تلاش کریں":"Find a teacher"}</button>`}
+  ${S.user.isAdmin?`<button class="chip" onclick="go('settings','admin')">${ur?"منتظم":"Admin"}</button>`:""}</div>
+  <p><button class="btn" onclick="Profiles.logout().then(()=>render())">${ur?"باہر نکلیں":"Sign out"}</button></p></div></main>`;
+ /* مرحلہ 3: سائن اپ+تصدیق ہو گئی، اب پروفائل — اوپر دو بٹن */
+ if(typeof Profiles!=="undefined"&&Profiles.needsProfile){
+  const role=Profiles.setupRole==="teacher"?"teacher":"student";
+  return head+`<div class="card"><h3>${ur?"اپنا پروفائل بنائیں":"Make your profile"}</h3>
+  <p class="mut small">${ur?"پہلے منتخب کریں — آپ پڑھنے والے ہیں یا پڑھانے والے؟ اسی حساب سے خانے آئیں گے۔":"First choose — are you here to learn or to teach?"}</p>
+  <div class="chips" style="display:flex;gap:8px">
+   <button id="roleStudent" class="btn big ${role==="student"?"":"ghost"}" style="flex:1" onclick="Views.setSetupRole('student')">${ur?"پڑھنے والا":"Student"}</button>
+   <button id="roleTeacher" class="btn big ${role==="teacher"?"":"ghost"}" style="flex:1" onclick="Views.setSetupRole('teacher')">${ur?"پڑھانے والا":"Teacher"}</button></div>
+  <label>${ur?"نام":"Name"}</label><input id="pName">
+  <label>${ur?"موبائل نمبر":"Mobile"}</label><input id="pPhone" inputmode="tel">
+  <label>${ur?"شہر":"City"}</label><input id="pCity">
+  <label>${ur?"ملک":"Country"}</label><input id="pCountry" value="Pakistan">
+  <div id="studentFields" style="display:${role==="student"?"block":"none"}">
+   <label>${ur?"بچے کا نام":"Child name"}</label><input id="pChild">
+   <label>${ur?"بچے کی تاریخ پیدائش":"Child date of birth"}</label><input id="pDob" type="date">
+   <label>${ur?"بچہ":"Child"}</label><select id="pChildGender"><option value="boy">${ur?"لڑکا":"Boy"}</option><option value="girl">${ur?"لڑکی":"Girl"}</option></select>
+   <p class="mut small">${ur?"طالب علم کے لیے سب مفت ہے۔ بچے کا نمبر کسی کو نظر نہیں آتا۔":"Free for students. The child's number is never shown."}</p></div>
+  <div id="teacherFields" style="display:${role==="teacher"?"block":"none"}">
+   <label>${ur?"جنس":"Gender"}</label><select id="pGender"><option value="male">${ur?"مرد استاد":"Male teacher"}</option><option value="female">${ur?"استانی":"Lady teacher"}</option></select>
+   <label>${ur?"تعلیم":"Education"}</label><input id="pEdu" placeholder="${ur?"مثلاً حافظِ قرآن، عالم":"e.g. Hafiz, Alim"}">
+   <label>${ur?"تجربہ":"Experience"}</label><input id="pExp" placeholder="${ur?"مثلاً 5 سال":"e.g. 5 years"}">
+   <label>${ur?"مضامین":"Subjects"}</label><input id="pSubj" placeholder="نورانی قاعدہ، ناظرہ قرآن">
+   <label>${ur?"کلاس کا وقت":"Class timing"}</label><input id="pTime" placeholder="${ur?"مثلاً شام 5 تا 7":"e.g. 5–7 pm"}">
+   <label>${ur?"شناختی کارڈ نمبر (تصدیق کے لیے، نظر نہیں آتا)":"CNIC (for verification, never shown)"}</label><input id="pCnic">
+   <label>${ur?"تصویر":"Photo"}</label><input id="pPhoto" type="file" accept="image/*" onchange="compressPhoto(this.files[0],d=>window._photo=d)">
+   <label class="row"><input type="checkbox" id="pPerm" style="width:auto"> ${ur?"میری تصویر دکھانے کی اجازت ہے":"Allow showing my photo"}</label>
+   <p class="mut small">${ur?"استاد کے لیے رجسٹریشن 300 روپے (پہلا مہینہ شامل)، پھر 500 روپے ماہانہ۔ منتظم کی تصدیق کے بعد پروفائل آن لائن آئے گا۔":"Teacher registration Rs300 (first month included), then Rs500/month. Profile goes online after admin verification."}</p></div>
+  <p><button class="btn big" onclick="Views.doCompleteProfile()">${ur?"پروفائل محفوظ کریں":"Save profile"}</button></p></div></main>`}
+ /* مرحلہ 1+2: پہلے سائن اپ (صرف ای میل+پاس ورڈ)، پھر داخل ہوں */
+ return head+`
+ <div class="card"><h3>${ur?"نیا حساب — سائن اپ":"Sign up"}</h3>
+  <p class="mut small">${ur?"صرف ای میل اور پاس ورڈ لکھیں۔ ای میل پر تصدیقی لنک آئے گا، اسے دبائیں، پھر داخل ہو کر پروفائل بنائیں۔":"Email and password only. Confirm via the email link, then sign in and make your profile."}</p>
+  <label>${ur?"ای میل":"Email"}</label><input id="suEmail" type="email" autocomplete="email">
+  <label>${ur?"پاس ورڈ":"Password"}</label><input id="suPass" type="password" autocomplete="new-password">
+  <p><button class="btn big" onclick="Views.doSignup()">${ur?"سائن اپ کریں":"Sign up"}</button></p></div>
+ <div class="card"><h3>${ur?"پہلے سے حساب ہے؟ داخل ہوں":"Already have an account? Sign in"}</h3>
+  <label>${ur?"ای میل":"Email"}</label><input id="liId" type="email" autocomplete="email">
+  <label>${ur?"پاس ورڈ":"Password"}</label><input id="liPass" type="password" autocomplete="current-password">
+  <p><button class="btn big" onclick="Views.doLogin()">${ur?"داخل ہوں":"Sign in"}</button></p></div></main>`},
+setSetupRole(role){Profiles.setupRole=role;
+ const st=document.getElementById("studentFields"),te=document.getElementById("teacherFields");
+ if(st)st.style.display=role==="student"?"block":"none";
+ if(te)te.style.display=role==="teacher"?"block":"none";
+ const bs=document.getElementById("roleStudent"),bt=document.getElementById("roleTeacher");
+ if(bs)bs.className="btn big"+(role==="student"?"":" ghost");
+ if(bt)bt.className="btn big"+(role==="teacher"?"":" ghost")},
+async doSignup(){const r=await Profiles.signup(document.getElementById("suEmail").value,document.getElementById("suPass").value);
+ if(r.err)toast(r.err);
+ else if(r.needProfile){toast(S.lang==="ur"?"سائن اپ ہو گیا — اب پروفائل بنائیں":"Signed up — now make your profile");render()}
+ else toast(S.lang==="ur"?"ای میل پر تصدیقی لنک بھیج دیا ہے — لنک دبا کر پھر داخل ہوں":"Confirmation link sent — tap it, then sign in")},
+async doLogin(){const r=await Profiles.login(document.getElementById("liId").value,document.getElementById("liPass").value);
+ if(r.err)toast(r.err);
+ else if(r.needProfile){toast(S.lang==="ur"?"خوش آمدید — اب پروفائل بنائیں":"Welcome — now make your profile");render()}
+ else{toast(S.lang==="ur"?"خوش آمدید":"Welcome");go("learn")}},
+async doCompleteProfile(){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
+ const role=Profiles.setupRole==="teacher"?"teacher":"student",ur=S.lang==="ur";
+ if(!v("pName")||!v("pPhone")){toast(ur?"نام اور موبائل نمبر لکھیں۔":"Enter name and mobile number.");return}
+ if(role==="student"&&(!v("pChild")||!v("pDob"))){toast(ur?"بچے کا نام اور تاریخ پیدائش لکھیں۔":"Enter child name and date of birth.");return}
+ const r=await Profiles.completeProfile({role,name:v("pName"),phone:v("pPhone"),city:v("pCity"),country:v("pCountry"),
+  gender:v("pGender"),edu:v("pEdu"),exp:v("pExp"),subj:v("pSubj"),time:v("pTime"),cnic:v("pCnic"),
+  photo:window._photo||"",photoPerm:!!(document.getElementById("pPerm")||{}).checked,
+  childName:v("pChild"),childDob:v("pDob"),childGender:v("pChildGender")});
+ if(r.err)toast(r.err);
+ else{toast(ur?"پروفائل بن گیا ✓":"Profile created ✓");go("learn")}},
 admin(){if(!S.user||S.user.role!=="admin")return `<main><div class="card">${S.lang==="ur"?"یہ حصہ صرف منتظم کے لیے ہے":"Admins only"}</div></main>`;const db=Verify.db();return `<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"منتظم":"Admin"}</h2></div>
  <div class="card"><h3>${S.lang==="ur"?"درخواستیں":"Requests"} (<span class="num">${Pay.requests().length}</span>)</h3>${Pay.requests().map(r=>`<div class="row"><span class="grow">${esc(r.from)} ← ${esc(r.teacher)}</span></div>`).join("")||`<p class="mut">—</p>`}</div>
  ${db.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="pill">${a.role}</span><div class="mut small">${esc(a.email)} · ${esc(a.phone)}</div>
