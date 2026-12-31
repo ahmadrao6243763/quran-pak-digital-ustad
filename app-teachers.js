@@ -1,4 +1,5 @@
-/* v215 — سائن اپ پہلے (صرف ای میل+پاس ورڈ)، تصدیق کے بعد پروفائل: اوپر پڑھنے والا / پڑھانے والا، الگ الگ خانے۔
+/* v216 — منتظم پینل: اکاؤنٹ کھلتے ہی is_admin تازہ چیک، غلطی چھپی نہیں رہتی، «منتظم چیک کریں» بٹن۔
+   v215 — سائن اپ پہلے (صرف ای میل+پاس ورڈ)، تصدیق کے بعد پروفائل: اوپر پڑھنے والا / پڑھانے والا، الگ الگ خانے۔
    v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
    اصل نظام Supabase میں ہے (supabase-schema.sql v214): درخواست پہلے
    منتظم کے پاس، پھر استاد کے پاس؛ قبول ہونے پر ہی نمبر دونوں کو نظر
@@ -8,7 +9,7 @@
 const Profiles={
 REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,needsProfile:false,authEmail:"",setupRole:"student",
 D:{teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""},
+   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:"",profileErr:""},_refreshing:false,_lastCheck:0,
 ur(){return S.lang==="ur"},
 L(ur,en){return this.ur()?ur:en},
 status(s){const m={
@@ -90,7 +91,9 @@ async login(idRaw,password){
    if(r.ok)return r;return{err:this.err(e)}}}
  return Verify.login(idRaw,password)},
 async refreshProfile(){
- try{const p=await this.rpc("my_profile");
+ if(this._refreshing)return this.D.profile;
+ this._refreshing=true;this._lastCheck=Date.now();
+ try{const p=await this.rpc("my_profile");this.D.profileErr="";
   if(p&&p.account){const a=p.account;
    S.user={id:String(a.id),accountId:a.id,name:a.name,role:a.role,
      email:a.email||"",phone:a.phone||"",city:a.city||"",country:a.country||"",
@@ -99,18 +102,26 @@ async refreshProfile(){
    if(ch)S.child={id:ch.id,name:ch.name,dob:ch.dob,
      gender:ch.gender==="female"?"girl":"boy",seeking:!!ch.seeking_teacher};
    this.D.profile=p;this.needsProfile=false;save();return p}
-  if(p&&p.is_admin&&S.user)S.user.isAdmin=true;
- }catch(e){}return null},
+  if(p&&S.user){S.user.isAdmin=!!p.is_admin;save()}
+  return p||null;
+ }catch(e){this.D.profileErr=this.err(e);return null}
+ finally{this._refreshing=false}},
+async recheckAdmin(){await this.refreshProfile();
+ if(typeof render==="function")render();
+ toast(this.D.profileErr?this.D.profileErr
+  :(S.user&&S.user.isAdmin)
+   ?this.L("منتظم پینل چالو ہے ✓","Admin panel is active ✓")
+   :this.L("ابھی منتظم نہیں بنے — Supabase میں admin-fix.sql چلا کر پھر یہ بٹن دبائیں۔","Not admin yet — run admin-fix.sql in Supabase, then tap this again."))},
 async restore(){if(!SB)return;try{
   const{data}=await SB.auth.getSession();
   if(data&&data.session){this.authEmail=data.session.user.email||"";
    const p=await this.refreshProfile();
    if(!p||!p.account)this.needsProfile=true;
-   if(this.needsProfile&&typeof render==="function")render()}}catch(e){}},
+   if(typeof render==="function")render()}}catch(e){}},
 async logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
  this.needsProfile=false;this.authEmail="";
  this.D={teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""};
+   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:"",profileErr:""};
  Verify.logout()},
 
 /* ---------- ڈیٹا لوڈ ---------- */
@@ -130,6 +141,11 @@ async load(view){
  }catch(e){this.D.loadErr=this.err(e)}
  if(route.view===view)render()},
 after(view){
+ if((view==="account"||view==="admin")&&SB&&S.user&&!this._refreshing
+    &&Date.now()-this._lastCheck>8000){
+  const was=!!S.user.isAdmin;
+  this.refreshProfile().then(()=>{if(route.view===view
+    &&(!!(S.user&&S.user.isAdmin)!==was||this.D.profileErr))render()})}
  if(!["teachers","myRequests","teacherDash","admin"].includes(view))this.D.loadedFor="";
  if(["teachers","myRequests","teacherDash","admin"].includes(view)
     &&this.D.loadedFor!==view+":"+(S.user?S.user.id:"")+":"+(this.childId()||"")){
@@ -344,7 +360,9 @@ adminHTML(){
  const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
  <h2 class="grow" style="text-align:center">${this.L("منتظم","Admin")}</h2></div>`;
  if(!S.user||!S.user.isAdmin)
-  return head+`<div class="card">${this.L("یہ حصہ صرف منتظم کے لیے ہے۔ منتظم بننے کے لیے Supabase میں admins جدول میں اپنا حساب شامل کریں (طریقہ supabase-schema.sql کے آخر میں لکھا ہے)۔","Admins only. Add your account to the admins table in Supabase (steps at end of supabase-schema.sql).")}</div></main>`;
+  return head+`<div class="card">${this.L("یہ حصہ صرف منتظم کے لیے ہے۔ Supabase میں admin-fix.sql چلا کر نیچے والا بٹن دبائیں۔","Admins only. Run admin-fix.sql in Supabase, then tap below.")}
+   ${this.D.profileErr?`<p class="mut small">${esc(this.D.profileErr)}</p>`:""}
+   <p><button class="btn big" onclick="Profiles.recheckAdmin()">${this.L("منتظم چیک کریں","Check admin")}</button></p></div></main>`;
  const q=this.D.adminQ,t=this.D.adminT,p=this.D.adminP;
  if(q===null||t===null||p===null)
   return head+`<div class="card">${this.L("لوڈ ہو رہا ہے…","Loading…")}</div></main>`;

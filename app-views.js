@@ -886,7 +886,8 @@ account(){const ur=S.lang==="ur";
  if(S.user)return head+`<div class="card"><b>${esc(S.user.name)}</b>
   <p class="mut">${S.user.role==="teacher"?(ur?"پڑھانے والا (استاد)":"Teacher"):(ur?"پڑھنے والا (طالب علم)":"Student")}${S.user.email?" · "+esc(S.user.email):""}</p>
   <div class="chips">${S.user.role==="teacher"?`<button class="chip" onclick="go('settings','teacherDash')">${ur?"استاد ڈیش بورڈ":"Teacher dashboard"}</button>`:`<button class="chip" onclick="go('settings','myRequests')">${ur?"میری درخواستیں":"My requests"}</button><button class="chip" onclick="go('settings','teachers')">${ur?"استاد تلاش کریں":"Find a teacher"}</button>`}
-  ${S.user.isAdmin?`<button class="chip" onclick="go('settings','admin')">${ur?"منتظم":"Admin"}</button>`:""}</div>
+  ${S.user.isAdmin?`<button class="chip on" onclick="go('settings','admin')">${ur?"منتظم پینل":"Admin panel"}</button>`:`<button class="chip" onclick="Profiles.recheckAdmin()">${ur?"منتظم چیک کریں":"Check admin"}</button>`}</div>
+  ${(typeof Profiles!=="undefined"&&Profiles.D.profileErr)?`<p class="mut small">${esc(Profiles.D.profileErr)}</p>`:""}
   <p><button class="btn" onclick="Profiles.logout().then(()=>render())">${ur?"باہر نکلیں":"Sign out"}</button></p></div></main>`;
  /* مرحلہ 3: سائن اپ+تصدیق ہو گئی، اب پروفائل — اوپر دو بٹن */
  if(typeof Profiles!=="undefined"&&Profiles.needsProfile){
