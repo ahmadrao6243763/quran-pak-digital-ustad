@@ -1,4 +1,5 @@
-/* v216 — منتظم پینل: اکاؤنٹ کھلتے ہی is_admin تازہ چیک، غلطی چھپی نہیں رہتی، «منتظم چیک کریں» بٹن۔
+/* v217 — Ali old teacher/student/admin system merged: sanad, CNIC, verification card, Wifaq, bio, photo approval, receipt, reports, docs-delete, admin 7 sections. Signup order unchanged.
+   v216 — منتظم پینل: اکاؤنٹ کھلتے ہی is_admin تازہ چیک، غلطی چھپی نہیں رہتی، «منتظم چیک کریں» بٹن۔
    v215 — سائن اپ پہلے (صرف ای میل+پاس ورڈ)، تصدیق کے بعد پروفائل: اوپر پڑھنے والا / پڑھانے والا، الگ الگ خانے۔
    v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
    اصل نظام Supabase میں ہے (supabase-schema.sql v214): درخواست پہلے
@@ -9,7 +10,7 @@
 const Profiles={
 REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,needsProfile:false,authEmail:"",setupRole:"student",
 D:{teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:"",profileErr:""},_refreshing:false,_lastCheck:0,
+   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,filter:"all",loadedFor:"",profileErr:""},_refreshing:false,_lastCheck:0,
 ur(){return S.lang==="ur"},
 L(ur,en){return this.ur()?ur:en},
 status(s){const m={
@@ -69,10 +70,12 @@ async completeProfile(f){
     class_time:f.role==="teacher"?(f.time||""):"",
     photo_url:f.role==="teacher"?(f.photo||""):"",
     photo_permission:f.role==="teacher"&&!!f.photoPerm,
+    bio:f.role==="teacher"?(f.bio||""):"",wifaq_registered:f.role==="teacher"&&!!f.wifaq,
     child_name:f.role==="student"?(f.childName||""):"",
     child_dob:f.role==="student"?(f.childDob||""):"",
     child_gender:f.role==="student"?(f.childGender||""):""}});
   this.needsProfile=false;
+  if(f.role==="teacher"&&f.cnic){try{await this.rpc("submit_cnic",{num:f.cnic})}catch(e){}}
   await this.refreshProfile();
   return S.user?{ok:true}:{err:this.L("پروفائل محفوظ نہیں ہوا، دوبارہ کوشش کریں۔","Profile not saved, please retry.")};
  }catch(e){return{err:this.err(e)}}},
@@ -121,7 +124,7 @@ async restore(){if(!SB)return;try{
 async logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
  this.needsProfile=false;this.authEmail="";
  this.D={teachers:null,myReq:null,inbox:null,classes:null,profile:null,
-   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:"",profileErr:""};
+   adminQ:null,adminT:null,adminP:null,adminS:null,browse:null,loadedFor:"",profileErr:""};
  Verify.logout()},
 
 /* ---------- ڈیٹا لوڈ ---------- */
@@ -135,7 +138,8 @@ async load(view){
     this.D.inbox=await this.rpc("teacher_inbox");
     this.D.classes=await this.rpc("my_classes");
     try{this.D.browse=await this.rpc("teacher_browse_children")}catch(e){this.D.browse=[]}}
-  if(view==="admin"){this.D.adminQ=await this.rpc("admin_queue");
+  if(view==="admin"){try{this.D.adminS=await this.rpc("admin_sections")}catch(e){this.D.adminS=null;this.D.loadErr=this.err(e)}
+    this.D.adminQ=await this.rpc("admin_queue");
     this.D.adminT=await this.rpc("admin_teachers");
     this.D.adminP=await this.rpc("admin_payments")}
  }catch(e){this.D.loadErr=this.err(e)}
@@ -161,7 +165,7 @@ teacherCard(x){
  <span class="tphoto"><span class="avatar">${x.photo_url?`<img src="${esc(x.photo_url)}" alt="">`:fem?femaleAvatar():artImg("teacher")}</span>
  <span class="tick" title="${this.L("تصدیق شدہ","Verified")}">${icon("check")}</span></span>
  <div class="grow"><h3>${esc(x.name)} <span class="vtick" aria-label="verified">✔</span></h3>
- <div class="mut">${esc(x.education||(fem?"عالمہ، حافظہ":"حافظِ قرآن"))}</div>
+ <div class="mut">${esc(x.education||(fem?"عالمہ، حافظہ":"حافظِ قرآن"))}${x.wifaq_registered?" · "+this.L("وفاق رجسٹرڈ ✅","Wifaq registered ✅"):""}</div>${x.bio?`<div class="mut small">${esc(x.bio)}</div>`:""}
  <span class="pill">${this.L(fem?"تصدیق شدہ استانی":"تصدیق شدہ استاد","Verified teacher")}</span></div></div>
  <div class="tstats">
   <div><b>${esc(x.experience||"—")}</b><span class="mut small">${this.L("تجربہ","Experience")}</span></div>
@@ -170,7 +174,8 @@ teacherCard(x){
  <div class="trow">${icon("read")}<span class="grow">${esc(x.subjects||"نورانی قاعدہ، ناظرہ قرآن")}</span></div>
  <div class="trow">${icon("clock")}<span class="grow">${esc(x.class_time||this.L("کلاس کا وقت استاد طے کرے گا","Class time set by teacher"))} · ${this.L("ویڈیو کلاس 30 منٹ، اسی ویب سائٹ پر","30-min video class on this site")}</span></div>
  <div class="trow"><span class="grow">${this.blurPhone()}</span></div>
- <button class="btn big" onclick="Profiles.request(${+x.id})">${this.L(fem?"استانی کو درخواست بھیجیں":"استاد کو درخواست بھیجیں","Send request")}</button></div>`},
+ <div class="chips"><button class="btn big" style="flex:1" onclick="Profiles.request(${+x.id})">${this.L("ریکویسٹ بھیجیں","Send request")}</button>
+ <button class="chip" onclick="Profiles.report(${+x.id})">${this.L("رپورٹ","Report")}</button></div></div>`},
 listHTML(){
  const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
  <h2 class="grow" style="text-align:center">${this.L("تصدیق شدہ استاد","Verified Teachers")}</h2></div>
@@ -186,16 +191,27 @@ listHTML(){
        education:x.edu,experience:x.exp,city:x.city||"",country:x.country||"Pakistan",
        subjects:x.subj,class_time:x.time,photo_url:x.photo})).join("")
      :`<div class="card">${this.L("کوئی استاد دستیاب نہیں","No teacher available")}</div>`)+`</main>`}
- const list=this.D.teachers||[];
- return head+(this.D.loadErr?`<div class="card">${esc(this.D.loadErr)}</div>`:"")
+ const all=this.D.teachers||[];
+ const list=all.filter(x=>this.D.filter==="all"||x.gender===this.D.filter);
+ return head+`<div class="card"><select onchange="Profiles.D.filter=this.value;render()">
+  <option value="all" ${this.D.filter==="all"?"selected":""}>${this.L("سب اساتذہ","All teachers")}</option>
+  <option value="female" ${this.D.filter==="female"?"selected":""}>${this.L("خواتین اساتذہ","Lady teachers")}</option>
+  <option value="male" ${this.D.filter==="male"?"selected":""}>${this.L("مرد اساتذہ","Male teachers")}</option></select></div>`+(this.D.loadErr?`<div class="card">${esc(this.D.loadErr)}</div>`:"")
   +(list.length?list.map(x=>this.teacherCard(x)).join("")
     :`<div class="card">${this.L("اس وقت کوئی تصدیق شدہ استاد آن لائن نہیں۔ استاد کی مدت ختم ہو جائے تو پروفائل نظر نہیں آتا۔","No verified teacher online right now.")}</div>`)
   +`</main>`},
+async report(teacherId){
+ if(!teacherId||!S.user){toast(this.L("پہلے داخل ہوں۔","Sign in first."));return}
+ const m=prompt(this.L("رپورٹ کی وجہ لکھیں:","Reason for report:"));if(!m)return;
+ try{await this.rpc("submit_report",{p_teacher_id:teacherId,p_reason:m});
+  toast(this.L("رپورٹ ہماری ٹیم کو بھیج دی گئی۔","Report sent to our team."))}catch(e){toast(this.err(e))}},
 async request(teacherId){
  if(!teacherId){toast(this.L("یہ نمونہ پروفائل ہے — اصل استاد آنے پر درخواست جائے گی۔","Sample profile — request opens with real teachers."));return}
  if(!S.user){toast(this.L("پہلے حساب بنائیں / داخل ہوں، پھر درخواست بھیجیں۔","Create account / sign in first."));go("settings","account");return}
- try{await this.rpc("create_request",{p_teacher_id:teacherId,
-   p_child_id:this.childId(),p_message:""});
+ const msg=prompt(this.L("استاد کے لیے مختصر پیغام (کون سی سورت، کون سا وقت):","Short message for teacher (which surah, what time):"));
+  if(msg===null)return;
+  try{await this.rpc("create_request",{p_teacher_id:teacherId,
+   p_child_id:this.childId(),p_message:msg});
   this.D.loadedFor="";toast(this.L("درخواست بھیج دی گئی — پہلے منتظم منظور کرے گا، پھر استاد۔","Request sent — admin approves first, then teacher."));
   go("settings","myRequests");
  }catch(e){toast(this.err(e))}},
@@ -268,6 +284,7 @@ teacherDashHTML(){
  <div class="trow"><span class="grow">${this.L("تصدیق","Verification")}: <b>${t.verification==="approved"?this.L("تصدیق شدہ ✓","Verified ✓"):this.L("منتظم کی تصدیق باقی ہے","Waiting for admin verification")}</b></span></div>
  <div class="trow"><span class="grow">${this.L("پروفائل آن لائن","Profile online")}: <b>${paid?this.L("ہاں — مدت ","Yes — until ")+new Date(t.paid_until).toLocaleDateString(this.ur()?"ur-PK":"en-GB"):this.L("نہیں — ادائیگی / مدت ختم","No — payment due / expired")}</b></span></div>
  <p class="mut small">${this.L("رجسٹریشن 300 روپے (پہلا مہینہ شامل)، اس کے بعد 500 روپے ماہانہ۔ مدت ختم ہونے پر پروفائل طلبہ کو نظر نہیں آتا؛ ادائیگی کی تصدیق پر منتظم دوبارہ چالو کر دیتا ہے۔","Registration Rs300 (first month included), then Rs500/month. On expiry the profile hides until payment is confirmed.")}</p>
+ ${this.verifyHTML(t)}
  <label>${this.L("ادائیگی کی رقم (روپے)","Amount (Rs)")}</label>
  <select id="payAmt"><option value="300">300 — ${this.L("رجسٹریشن + پہلا مہینہ","Registration + first month")}</option>
  <option value="500">500 — ${this.L("ایک مہینہ","One month")}</option>
@@ -275,9 +292,14 @@ teacherDashHTML(){
  <option value="1500">1500 — ${this.L("تین مہینے","Three months")}</option></select>
  <label>${this.L("طریقہ (ایزی پیسہ / جاز کیش / بینک)","Method (Easypaisa / JazzCash / Bank)")}</label><input id="payMethod">
  <label>${this.L("ٹرانزیکشن نمبر / حوالہ","Transaction ID / reference")}</label><input id="payRef">
+ <label>${this.L("بھیجنے والے کا نام","Sender name")}</label><input id="paySender">
+ <label>${this.L("بھیجنے والے کا نمبر","Sender number")}</label><input id="paySenderNum" inputmode="tel">
+ <label>${this.L("رسید کی تصویر","Receipt photo")}</label><input type="file" id="payReceipt" accept="image/jpeg,image/png,image/webp,application/pdf">
  <p><button class="btn big" onclick="Profiles.claimPayment()">${this.L("ادائیگی کی اطلاع بھیجیں","Submit payment")}</button></p>
  <p class="mut small">${this.L("رقم منتظم کے نمبر پر بھیج کر یہاں ٹرانزیکشن نمبر لکھیں؛ منتظم تصدیق کرے گا تو پروفائل چالو ہو جائے گا۔","Send amount to admin's number, enter transaction ID here; profile activates after admin confirms.")}</p></div>
  <div class="card"><h3>${this.L("میرا پروفائل","My Profile")}</h3>
+ <label>${this.L("اپنے بارے میں","About me")}</label><textarea id="tpBio" rows="3">${esc(t.bio||"")}</textarea>
+ <label class="row"><input type="checkbox" id="tpWifaq" style="width:auto" ${t.wifaq_registered?"checked":""}> ${this.L("وفاق المدارس سے رجسٹرڈ / سند موجود ہے","Wifaq registered / sanad available")}</label>
  <label>${this.L("تعلیم","Education")}</label><input id="tpEdu" value="${esc(t.education||"")}">
  <label>${this.L("تجربہ","Experience")}</label><input id="tpExp" value="${esc(t.experience||"")}">
  <label>${this.L("مضامین","Subjects")}</label><input id="tpSubj" value="${esc(t.subjects||"")}">
@@ -310,15 +332,19 @@ teacherDashHTML(){
    <span class="mut small">${b.age_years} ${this.L("سال","years")} · ${b.gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")} · ${esc(b.city||"")}, ${esc(b.country||"")}</span></span></div>`).join("")
   :`<p class="mut">—</p>`}</div></main>`},
 async saveTeacher(){const v=id=>document.getElementById(id).value.trim();
- try{await this.rpc("update_my_teacher",{p:{education:v("tpEdu"),experience:v("tpExp"),
+ try{await this.rpc("update_my_teacher",{p:{bio:v("tpBio"),wifaq_registered:document.getElementById("tpWifaq").checked,education:v("tpEdu"),experience:v("tpExp"),
    subjects:v("tpSubj"),class_time:v("tpTime"),city:v("tpCity"),country:v("tpCountry"),
    photo_url:window._tphoto||undefined,
    photo_permission:document.getElementById("tpPerm").checked}});
   this.D.loadedFor="";await this.refreshProfile();render();
   toast(this.L("پروفائل محفوظ ہو گیا ✓","Profile saved ✓"))}catch(e){toast(this.err(e))}},
 async claimPayment(){const v=id=>document.getElementById(id).value.trim();
- try{await this.rpc("submit_payment_claim",{p_amount:+v("payAmt"),
-   p_method:v("payMethod"),p_reference:v("payRef")});
+ try{let receipt="";
+  const rf=document.getElementById("payReceipt");
+  if(rf&&rf.files[0])receipt=await this.uploadDoc("payment-receipts",rf.files[0]);
+  await this.rpc("submit_payment_claim2",{p:{amount:+v("payAmt"),amount_expected:+v("payAmt"),
+   method:v("payMethod"),reference:v("payRef"),sender_name:v("paySender"),
+   sender_number:v("paySenderNum"),receipt_path:receipt}});
   toast(this.L("ادائیگی کی اطلاع منتظم کو بھیج دی گئی — تصدیق پر پروفائل چالو ہو گا۔","Payment submitted — profile activates after admin confirms."))
  }catch(e){toast(this.err(e))}},
 async decide(id,accept){try{await this.rpc("teacher_decide_request",
@@ -355,6 +381,84 @@ startClassTimer(){clearInterval(this._clsInt);let left=this.CLASS_MIN*60;
    toast(this.L("30 منٹ پورے — کلاس ختم ہو گئی۔","30 minutes complete — class ended."));
    this.leaveClass()}},1000)},
 
+
+/* ---------- v217: sanad / CNIC / verification (old system) ---------- */
+async uploadDoc(bucket,file){
+ if(!SB)throw new Error("offline");
+ if(file.size>5*1024*1024)throw new Error(this.L("فائل 5 MB سے چھوٹی ہونی چاہیے۔","File must be under 5 MB."));
+ const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"}[file.type];
+ if(!ext)throw new Error(this.L("صرف JPG، PNG، WEBP تصویر یا PDF قبول ہے۔","Only JPG, PNG, WEBP or PDF."));
+ const{data}=await SB.auth.getSession();
+ const uid=data&&data.session&&data.session.user.id;if(!uid)throw new Error("login required");
+ const path=uid+"/"+Date.now()+"."+ext;
+ const u=await SB.storage.from(bucket).upload(path,file,{contentType:file.type});
+ if(u.error)throw u.error;return path},
+async signed(bucket,path){if(!path){toast(this.L("فائل نہیں ملی","File not found"));return}
+ const{data,error}=await SB.storage.from(bucket).createSignedUrl(path,300);
+ if(error){toast(error.message);return}window.open(data.signedUrl,"_blank")},
+verifyHTML(t){
+ const st=t.verification||"not_submitted";
+ const stTxt={not_submitted:this.L("ابھی جمع نہیں کی","Not submitted"),
+  pending:this.L("جانچ کے مرحلے میں (عام طور پر 24 گھنٹے)","Under review (usually 24 hours)"),
+  approved:this.L("ویریفائی شدہ ✅","Verified ✅"),rejected:this.L("مسترد","Rejected")}[st]||st;
+ const ck=[[this.L("تعلیم / ڈگری","Education"),!!t.education],
+  [this.L("سند کی فائل","Sanad file"),!!t.sanad_path],
+  [this.L("پروفائل تصویر","Profile photo"),!!(t.photo_path||t.photo_url)],
+  [this.L("شناختی کارڈ نمبر","CNIC number"),!!(t.cnic_checked||t.cnic_entered||this.D.cnicEntered)],
+  [this.L("فون نمبر","Phone"),!!(S.user&&S.user.phone)]];
+ return `<div class="card"><h3>${this.L("استاد کی پروفائل — تصدیق","Teacher Profile — Verification")}</h3>
+ <p>${this.L("حالت","Status")}: <b>${stTxt}</b></p>
+ ${t.admin_note?`<p class="mut small">${this.L("ہماری ٹیم کا نوٹ","Our team note")}: ${esc(t.admin_note)}</p>`:""}
+ ${ck.map(c=>`<div class="row"><span class="grow">${c[1]?"✅":"⬜"} ${c[0]}</span></div>`).join("")}
+ <p>${this.L("سند","Sanad")}: ${t.sanad_path?this.L("✅ اپلوڈ ہو چکی (نئی چنیں تو بدل جائے گی)","✅ Uploaded"):"—"}</p>
+ <label>${this.L("📎 سند کی تصویر یا PDF چنیں","📎 Choose sanad photo or PDF")}</label>
+ <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="Profiles.upSanad(this)">
+ <p>${this.L("تصویر","Photo")}: ${(t.photo_path||t.photo_url)?"✅":"—"} ${t.photo_approved?this.L("منظور ✅","Approved ✅"):this.L("منظوری باقی","Approval pending")}</p>
+ <label>${this.L("📷 پروفائل تصویر چنیں","📷 Choose profile photo")}</label>
+ <input type="file" accept="image/jpeg,image/png,image/webp" onchange="Profiles.upPhoto(this)">
+ <div class="card"><b>🔒 ${this.L("آپ کی معلومات محفوظ ہیں","Your information is safe")}</b>
+ <p class="mut small">${this.L("بچوں کے ساتھ کام کرنے والوں کی اصل شناخت جانچنے کے لیے۔ شناختی کارڈ کا صرف سامنے والا رخ بھیجیں۔ نمبر اصل صورت میں محفوظ نہیں ہوتا، صرف الجھا ہوا نشان رہتا ہے۔ جانچ کے بعد بھیجی گئی تصاویر ڈیلیٹ کر دی جاتی ہیں۔","Identity check for work with children. Send only the front of the CNIC. The number is never stored in original form. Images are deleted after checking.")}</p></div>
+ <p>${this.L("شناختی کارڈ","CNIC")}: <b>${t.cnic_checked?this.L("✅ جانچ ہو چکی","✅ Checked"):this.L("نمبر درج کریں (جانچ باقی)","Enter number (check pending)")}</b>
+ ${t.docs_deleted_at?" · "+this.L("دستاویزات ڈیلیٹ ہو چکی ہیں","Documents deleted"):""}</p>
+ <input id="tpCnic" dir="ltr" inputmode="numeric" maxlength="15" placeholder="${this.L("شناختی کارڈ نمبر (13 ہندسے)","CNIC number (13 digits)")}">
+ <div class="chips"><button class="chip" onclick="Profiles.showCard()">🖨 ${this.L("تصدیقی کارڈ بنائیں","Verification card")}</button>
+ <button class="chip" onclick="Profiles.videoVerify()">📞 ${this.L("ویڈیو کال پر شناخت","Video identity check")}</button></div>
+ <div id="verifyCard"></div>
+ ${["not_submitted","rejected"].includes(st)?`<p><button class="btn big" onclick="Profiles.submitVerify()">${this.L("ویریفکیشن کے لیے بھیجیں","Submit for verification")}</button></p>`:""}
+ </div>`},
+async ensureCnic(){const el=document.getElementById("tpCnic");
+ if(!el||!el.value.trim())return true;
+ const r=await this.rpc("submit_cnic",{num:el.value});
+ if(r==="ok"||r==="checked"){this.D.cnicEntered=true;return true}
+ toast({invalid:this.L("شناختی کارڈ نمبر 13 ہندسوں کا لکھیں۔","CNIC must be 13 digits."),
+  duplicate:this.L("یہ کارڈ نمبر پہلے سے کسی اور پروفائل پر درج ہے۔","This CNIC is already on another profile."),
+  limit:this.L("کوششیں پوری ہو گئیں — منتظم سے رابطہ کریں۔","Attempts used up — contact admin.")}[r]||r);
+ return false},
+async upSanad(inp){try{const p=await this.uploadDoc("sanad",inp.files[0]);
+ await this.rpc("update_my_teacher",{p:{sanad_path:p}});
+ toast(this.L("✅ سند اپلوڈ ہو گئی","✅ Sanad uploaded"));
+ this.D.loadedFor="";await this.refreshProfile();render()}catch(e){toast(this.err(e))}},
+async upPhoto(inp){try{const p=await this.uploadDoc("teacher-photos",inp.files[0]);
+ await this.rpc("update_my_teacher",{p:{photo_path:p}});
+ toast(this.L("✅ تصویر اپلوڈ ہو گئی — منظوری کے بعد طلبہ کو نظر آئے گی۔","✅ Photo uploaded — shown after approval."));
+ this.D.loadedFor="";await this.refreshProfile();render()}catch(e){toast(this.err(e))}},
+showCard(){const t=(this.D.profile&&this.D.profile.teacher)||{};
+ const el=document.getElementById("verifyCard");if(!el)return;
+ el.innerHTML=`<div class="card" style="text-align:center"><h3>${this.L("قرآن پاک ڈیجیٹل استاد","Quran Pak Digital Ustad")}</h3>
+ <p><b>${esc(t.name||S.user.name)}</b></p>
+ <p>${this.L("تصدیقی کوڈ","Verification code")}: <b dir="ltr">${esc(t.verify_code||"—")}</b></p>
+ <p class="mut small">${this.L("اس کارڈ اور اپنے شناختی کارڈ کی تصویر منتظم کو بھیجیں۔ سیلفی میں یہ کوڈ لکھ کر دکھائیں۔","Send this card and your CNIC photo to admin. Show this code in your selfie.")}</p>
+ <button class="chip" onclick="window.print()">${this.L("چھاپیں / محفوظ کریں","Print / save")}</button></div>`},
+videoVerify(){const t=(this.D.profile&&this.D.profile.teacher)||{};
+ const room="qpdu-verify-"+String(t.verify_code||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ window.open("https://meet.jit.si/"+room,"_blank");
+ toast(this.L("ویڈیو کال کھل گئی — منتظم کو وقت بتا کر اسی لنک پر آئیں۔","Video call opened — agree a time with admin."))},
+async submitVerify(){try{if(!(await this.ensureCnic()))return;
+ const r=await this.rpc("submit_verification");
+ if(r!=="ok"){toast(r);return}
+ toast(this.L("آپ کی درخواست ویریفائی ہونے کے لیے بھیج دی گئی ہے۔ سب کچھ ٹھیک ہوا تو عام طور پر 24 گھنٹے میں منظوری مل جائے گی۔ اب کھلنے والے کارڈ اور اپنے شناختی کارڈ کی تصویر واٹس ایپ پر بھیجیں۔","Verification submitted. Usually approved within 24 hours. Send the card and CNIC photo on WhatsApp."));
+ this.D.loadedFor="";await this.refreshProfile();render();this.showCard()}catch(e){toast(this.err(e))}},
+
 /* ---------- منتظم ---------- */
 adminHTML(){
  const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
@@ -366,7 +470,7 @@ adminHTML(){
  const q=this.D.adminQ,t=this.D.adminT,p=this.D.adminP;
  if(q===null||t===null||p===null)
   return head+`<div class="card">${this.L("لوڈ ہو رہا ہے…","Loading…")}</div></main>`;
- return head+`
+ return head+this.adminSectionsHTML()+`
  <div class="card"><h3>1) ${this.L("درخواستیں — پہلے آپ منظور کریں، پھر استاد کے پاس جائے گی","Requests — you approve first, then teacher")}</h3>
  ${q.length?q.map(r=>`<div class="card"><b>${esc(r.child_name||r.student_name)}</b>
    ${r.child_age!=null?`<span class="mut small">${r.child_age} ${this.L("سال","years")} · ${r.child_gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")}</span>`:""}
@@ -400,6 +504,66 @@ adminHTML(){
    <button class="chip" onclick="Profiles.adminReactivate(${+x.id})">${this.L("ایک مہینہ دوبارہ چالو","Reactivate 1 month")}</button>
    <button class="chip" onclick="Profiles.adminExpire(${+x.id})">${this.L("ابھی بند کریں","Expire now")}</button>
    </div></div>`}).join(""):`<p class="mut">—</p>`}</div></main>`},
+
+adminSectionsHTML(){
+ const s=this.D.adminS;if(!s)return "";
+ const sec=(title,list,fn)=>`<div class="card"><h3>${title} (<span class="num">${(list||[]).length}</span>)</h3>
+  ${(list||[]).length?list.map(fn).join(""):`<p class="mut">${this.L("کچھ نہیں","Nothing")}</p>`}</div>`;
+ return `<div class="chips"><button class="chip" onclick="Profiles.D.loadedFor='';Profiles.load('admin')">🔄 ${this.L("تازہ کریں","Refresh")}</button></div>`
+ +sec(this.L("ویریفکیشن کے منتظر اساتذہ","Teachers awaiting verification"),s.pending_teachers,x=>`
+  <div class="card"><b>${esc(x.name)}</b> <span class="mut small">${esc(x.city||"")} · <span dir="ltr">${esc(x.phone||"")}</span></span>
+  <div>${esc(x.education||"")}</div><div class="mut small">${esc(x.experience||"")} ${x.wifaq_registered?"· وفاق ✅":""}</div>
+  <div class="mut small">${this.L("کوڈ","Code")}: <b dir="ltr">${esc(x.verify_code||"")}</b> · ${x.cnic_entered?this.L("کارڈ نمبر درج ✅","CNIC entered ✅"):this.L("کارڈ نمبر درج نہیں ❌","CNIC not entered ❌")} · ${x.cnic_checked?this.L("جانچ ہو چکی ✅","Checked ✅"):this.L("جانچ باقی","Check pending")}</div>
+  <input id="cn-${+x.id}" dir="ltr" inputmode="numeric" placeholder="${this.L("کارڈ پر لکھا نمبر","Number on card")}">
+  <input id="cd-${+x.id}" dir="ltr" placeholder="${this.L("سیلفی میں لکھا کوڈ (QS-…)","Code in selfie (QS-…)")}">
+  <div class="chips"><button class="chip" onclick="Profiles.adminCheck(${+x.id})">🔍 ${this.L("جانچیں","Check")}</button>
+  <button class="chip" onclick="Profiles.signed('sanad','${esc(x.sanad_path||"")}')">${this.L("سند دیکھیں","View sanad")}</button>
+  <button class="chip on" onclick="Profiles.adminVerify2(${+x.id},true)">${this.L("ویریفائی","Verify")}</button>
+  <button class="chip" onclick="Profiles.adminVerify2(${+x.id},false)">${this.L("مسترد","Reject")}</button></div></div>`)
+ +sec(this.L("ادائیگیوں کی منظوری","Payment approvals"),s.payments,x=>`
+  <div class="card"><b>${esc(x.teacher_name)}</b> <span class="mut small" dir="ltr">${esc(x.phone||"")}</span>
+  <div>${x.kind==="registration"?this.L("رجسٹریشن","Registration"):this.L("ماہانہ","Monthly")} · ${esc(x.method||"")} · ${this.L("مطلوبہ","Expected")} <span class="num">${x.amount_expected||x.amount}</span> · ${this.L("بھیجی","Paid")} <span class="num">${x.amount}</span>
+  ${(+x.amount)!==(+x.amount_expected)?" ⚠️ "+this.L("رقم مختلف ہے","Amount differs"):""}</div>
+  <div class="mut small">${this.L("بھیجنے والا","Sender")}: ${esc(x.sender_name||"")} · <span dir="ltr">${esc(x.sender_number||"")}</span> · ${this.L("ٹرانزیکشن","Transaction")}: <span dir="ltr">${esc(x.reference||"")}</span></div>
+  <div class="chips"><button class="chip" onclick="Profiles.signed('payment-receipts','${esc(x.receipt_path||"")}')">${this.L("رسید دیکھیں","View receipt")}</button>
+  <button class="chip on" onclick="Profiles.adminPay(${+x.id},true)">${this.L("منظور","Approve")}</button>
+  <button class="chip" onclick="Profiles.adminPay(${+x.id},false)">${this.L("مسترد","Reject")}</button></div></div>`)
+ +sec(this.L("شناختی دستاویزات ڈیلیٹ کرنی ہیں (واٹس ایپ سے مٹا کر بٹن دبائیں)","Identity documents to delete"),s.docs,x=>`
+  <div class="row"><span class="grow"><b>${esc(x.name)}</b></span>
+  <button class="chip" onclick="Profiles.adminDocs(${+x.id})">🗑 ${this.L("دستاویزات ڈیلیٹ ہو گئیں","Documents deleted")}</button></div>`)
+ +sec(this.L("نئی تصاویر کی منظوری","New photo approvals"),s.photos,x=>`
+  <div class="row"><span class="grow"><b>${esc(x.name)}</b></span>
+  <button class="chip" onclick="Profiles.signed('teacher-photos','${esc(x.photo_path||"")}')">${this.L("تصویر دیکھیں","View photo")}</button>
+  <button class="chip on" onclick="Profiles.adminPhoto(${+x.id})">${this.L("تصویر منظور کریں","Approve photo")}</button></div>`)
+ +sec(this.L("ریکویسٹس کی منظوری","Request approvals"),s.requests,x=>`
+  <div class="card"><b>${esc(x.student_name)}</b>${x.child_name?" ("+esc(x.child_name)+")":""} ← ${esc(x.teacher_name)}
+  <div class="mut small">${esc(x.message||"")}</div>
+  <div class="chips"><button class="chip on" onclick="Profiles.adminDecide(${+x.id},true)">${this.L("منظور","Approve")}</button>
+  <button class="chip" onclick="Profiles.adminDecide(${+x.id},false)">${this.L("نامنظور","Reject")}</button></div></div>`)
+ +sec(this.L("رپورٹس","Reports"),s.reports,x=>`
+  <div class="card">${esc(x.reporter_name)} ${this.L("نے","reported")} ${esc(x.teacher_name)} ${this.L("کی رپورٹ کی","")}
+  <div class="mut small">${esc(x.reason||"")}</div>
+  <button class="chip" onclick="Profiles.adminReport(${+x.id})">${this.L("بند کریں","Close")}</button></div>`)
+ +sec(this.L("صارفین اور فیس","Users and fees"),s.users,x=>`
+  <div class="row"><span class="grow"><b>${esc(x.name)}</b> <span class="mut small">${x.role==="teacher"?this.L("استاد","Teacher"):this.L("طالب علم","Student")} · <span dir="ltr">${esc(x.phone||"")}</span> · ${esc(x.city||"")}
+  ${x.fee_status?" · "+this.L("فیس","Fee")+": "+(x.fee_status==="paid"?this.L("ادا شدہ ✅","Paid ✅"):this.L("ادا نہیں ہوئی","Unpaid")):""}</span></span>
+  ${x.teacher_id?`<button class="chip" onclick="Profiles.adminRecord(${+x.teacher_id},${x.fee_status==="paid"?500:300})">${this.L("ادا شدہ کریں","Mark paid")}</button>
+  <button class="chip" onclick="Profiles.adminExpire(${+x.teacher_id})">${this.L("غیر ادا کریں","Mark unpaid")}</button>`:""}</div>`);
+},
+async adminCheck(id){try{const r=await this.rpc("admin_check_cnic",
+ {p_teacher_id:id,p_cnic:document.getElementById("cn-"+id).value,
+  p_code:document.getElementById("cd-"+id).value});
+ toast(r);this.D.loadedFor="";this.load("admin")}catch(e){toast(this.err(e))}},
+async adminVerify2(id,ok){const note=ok?null:prompt(this.L("مسترد کرنے کی وجہ:","Reason for rejection:"));
+ if(!ok&&note===null)return;
+ try{await this.rpc("admin_verify_teacher2",{p_id:id,p_approve:ok,p_note:note});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
+async adminDocs(id){try{await this.rpc("admin_docs_deleted",{p_teacher_id:id});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
+async adminPhoto(id){try{await this.rpc("admin_photo_approve",{p_teacher_id:id});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
+async adminReport(id){try{await this.rpc("admin_close_report",{p_id:id});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
 async adminDecide(id,ok){try{await this.rpc("admin_decide_request",{p_id:id,p_approve:ok});
  this.D.loadedFor="";this.load("admin");toast(ok?this.L("منظور — اب استاد کے ڈیش بورڈ میں ہے ✓","Approved — now in teacher dashboard ✓"):this.L("منظور نہیں کیا گیا","Rejected"))}catch(e){toast(this.err(e))}},
 async adminPay(id,ok){try{await this.rpc(ok?"apply_payment":"admin_reject_payment",ok?{p_payment_id:id}:{p_id:id});

@@ -904,10 +904,14 @@ account(){const ur=S.lang==="ur";
   <div id="studentFields" style="display:${role==="student"?"block":"none"}">
    <label>${ur?"بچے کا نام":"Child name"}</label><input id="pChild">
    <label>${ur?"بچے کی تاریخ پیدائش":"Child date of birth"}</label><input id="pDob" type="date">
+   <label>${ur?"سرپرست کی جنس":"Guardian gender"}</label><select id="pGenderS"><option value="male">${ur?"مرد":"Male"}</option><option value="female">${ur?"خاتون":"Female"}</option></select>
+   <label class="row"><input type="checkbox" id="pGuardian" style="width:auto" checked> ${ur?"18 سال سے کم عمر طالب علم کا اکاؤنٹ والدین یا سرپرست بنائیں۔":"Under-18 accounts are made by a parent/guardian."}</label>
    <label>${ur?"بچہ":"Child"}</label><select id="pChildGender"><option value="boy">${ur?"لڑکا":"Boy"}</option><option value="girl">${ur?"لڑکی":"Girl"}</option></select>
    <p class="mut small">${ur?"طالب علم کے لیے سب مفت ہے۔ بچے کا نمبر کسی کو نظر نہیں آتا۔":"Free for students. The child's number is never shown."}</p></div>
   <div id="teacherFields" style="display:${role==="teacher"?"block":"none"}">
    <label>${ur?"جنس":"Gender"}</label><select id="pGender"><option value="male">${ur?"مرد استاد":"Male teacher"}</option><option value="female">${ur?"استانی":"Lady teacher"}</option></select>
+   <label>${ur?"اپنے بارے میں":"About me"}</label><textarea id="pBio" rows="3"></textarea>
+   <label class="row"><input type="checkbox" id="pWifaq" style="width:auto"> ${ur?"وفاق المدارس سے رجسٹرڈ / سند موجود ہے":"Wifaq registered / sanad available"}</label>
    <label>${ur?"تعلیم":"Education"}</label><input id="pEdu" placeholder="${ur?"مثلاً حافظِ قرآن، عالم":"e.g. Hafiz, Alim"}">
    <label>${ur?"تجربہ":"Experience"}</label><input id="pExp" placeholder="${ur?"مثلاً 5 سال":"e.g. 5 years"}">
    <label>${ur?"مضامین":"Subjects"}</label><input id="pSubj" placeholder="نورانی قاعدہ، ناظرہ قرآن">
@@ -948,7 +952,7 @@ async doCompleteProfile(){const v=id=>{const e=document.getElementById(id);retur
  if(!v("pName")||!v("pPhone")){toast(ur?"نام اور موبائل نمبر لکھیں۔":"Enter name and mobile number.");return}
  if(role==="student"&&(!v("pChild")||!v("pDob"))){toast(ur?"بچے کا نام اور تاریخ پیدائش لکھیں۔":"Enter child name and date of birth.");return}
  const r=await Profiles.completeProfile({role,name:v("pName"),phone:v("pPhone"),city:v("pCity"),country:v("pCountry"),
-  gender:v("pGender"),edu:v("pEdu"),exp:v("pExp"),subj:v("pSubj"),time:v("pTime"),cnic:v("pCnic"),
+  gender:role==="teacher"?v("pGender"):v("pGenderS"),bio:v("pBio"),wifaq:!!(document.getElementById("pWifaq")||{}).checked,edu:v("pEdu"),exp:v("pExp"),subj:v("pSubj"),time:v("pTime"),cnic:v("pCnic"),
   photo:window._photo||"",photoPerm:!!(document.getElementById("pPerm")||{}).checked,
   childName:v("pChild"),childDob:v("pDob"),childGender:v("pChildGender")});
  if(r.err)toast(r.err);
