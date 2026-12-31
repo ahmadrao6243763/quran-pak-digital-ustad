@@ -1,0 +1,373 @@
+/* v214 — استاد + طالب علم پروفائل، درخواست، ادائیگی، ویڈیو کلاس
+   اصل نظام Supabase میں ہے (supabase-schema.sql v214): درخواست پہلے
+   منتظم کے پاس، پھر استاد کے پاس؛ قبول ہونے پر ہی نمبر دونوں کو نظر
+   آتے ہیں، اس سے پہلے دھندلے۔ بچوں کے نمبر کبھی نظر نہیں آتے۔
+   استاد: رجسٹریشن 300 روپے (پہلا مہینہ شامل)، پھر 500 روپے ماہانہ؛
+   مدت ختم ہو تو پروفائل آن لائن نظر نہیں آتا۔ */
+const Profiles={
+REG_FEE:300,MONTH_FEE:500,CLASS_MIN:30,
+D:{teachers:null,myReq:null,inbox:null,classes:null,profile:null,
+   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""},
+ur(){return S.lang==="ur"},
+L(ur,en){return this.ur()?ur:en},
+status(s){const m={
+ pending_admin:["منتظم کی منظوری باقی ہے","Waiting for admin approval"],
+ pending_teacher:["منتظم نے منظور کر لیا — استاد کا جواب باقی ہے","Admin approved — waiting for teacher"],
+ accepted:["قبول ہو گئی ✓","Accepted ✓"],
+ rejected_admin:["منتظم نے منظور نہیں کیا","Not approved by admin"],
+ rejected_teacher:["استاد نے قبول نہیں کیا","Teacher declined"],
+ cancelled:["منسوخ کر دی گئی","Cancelled"],
+ pending:["ادائیگی کی تصدیق باقی ہے","Payment confirmation pending"],
+ confirmed:["ادائیگی تصدیق شدہ ✓","Payment confirmed ✓"],
+ rejected:["ادائیگی منظور نہیں ہوئی","Payment not approved"]};
+ const x=m[s]||[s,s];return this.ur()?x[0]:x[1]},
+childId(){const c=S.child;return c&&/^\d+$/.test(String(c.id||""))?+c.id:null},
+async rpc(fn,args){if(!SB)throw new Error("offline");
+ const{data,error}=await SB.rpc(fn,args||{});if(error)throw error;return data},
+err(e){const m=String(e&&e.message||e||"");
+ if(/age\/gender/.test(m))return this.L("10 سال یا اس سے بڑے لڑکے کے لیے مرد استاد اور لڑکی کے لیے استانی ہی منتخب ہو سکتی ہے۔","Age rule: 10+ boy — male teacher; 10+ girl — lady teacher.");
+ if(/login required|JWT|not authenticated/i.test(m))return this.L("پہلے حساب میں داخل ہوں۔","Please sign in first.");
+ if(/teacher not available/.test(m))return this.L("یہ استاد اس وقت دستیاب نہیں (مدت ختم یا تصدیق باقی)۔","Teacher not available right now.");
+ if(/first payment/.test(m))return this.L("پہلی ادائیگی 300 روپے رجسٹریشن ہے (پہلا مہینہ شامل)۔","First payment is Rs300 registration (first month included).");
+ if(/already|duplicate|unique/i.test(m))return this.L("یہ پہلے سے موجود ہے — درخواست پہلے ہی بھیجی جا چکی ہے۔","Already exists — request already sent.");
+ return this.L("انٹرنیٹ یا سرور کا مسئلہ ہے، دوبارہ کوشش کریں۔","Network/server problem, please retry.")+" ("+m.slice(0,90)+")"},
+
+/* ---------- حساب: Supabase اصل، مقامی صرف آف لائن متبادل ---------- */
+async register(f){
+ if(SB){try{
+  const{data,error}=await SB.auth.signUp({email:f.email.toLowerCase(),password:f.password});
+  if(error)throw error;
+  if(!data.session)return{err:this.L("حساب بن گیا۔ ای میل پر تصدیقی لنک آیا ہوگا، اسے دبا کر پھر داخل ہوں۔ (منتظم Supabase میں ای میل تصدیق بند بھی کر سکتا ہے۔)","Account created. Confirm via the email link, then sign in.")};
+  const cnicHash=f.cnic?await Verify.hash(f.cnic.replace(/\D/g,"")):"";
+  await this.rpc("register_account",{p:{role:f.role,name:f.name,gender:f.gender,
+    email:f.email,phone:Verify.normPhone(f.phone),cnic_hash:cnicHash,
+    city:f.city||"",country:f.country||"Pakistan",education:f.edu||"",
+    experience:f.exp||"",subjects:f.subj||"",class_time:f.time||"",
+    photo_url:f.photo||"",photo_permission:!!f.photoPerm,
+    child_name:(f.children&&f.children[0]||{}).name||"",
+    child_dob:(f.children&&f.children[0]||{}).dob||"",
+    child_gender:(f.children&&f.children[0]||{}).gender||""}});
+  await this.refreshProfile();return{ok:true};
+ }catch(e){if(/already registered|already exists/i.test(e.message||""))
+   return{err:this.L("یہ ای میل پہلے سے موجود ہے، داخل ہوں۔","Email already registered, sign in.")};
+  return{err:this.err(e)}}}
+ return Verify.register(f)},
+async login(idRaw,password){
+ if(SB&&/@/.test(idRaw)){try{
+  const{error}=await SB.auth.signInWithPassword(
+    {email:idRaw.trim().toLowerCase(),password});
+  if(error)throw error;
+  await this.refreshProfile();
+  if(!S.user)return{err:this.L("حساب کا پروفائل نہیں ملا — نیا حساب بنائیں۔","Profile not found — create account.")};
+  return{ok:true};
+ }catch(e){const r=await Verify.login(idRaw,password);
+   if(r.ok)return r;return{err:this.err(e)}}}
+ return Verify.login(idRaw,password)},
+async refreshProfile(){
+ try{const p=await this.rpc("my_profile");
+  if(p&&p.account){const a=p.account;
+   S.user={id:String(a.id),accountId:a.id,name:a.name,role:a.role,
+     email:a.email||"",phone:a.phone||"",city:a.city||"",country:a.country||"",
+     isAdmin:!!p.is_admin,teacherId:p.teacher?p.teacher.id:null};
+   const ch=(p.children||[])[0];
+   if(ch)S.child={id:ch.id,name:ch.name,dob:ch.dob,
+     gender:ch.gender==="female"?"girl":"boy",seeking:!!ch.seeking_teacher};
+   this.D.profile=p;save();return p}
+  if(p&&p.is_admin&&S.user)S.user.isAdmin=true;
+ }catch(e){}return null},
+async restore(){if(!SB)return;try{
+  const{data}=await SB.auth.getSession();
+  if(data&&data.session)await this.refreshProfile()}catch(e){}},
+async logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
+ this.D={teachers:null,myReq:null,inbox:null,classes:null,profile:null,
+   adminQ:null,adminT:null,adminP:null,browse:null,loadedFor:""};
+ Verify.logout()},
+
+/* ---------- ڈیٹا لوڈ ---------- */
+async load(view){
+ try{
+  if(view==="teachers")this.D.teachers=
+    await this.rpc("visible_teachers",{p_child_id:this.childId()});
+  if(view==="myRequests"){this.D.myReq=await this.rpc("my_requests");
+    this.D.classes=await this.rpc("my_classes")}
+  if(view==="teacherDash"){await this.refreshProfile();
+    this.D.inbox=await this.rpc("teacher_inbox");
+    this.D.classes=await this.rpc("my_classes");
+    try{this.D.browse=await this.rpc("teacher_browse_children")}catch(e){this.D.browse=[]}}
+  if(view==="admin"){this.D.adminQ=await this.rpc("admin_queue");
+    this.D.adminT=await this.rpc("admin_teachers");
+    this.D.adminP=await this.rpc("admin_payments")}
+ }catch(e){this.D.loadErr=this.err(e)}
+ if(route.view===view)render()},
+after(view){
+ if(!["teachers","myRequests","teacherDash","admin"].includes(view))this.D.loadedFor="";
+ if(["teachers","myRequests","teacherDash","admin"].includes(view)
+    &&this.D.loadedFor!==view+":"+(S.user?S.user.id:"")+":"+(this.childId()||"")){
+  this.D.loadedFor=view+":"+(S.user?S.user.id:"")+":"+(this.childId()||"");
+  if(SB)this.load(view)}},
+
+/* ---------- استاد فہرست (طالب علم دیکھتا ہے) ---------- */
+blurPhone(){return `<span class="blurphone" dir="ltr">03•• •••••••</span>
+ <span class="mut small">${this.L("نمبر درخواست قبول ہونے پر نظر آئے گا","Number shown after request is accepted")}</span>`},
+teacherCard(x){
+ const fem=x.gender==="female";
+ return `<div class="card teacher"><div class="thead">
+ <span class="tphoto"><span class="avatar">${x.photo_url?`<img src="${esc(x.photo_url)}" alt="">`:fem?femaleAvatar():artImg("teacher")}</span>
+ <span class="tick" title="${this.L("تصدیق شدہ","Verified")}">${icon("check")}</span></span>
+ <div class="grow"><h3>${esc(x.name)} <span class="vtick" aria-label="verified">✔</span></h3>
+ <div class="mut">${esc(x.education||(fem?"عالمہ، حافظہ":"حافظِ قرآن"))}</div>
+ <span class="pill">${this.L(fem?"تصدیق شدہ استانی":"تصدیق شدہ استاد","Verified teacher")}</span></div></div>
+ <div class="tstats">
+  <div><b>${esc(x.experience||"—")}</b><span class="mut small">${this.L("تجربہ","Experience")}</span></div>
+  <div><b>${esc(x.city||"—")}</b><span class="mut small">${this.L("شہر","City")}</span></div>
+  <div><b>${esc(x.country||"Pakistan")}</b><span class="mut small">${this.L("ملک","Country")}</span></div></div>
+ <div class="trow">${icon("read")}<span class="grow">${esc(x.subjects||"نورانی قاعدہ، ناظرہ قرآن")}</span></div>
+ <div class="trow">${icon("clock")}<span class="grow">${esc(x.class_time||this.L("کلاس کا وقت استاد طے کرے گا","Class time set by teacher"))} · ${this.L("ویڈیو کلاس 30 منٹ، اسی ویب سائٹ پر","30-min video class on this site")}</span></div>
+ <div class="trow"><span class="grow">${this.blurPhone()}</span></div>
+ <button class="btn big" onclick="Profiles.request(${+x.id})">${this.L(fem?"استانی کو درخواست بھیجیں":"استاد کو درخواست بھیجیں","Send request")}</button></div>`},
+listHTML(){
+ const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
+ <h2 class="grow" style="text-align:center">${this.L("تصدیق شدہ استاد","Verified Teachers")}</h2></div>
+ ${S.child?`<p class="mut small">${esc(S.child.name)} · <span class="num">${Verify.age(S.child.dob)}</span> ${this.L("سال","years")} — ${this.L("10 سال سے کم بچے کے لیے تمام استاد؛ 10 سال یا بڑے لڑکے کے لیے مرد استاد، لڑکی کے لیے استانی۔","Under 10: all teachers; 10+ boy: male, girl: lady teacher.")}</p>`:""}
+ <div class="chips"><button class="chip" onclick="go('settings','myRequests')">${this.L("میری درخواستیں","My requests")}</button>
+ ${S.user&&S.user.role==="teacher"?`<button class="chip" onclick="go('settings','teacherDash')">${this.L("استاد ڈیش بورڈ","Teacher dashboard")}</button>`:""}
+ ${S.user&&S.user.isAdmin?`<button class="chip" onclick="go('settings','admin')">${this.L("منتظم","Admin")}</button>`:""}</div>`;
+ if(!SB||this.D.teachers===null&&!this.D.loadErr){
+  const local=Verify.teachers();
+  return head+(SB?`<div class="card">${this.L("استاد لوڈ ہو رہے ہیں…","Loading teachers…")}</div>`:"")
+   +(local.length?`<p class="mut small">${this.L("نمونہ پروفائل (اصل استاد آن لائن آتے ہی یہ ہٹ جائیں گے)","Sample profiles")}</p>`
+     +local.map(x=>this.teacherCard({id:0,name:x.name,gender:x.gender,
+       education:x.edu,experience:x.exp,city:x.city||"",country:x.country||"Pakistan",
+       subjects:x.subj,class_time:x.time,photo_url:x.photo})).join("")
+     :`<div class="card">${this.L("کوئی استاد دستیاب نہیں","No teacher available")}</div>`)+`</main>`}
+ const list=this.D.teachers||[];
+ return head+(this.D.loadErr?`<div class="card">${esc(this.D.loadErr)}</div>`:"")
+  +(list.length?list.map(x=>this.teacherCard(x)).join("")
+    :`<div class="card">${this.L("اس وقت کوئی تصدیق شدہ استاد آن لائن نہیں۔ استاد کی مدت ختم ہو جائے تو پروفائل نظر نہیں آتا۔","No verified teacher online right now.")}</div>`)
+  +`</main>`},
+async request(teacherId){
+ if(!teacherId){toast(this.L("یہ نمونہ پروفائل ہے — اصل استاد آنے پر درخواست جائے گی۔","Sample profile — request opens with real teachers."));return}
+ if(!S.user){toast(this.L("پہلے حساب بنائیں / داخل ہوں، پھر درخواست بھیجیں۔","Create account / sign in first."));go("settings","account");return}
+ try{await this.rpc("create_request",{p_teacher_id:teacherId,
+   p_child_id:this.childId(),p_message:""});
+  this.D.loadedFor="";toast(this.L("درخواست بھیج دی گئی — پہلے منتظم منظور کرے گا، پھر استاد۔","Request sent — admin approves first, then teacher."));
+  go("settings","myRequests");
+ }catch(e){toast(this.err(e))}},
+
+/* ---------- میری درخواستیں + کلاسیں (طالب علم) ---------- */
+classRows(){
+ const cs=this.D.classes||[];if(!cs.length)return"";
+ return `<div class="card"><h3>${this.L("ویڈیو کلاسیں (30 منٹ)","Video classes (30 min)")}</h3>`
+ +cs.map(c=>`<div class="row"><span class="grow"><b>${esc(c.teacher_name||c.student_name||"")}</b>
+   ${c.child_name?"· "+esc(c.child_name):""}<br><span class="mut small">${new Date(c.starts_at).toLocaleString(this.ur()?"ur-PK":"en-GB")}</span></span>
+   ${c.room_name?`<button class="btn sm" onclick="Profiles.joinClass('${esc(c.room_name)}')">${this.L("کلاس میں داخل ہوں","Join class")}</button>`
+     :`<span class="mut small">${this.L("وقت پر بٹن کھلے گا","Join opens at class time")}</span>`}</div>`).join("")
+ +`</div>`},
+myRequestsHTML(){
+ const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings','teachers')">${icon("back")}</button>
+ <h2 class="grow" style="text-align:center">${this.L("میری درخواستیں","My Requests")}</h2></div>`;
+ if(!S.user)return head+`<div class="card">${this.L("پہلے داخل ہوں۔","Sign in first.")}
+   <p><button class="btn big" onclick="go('settings','account')">${this.L("داخل ہوں","Sign in")}</button></p></div></main>`;
+ if(this.D.myReq===null)return head+`<div class="card">${this.L("لوڈ ہو رہا ہے…","Loading…")}</div></main>`;
+ const list=this.D.myReq||[];
+ return head+this.classRows()
+ +(list.length?list.map(r=>`<div class="card"><b>${esc(r.teacher_name)}</b>
+   <span class="pill">${this.status(r.status)}</span>
+   <div class="mut small">${esc(r.child_name||"")} ${r.teacher_city?"· "+esc(r.teacher_city)+", "+esc(r.teacher_country):""}</div>
+   <div class="trow"><span class="grow">${r.status==="accepted"
+     ?`${this.L("استاد کا نمبر","Teacher number")}: <b dir="ltr">${esc(r.teacher_phone)}</b>`
+     :this.blurPhone()}</span></div>
+   ${["pending_admin","pending_teacher"].includes(r.status)
+     ?`<button class="chip" onclick="Profiles.cancel(${+r.id})">${this.L("درخواست منسوخ کریں","Cancel request")}</button>`:""}
+   </div>`).join("")
+  :`<div class="card">${this.L("ابھی کوئی درخواست نہیں۔ استاد منتخب کر کے درخواست بھیجیں۔","No requests yet.")}</div>`)
+ +this.studentProfileHTML()+`</main>`},
+studentProfileHTML(){
+ const p=this.D.profile,ch=(p&&p.children)||[];
+ return `<div class="card"><h3>${this.L("میرا پروفائل","My Profile")}</h3>
+ <div class="mut small">${esc(S.user.name)} ${S.user.city?"· "+esc(S.user.city)+", "+esc(S.user.country||""):""}</div>
+ ${ch.map(c=>`<div class="row"><span class="grow"><b>${esc(c.name)}</b>
+   <span class="mut small">${Verify.age(c.dob)} ${this.L("سال","years")} · ${c.gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")}</span></span>
+   <button class="chip ${c.seeking_teacher?"on":""}" onclick="Profiles.toggleSeeking(${+c.id},${!c.seeking_teacher})">
+   ${c.seeking_teacher?this.L("استاد تلاش: چالو","Seeking teacher: ON"):this.L("استاد تلاش: بند","Seeking teacher: OFF")}</button></div>`).join("")}
+ <p class="mut small">${this.L("«استاد تلاش» چالو کرنے پر صرف بچے کا پہلا نام، عمر اور شہر تصدیق شدہ استادوں کو نظر آئے گا — نمبر، تصویر اور تاریخِ پیدائش کبھی نہیں۔ 10 سال سے کم: تمام استاد؛ 10+ لڑکا: مرد استاد؛ 10+ لڑکی: استانی۔","Seeking ON shows only first name, age, city to verified teachers — never phone, photo or date of birth.")}</p>
+ <label>${this.L("بچے کا نام","Child name")}</label><input id="ncName">
+ <label>${this.L("تاریخ پیدائش","Date of birth")}</label><input id="ncDob" type="date">
+ <label>${this.L("بچہ","Child")}</label><select id="ncGender">
+  <option value="boy">${this.L("لڑکا","Boy")}</option>
+  <option value="girl">${this.L("لڑکی","Girl")}</option></select>
+ <p><button class="btn" onclick="Profiles.addChild()">${this.L("بچہ شامل کریں","Add child")}</button></p></div>`},
+async toggleSeeking(id,on){try{await this.rpc("set_seeking",{p_child_id:id,p_on:on});
+ this.D.loadedFor="";await this.refreshProfile();this.load("myRequests")}catch(e){toast(this.err(e))}},
+async addChild(){const v=id=>document.getElementById(id).value.trim();
+ if(!v("ncName")||!v("ncDob")){toast(this.L("نام اور تاریخ پیدائش لکھیں۔","Enter name and date of birth."));return}
+ try{await this.rpc("add_child",{p_name:v("ncName"),p_dob:v("ncDob"),p_gender:v("ncGender")});
+  this.D.loadedFor="";await this.refreshProfile();this.load("myRequests");
+  toast(this.L("بچہ شامل ہو گیا ✓","Child added ✓"))}catch(e){toast(this.err(e))}},
+async cancel(id){try{await this.rpc("cancel_request",{p_id:id});
+ this.D.loadedFor="";this.load("myRequests")}catch(e){toast(this.err(e))}},
+
+/* ---------- استاد ڈیش بورڈ ---------- */
+teacherDashHTML(){
+ const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings','teachers')">${icon("back")}</button>
+ <h2 class="grow" style="text-align:center">${this.L("استاد ڈیش بورڈ","Teacher Dashboard")}</h2></div>`;
+ if(!S.user||S.user.role!=="teacher")
+  return head+`<div class="card">${this.L("یہ حصہ استاد کے حساب کے لیے ہے۔","For teacher accounts.")}</div></main>`;
+ if(this.D.inbox===null)return head+`<div class="card">${this.L("لوڈ ہو رہا ہے…","Loading…")}</div></main>`;
+ const t=(this.D.profile&&this.D.profile.teacher)||{};
+ const paid=t.paid_until&&new Date(t.paid_until)>new Date();
+ const inbox=this.D.inbox||[],browse=this.D.browse||[];
+ return head+`
+ <div class="card"><h3>${esc(t.name||S.user.name)} ${t.verification==="approved"?'<span class="vtick">✔</span>':""}</h3>
+ <div class="trow"><span class="grow">${this.L("تصدیق","Verification")}: <b>${t.verification==="approved"?this.L("تصدیق شدہ ✓","Verified ✓"):this.L("منتظم کی تصدیق باقی ہے","Waiting for admin verification")}</b></span></div>
+ <div class="trow"><span class="grow">${this.L("پروفائل آن لائن","Profile online")}: <b>${paid?this.L("ہاں — مدت ","Yes — until ")+new Date(t.paid_until).toLocaleDateString(this.ur()?"ur-PK":"en-GB"):this.L("نہیں — ادائیگی / مدت ختم","No — payment due / expired")}</b></span></div>
+ <p class="mut small">${this.L("رجسٹریشن 300 روپے (پہلا مہینہ شامل)، اس کے بعد 500 روپے ماہانہ۔ مدت ختم ہونے پر پروفائل طلبہ کو نظر نہیں آتا؛ ادائیگی کی تصدیق پر منتظم دوبارہ چالو کر دیتا ہے۔","Registration Rs300 (first month included), then Rs500/month. On expiry the profile hides until payment is confirmed.")}</p>
+ <label>${this.L("ادائیگی کی رقم (روپے)","Amount (Rs)")}</label>
+ <select id="payAmt"><option value="300">300 — ${this.L("رجسٹریشن + پہلا مہینہ","Registration + first month")}</option>
+ <option value="500">500 — ${this.L("ایک مہینہ","One month")}</option>
+ <option value="1000">1000 — ${this.L("دو مہینے","Two months")}</option>
+ <option value="1500">1500 — ${this.L("تین مہینے","Three months")}</option></select>
+ <label>${this.L("طریقہ (ایزی پیسہ / جاز کیش / بینک)","Method (Easypaisa / JazzCash / Bank)")}</label><input id="payMethod">
+ <label>${this.L("ٹرانزیکشن نمبر / حوالہ","Transaction ID / reference")}</label><input id="payRef">
+ <p><button class="btn big" onclick="Profiles.claimPayment()">${this.L("ادائیگی کی اطلاع بھیجیں","Submit payment")}</button></p>
+ <p class="mut small">${this.L("رقم منتظم کے نمبر پر بھیج کر یہاں ٹرانزیکشن نمبر لکھیں؛ منتظم تصدیق کرے گا تو پروفائل چالو ہو جائے گا۔","Send amount to admin's number, enter transaction ID here; profile activates after admin confirms.")}</p></div>
+ <div class="card"><h3>${this.L("میرا پروفائل","My Profile")}</h3>
+ <label>${this.L("تعلیم","Education")}</label><input id="tpEdu" value="${esc(t.education||"")}">
+ <label>${this.L("تجربہ","Experience")}</label><input id="tpExp" value="${esc(t.experience||"")}">
+ <label>${this.L("مضامین","Subjects")}</label><input id="tpSubj" value="${esc(t.subjects||"")}">
+ <label>${this.L("کلاس کا وقت","Class timing")}</label><input id="tpTime" value="${esc(t.class_time||"")}" placeholder="${this.L("مثلاً شام 5 تا 7","e.g. 5–7 pm")}">
+ <label>${this.L("شہر","City")}</label><input id="tpCity" value="${esc(t.city||"")}">
+ <label>${this.L("ملک","Country")}</label><input id="tpCountry" value="${esc(t.country||"Pakistan")}">
+ <label>${this.L("تصویر","Photo")}</label><input type="file" accept="image/*" onchange="compressPhoto(this.files[0],d=>window._tphoto=d)">
+ <label class="row"><input type="checkbox" id="tpPerm" style="width:auto" ${t.photo_permission?"checked":""}> ${this.L("میری تصویر دکھانے کی اجازت ہے (منتظم کی منظوری کے بعد)","Show my photo (after admin approval)")}</label>
+ <p><button class="btn big" onclick="Profiles.saveTeacher()">${this.L("محفوظ کریں","Save")}</button></p></div>
+ ${this.classRows()}
+ <div class="card"><h3>${this.L("آئی ہوئی درخواستیں","Incoming Requests")} (<span class="num">${inbox.length}</span>)</h3>
+ <p class="mut small">${this.L("یہ درخواستیں منتظم کی منظوری کے بعد آئی ہیں۔ قبول کرنے پر ہی سرپرست کا نمبر نظر آئے گا۔ بچے کا نمبر کبھی نظر نہیں آتا۔","Admin-approved requests. Guardian number appears only after you accept.")}</p>
+ ${inbox.length?inbox.map(r=>`<div class="card"><b>${esc(r.child_first_name||r.guardian_name)}</b>
+   ${r.child_age!=null?`<span class="mut small">${r.child_age} ${this.L("سال","years")} · ${r.child_gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")}</span>`:""}
+   <span class="pill">${this.status(r.status)}</span>
+   <div class="mut small">${this.L("سرپرست","Guardian")}: ${esc(r.guardian_name)} ${r.city?"· "+esc(r.city)+", "+esc(r.country):""}</div>
+   <div class="trow"><span class="grow">${r.status==="accepted"
+     ?`${this.L("سرپرست کا نمبر","Guardian number")}: <b dir="ltr">${esc(r.guardian_phone)}</b>`
+     :this.blurPhone()}</span></div>
+   ${r.status==="pending_teacher"?`<div class="chips">
+     <button class="chip on" onclick="Profiles.decide(${+r.id},true)">${this.L("قبول کریں","Accept")}</button>
+     <button class="chip" onclick="Profiles.decide(${+r.id},false)">${this.L("قبول نہیں","Decline")}</button></div>`:""}
+   ${r.status==="accepted"?`<label>${this.L("کلاس کا وقت طے کریں (30 منٹ ویڈیو کلاس)","Set class time (30-min video)")}</label>
+     <input type="datetime-local" id="cls-${+r.id}">
+     <p><button class="btn" onclick="Profiles.schedule(${+r.id})">${this.L("کلاس طے کریں","Schedule class")}</button></p>`:""}
+   </div>`).join(""):`<p class="mut">—</p>`}</div>
+ <div class="card"><h3>${this.L("استاد تلاش کرنے والے بچے","Children seeking a teacher")}</h3>
+ <p class="mut small">${this.L("صرف وہ بچے جن کے سرپرست نے اجازت دی ہے — پہلا نام، عمر، شہر۔ نمبر کبھی نہیں؛ رابطہ صرف طالب علم کی درخواست سے ہوتا ہے۔","Opted-in children only — first name, age, city. Never a number.")}</p>
+ ${browse.length?browse.map(b=>`<div class="row"><span class="grow"><b>${esc(b.first_name)}</b>
+   <span class="mut small">${b.age_years} ${this.L("سال","years")} · ${b.gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")} · ${esc(b.city||"")}, ${esc(b.country||"")}</span></span></div>`).join("")
+  :`<p class="mut">—</p>`}</div></main>`},
+async saveTeacher(){const v=id=>document.getElementById(id).value.trim();
+ try{await this.rpc("update_my_teacher",{p:{education:v("tpEdu"),experience:v("tpExp"),
+   subjects:v("tpSubj"),class_time:v("tpTime"),city:v("tpCity"),country:v("tpCountry"),
+   photo_url:window._tphoto||undefined,
+   photo_permission:document.getElementById("tpPerm").checked}});
+  this.D.loadedFor="";await this.refreshProfile();render();
+  toast(this.L("پروفائل محفوظ ہو گیا ✓","Profile saved ✓"))}catch(e){toast(this.err(e))}},
+async claimPayment(){const v=id=>document.getElementById(id).value.trim();
+ try{await this.rpc("submit_payment_claim",{p_amount:+v("payAmt"),
+   p_method:v("payMethod"),p_reference:v("payRef")});
+  toast(this.L("ادائیگی کی اطلاع منتظم کو بھیج دی گئی — تصدیق پر پروفائل چالو ہو گا۔","Payment submitted — profile activates after admin confirms."))
+ }catch(e){toast(this.err(e))}},
+async decide(id,accept){try{await this.rpc("teacher_decide_request",
+  {p_id:id,p_accept:accept});this.D.loadedFor="";this.load("teacherDash");
+  toast(accept?this.L("قبول کر لیا — اب نمبر دونوں کو نظر آئے گا ✓","Accepted — numbers now visible to both ✓")
+              :this.L("درخواست قبول نہیں کی گئی","Declined"))}catch(e){toast(this.err(e))}},
+async schedule(reqId){const el=document.getElementById("cls-"+reqId);
+ if(!el||!el.value){toast(this.L("کلاس کا وقت منتخب کریں۔","Pick class time."));return}
+ try{await this.rpc("schedule_class",{p_request_id:reqId,
+   p_starts_at:new Date(el.value).toISOString()});
+  this.D.loadedFor="";this.load("teacherDash");
+  toast(this.L("30 منٹ کی ویڈیو کلاس طے ہو گئی ✓","30-min video class scheduled ✓"))
+ }catch(e){toast(this.err(e))}},
+
+/* ---------- ویڈیو کلاس (Jitsi، مفت، 30 منٹ) ---------- */
+joinClass(room){go("settings","videoClass",room)},
+classHTML(room){
+ if(!room)return `<main><div class="card">${this.L("کلاس کا لنک وقت پر کھلے گا۔","Class link opens at class time.")}</div></main>`;
+ const name=encodeURIComponent(S.user?S.user.name:"Student");
+ const src=`https://meet.jit.si/${encodeURIComponent(room)}#config.prejoinPageEnabled=false&userInfo.displayName=%22${name}%22`;
+ return `<main><div class="row"><button class="btn ghost sm" onclick="Profiles.leaveClass()">${icon("back")}</button>
+ <h2 class="grow" style="text-align:center">${this.L("ویڈیو کلاس — 30 منٹ","Video Class — 30 min")}</h2>
+ <span class="pill num" id="clsTimer">30:00</span></div>
+ <iframe class="jitsiframe" src="${src}" allow="camera; microphone; fullscreen; display-capture" allowfullscreen></iframe>
+ <p class="mut small">${this.L("کلاس اسی ویب سائٹ پر ہو رہی ہے۔ 30 منٹ پورے ہونے پر کلاس خود بند ہو جائے گی۔ کیمرہ/مائیک کی اجازت مانگے تو «Allow» دبائیں۔","Class runs on this site and ends automatically after 30 minutes. Tap Allow for camera/mic.")}</p>
+ <button class="btn big" onclick="Profiles.leaveClass()">${this.L("کلاس ختم کریں","End class")}</button></main>`},
+leaveClass(){clearInterval(this._clsInt);go("settings","myRequests")},
+startClassTimer(){clearInterval(this._clsInt);let left=this.CLASS_MIN*60;
+ const el=()=>document.getElementById("clsTimer");
+ this._clsInt=setInterval(()=>{left--;const e=el();
+  if(!e){clearInterval(this._clsInt);return}
+  e.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  if(left<=0){clearInterval(this._clsInt);
+   toast(this.L("30 منٹ پورے — کلاس ختم ہو گئی۔","30 minutes complete — class ended."));
+   this.leaveClass()}},1000)},
+
+/* ---------- منتظم ---------- */
+adminHTML(){
+ const head=`<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button>
+ <h2 class="grow" style="text-align:center">${this.L("منتظم","Admin")}</h2></div>`;
+ if(!S.user||!S.user.isAdmin)
+  return head+`<div class="card">${this.L("یہ حصہ صرف منتظم کے لیے ہے۔ منتظم بننے کے لیے Supabase میں admins جدول میں اپنا حساب شامل کریں (طریقہ supabase-schema.sql کے آخر میں لکھا ہے)۔","Admins only. Add your account to the admins table in Supabase (steps at end of supabase-schema.sql).")}</div></main>`;
+ const q=this.D.adminQ,t=this.D.adminT,p=this.D.adminP;
+ if(q===null||t===null||p===null)
+  return head+`<div class="card">${this.L("لوڈ ہو رہا ہے…","Loading…")}</div></main>`;
+ return head+`
+ <div class="card"><h3>1) ${this.L("درخواستیں — پہلے آپ منظور کریں، پھر استاد کے پاس جائے گی","Requests — you approve first, then teacher")}</h3>
+ ${q.length?q.map(r=>`<div class="card"><b>${esc(r.child_name||r.student_name)}</b>
+   ${r.child_age!=null?`<span class="mut small">${r.child_age} ${this.L("سال","years")} · ${r.child_gender==="female"?this.L("لڑکی","Girl"):this.L("لڑکا","Boy")}</span>`:""}
+   <span class="pill">${this.status(r.status)}</span>
+   <div class="mut small">${this.L("سرپرست","Guardian")}: ${esc(r.student_name)} <span dir="ltr">${esc(r.student_phone)}</span>
+   ← ${esc(r.teacher_name)} <span dir="ltr">${esc(r.teacher_phone)}</span></div>
+   ${r.status==="pending_admin"?`<div class="chips">
+     <button class="chip on" onclick="Profiles.adminDecide(${+r.id},true)">${this.L("منظور — استاد کو بھیجیں","Approve — send to teacher")}</button>
+     <button class="chip" onclick="Profiles.adminDecide(${+r.id},false)">${this.L("منظور نہیں","Reject")}</button></div>`:""}
+   </div>`).join(""):`<p class="mut">—</p>`}</div>
+ <div class="card"><h3>2) ${this.L("ادائیگیاں — 300 رجسٹریشن، پھر 500 ماہانہ","Payments — Rs300 registration, then Rs500/month")}</h3>
+ ${p.length?p.map(x=>`<div class="row"><span class="grow"><b>${esc(x.teacher_name)}</b>
+   <span class="num">${x.amount}</span> ${this.L("روپے","Rs")} · ${esc(x.method||"")} · <span dir="ltr">${esc(x.reference||"")}</span>
+   <span class="pill">${this.status(x.status)}</span></span>
+   ${x.status==="pending"?`<button class="chip on" onclick="Profiles.adminPay(${+x.id},true)">${this.L("تصدیق — چالو کریں","Confirm — activate")}</button>
+   <button class="chip" onclick="Profiles.adminPay(${+x.id},false)">${this.L("منظور نہیں","Reject")}</button>`:""}
+   </div>`).join(""):`<p class="mut">—</p>`}</div>
+ <div class="card"><h3>3) ${this.L("استاد — تصدیق، مدت، دوبارہ چالو","Teachers — verify, expiry, reactivate")}</h3>
+ ${t.length?t.map(x=>{const live=x.verification==="approved"&&x.paid_until&&new Date(x.paid_until)>new Date();
+  return `<div class="card"><b>${esc(x.name)}</b> ${x.verification==="approved"?'<span class="vtick">✔</span>':""}
+   <span class="pill">${live?this.L("آن لائن","Online"):this.L("آف لائن / مدت ختم","Offline / expired")}</span>
+   <div class="mut small">${esc(x.education||"")} · ${esc(x.experience||"")} · ${esc(x.city||"")}, ${esc(x.country||"")}
+   <br><span dir="ltr">${esc(x.phone||"")}</span> ${esc(x.email||"")}
+   <br>${this.L("مدت","Paid until")}: ${x.paid_until?new Date(x.paid_until).toLocaleDateString(this.ur()?"ur-PK":"en-GB"):"—"}
+   · ${this.L("تصدیق","Verification")}: ${esc(x.verification)}</div>
+   <div class="chips">
+   <button class="chip on" onclick="Profiles.adminVerify(${+x.id},true)">${this.L("تصدیق کریں + تصویر منظور","Verify + approve photo")}</button>
+   <button class="chip" onclick="Profiles.adminVerify(${+x.id},false)">${this.L("تصدیق رد کریں","Reject verification")}</button>
+   <button class="chip" onclick="Profiles.adminRecord(${+x.id},300)">${this.L("300 وصول — رجسٹریشن","Received 300")}</button>
+   <button class="chip" onclick="Profiles.adminRecord(${+x.id},500)">${this.L("500 وصول — ایک مہینہ","Received 500")}</button>
+   <button class="chip" onclick="Profiles.adminReactivate(${+x.id})">${this.L("ایک مہینہ دوبارہ چالو","Reactivate 1 month")}</button>
+   <button class="chip" onclick="Profiles.adminExpire(${+x.id})">${this.L("ابھی بند کریں","Expire now")}</button>
+   </div></div>`}).join(""):`<p class="mut">—</p>`}</div></main>`},
+async adminDecide(id,ok){try{await this.rpc("admin_decide_request",{p_id:id,p_approve:ok});
+ this.D.loadedFor="";this.load("admin");toast(ok?this.L("منظور — اب استاد کے ڈیش بورڈ میں ہے ✓","Approved — now in teacher dashboard ✓"):this.L("منظور نہیں کیا گیا","Rejected"))}catch(e){toast(this.err(e))}},
+async adminPay(id,ok){try{await this.rpc(ok?"apply_payment":"admin_reject_payment",ok?{p_payment_id:id}:{p_id:id});
+ this.D.loadedFor="";this.load("admin");toast(ok?this.L("ادائیگی تصدیق — پروفائل چالو ✓","Payment confirmed — profile active ✓"):this.L("ادائیگی منظور نہیں کی گئی","Payment rejected"))}catch(e){toast(this.err(e))}},
+async adminVerify(id,ok){try{await this.rpc("admin_verify_teacher",
+ {p_id:id,p_approve:ok,p_photo_approve:ok});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
+async adminRecord(id,amt){try{await this.rpc("admin_record_payment",
+ {p_teacher_id:id,p_amount:amt,p_method:this.L("منتظم نے وصول کی","Received by admin"),p_reference:""});
+ this.D.loadedFor="";this.load("admin");
+ toast(this.L("ادائیگی درج — پروفائل چالو ✓","Payment recorded — profile active ✓"))}catch(e){toast(this.err(e))}},
+async adminReactivate(id){const d=new Date();d.setMonth(d.getMonth()+1);
+ try{await this.rpc("admin_set_paid_until",{p_id:id,p_until:d.toISOString()});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}},
+async adminExpire(id){try{await this.rpc("admin_set_paid_until",
+ {p_id:id,p_until:new Date().toISOString()});
+ this.D.loadedFor="";this.load("admin");toast("✓")}catch(e){toast(this.err(e))}}
+};
+Profiles.restore();

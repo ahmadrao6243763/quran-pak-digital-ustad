@@ -63,9 +63,12 @@ dispatch(){const{tab,view,arg}=route;
  if(view==="quran")return Practice.quranHome();
  if(view==="quranAyah")return Practice.quranAyah(arg);
  if(view==="mushaf")return this.mushaf(arg);
- if(view==="teachers")return this.teachers();
+ if(view==="teachers")return Profiles.listHTML();
+ if(view==="myRequests")return Profiles.myRequestsHTML();
+ if(view==="teacherDash")return Profiles.teacherDashHTML();
+ if(view==="videoClass")return Profiles.classHTML(arg);
  if(view==="account")return this.account();
- if(view==="admin")return this.admin();
+ if(view==="admin")return Profiles.adminHTML();
  if(view==="prayer")return this.prayer();
  if(view==="qibla")return this.qibla();
  if(view==="tasbih")return this.tasbih();
@@ -103,7 +106,7 @@ after(){const{view,arg}=route;
  if(view==="quranAyah")Practice.loadAyah(arg[0],arg[1]);
  if(view==="kidsAyah")Practice.loadKidsAyah(arg[0],arg[1]);
  if(view==="prayer")this.loadPrayer();
- if(view==="qibla")this.startCompass()},
+ if(view==="qibla")this.startCompass();Profiles.after(view);if(view==="videoClass")Profiles.startClassTimer()},
 name(){return S.user?S.user.name:t("guest")},
 home(){const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
  return `<main class="home"><div class="row homehead"><span class="avatar">${icon("user")}</span><div class="grow"><h2 style="font-size:1.25rem">${esc(this.name())}</h2><div class="mut small homedate"><bdi class="num" dir="ltr">${today}</bdi><span aria-hidden="true">·</span><bdi>${hijri()}</bdi></div></div><span class="pill">${icon("star","icon")} <span class="num">${S.points}</span></span><button class="btn ghost sm" style="border-radius:50%;width:42px;height:42px;padding:0" onclick="toast('${S.lang==="ur"?"کوئی اطلاع نہیں":"No notifications"}')">${icon("bell")}</button></div>
@@ -175,7 +178,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   <button type="button" class="kw-morebtn" onclick="go('learn','kidsMore')"><span>➡️</span><span class="grow"><b>${ur?"اگلا صفحہ — مزید":"Next page — More"}</b><small>${ur?"کہانیاں، عادتیں، سنت، وضو، نماز، نام اور معلومات":"Stories, habits, sunnah, wudu, salah, names & facts"}</small></span><span class="kw-play">▶</span></button>
   </main>`},
 
- kidsSpeak(tid,i,j){const t=this.kidsMoreTopics().find(x=>x[0]===tid);if(!t)return;const it=t[4][i];let txt;
+ kidsSpeak(tid,i,j){if(typeof stopKalima==="function")stopKalima();const t=this.kidsMoreTopics().find(x=>x[0]===tid);if(!t)return;const it=t[4][i];let txt;
   if(it[1]&&!Array.isArray(it[1])&&typeof it[1]==="object")txt=it[0]+". "+it[1].m; /* kalima: computer speaks only Urdu/English meaning, never Arabic */
   else txt=it[0]+". "+(Array.isArray(it[1])?it[1].map(x=>x[0]+". "+x[1]).join(" "):it[1]);
   if(j!==undefined&&Array.isArray(it[1]))txt=it[1][j][0]+". "+it[1][j][1];
@@ -183,7 +186,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
   if(!("speechSynthesis" in window)){toast(S.lang==="ur"?"اس موبائل میں آواز والا آپشن نہیں":"No voice option on this phone");return}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==="ur"?"ur-PK":"en-US";u.rate=.92;
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(S.lang==="ur"?"ur":"en"));if(v)u.voice=v;speechSynthesis.speak(u)},
- kidsStopSpeak(){try{speechSynthesis.cancel()}catch(e){}},
+ kidsStopSpeak(){try{speechSynthesis.cancel()}catch(e){}if(typeof stopKalima==="function")stopKalima()},
  kidsMoreTopics(){const ur=S.lang==="ur";const L=(a,b)=>ur?a:b;const P=(n,e,u,en)=>[L(n,e),L(u,en)];return [
   ["stories","📖",L("انبیا کرام علیہم السلام","Prophets (AS)"),L("پیغمبروں کے واقعات اور سبق","Stories & lessons of the prophets"),[
    P("حضرت آدم علیہ السلام","Adam (AS)","اللہ تعالیٰ نے حضرت آدم علیہ السلام کو مٹی سے پیدا فرمایا اور انہیں تمام چیزوں کے نام سکھائے۔ فرشتوں نے اللہ کے حکم سے انہیں سجدہ کیا مگر ابلیس نے تکبر کیا اور انکار کر دیا۔ حضرت آدم علیہ السلام اور حضرت حوا جنت میں رہتے تھے، پھر ایک غلطی ہوئی تو دونوں نے فوراً اللہ سے معافی مانگی اور اللہ نے معاف فرما دیا۔ زمین پر آ کر انہوں نے اللہ کی عبادت اور نیکی کی تعلیم دی۔ سبق: غلطی ہو جائے تو فوراً توبہ کرو، تکبر کبھی نہ کرو۔","Allah created Adam (AS) from clay and taught him the names of things. The angels prostrated by Allah's command but Iblis refused in pride. After a mistake, Adam and Hawwa asked Allah's forgiveness at once and He forgave them. Lesson: repent quickly and never be proud."),
@@ -301,7 +304,7 @@ homeCards(){const ur=S.lang==="ur";const now=new Date();const monday=new Date(no
     if(x[1]&&typeof x[1]==="object"){const first=qScript()==="uthmani";
      const uth=kalBlock(x[1].u,"script-uthmani",ur?"عثمانی رسم الخط":"Uthmani script");
      const indo=kalBlock(x[1].i,"script-indopak",ur?"انڈو پاک رسم الخط":"Indo-Pak script");
-     return `<article class="kw-moreitem"><h3>${num(i+1)} ${x[0]}</h3>${first?uth+indo:indo+uth}<p class="kw-note">${ur?"عربی ریکارڈنگ جلد آئے گی — کمپیوٹر عربی نہیں بولے گا، سنو بٹن صرف ترجمہ سنائے گا۔":"Arabic recording coming soon — the computer will not speak Arabic; Listen speaks only the meaning."}</p><p><b>${ur?"ترجمہ:":"Meaning:"}</b> ${x[1].m}</p><button type="button" class="kw-listen" onclick="Views.kidsSpeak('${t[0]}',${i})">🔊 ${ur?"سنو":"Listen"}</button></article>`}
+     return `<article class="kw-moreitem"><h3>${num(i+1)} ${x[0]}</h3>${first?uth+indo:indo+uth}<button type="button" class="kw-listen" onclick="playKalima(${i},this)">🔊 ${ur?"کلمہ سنو":"Listen to kalima"}</button><p><b>${ur?"ترجمہ:":"Meaning:"}</b> ${x[1].m}</p><button type="button" class="kw-listen sm" onclick="Views.kidsSpeak('${t[0]}',${i})">🔊 ${ur?"ترجمہ سنو":"Listen to meaning"}</button></article>`}
     return `<article class="kw-moreitem"><h3>${num(i+1)} ${x[0]}</h3><p>${x[1]}</p><button type="button" class="kw-listen" onclick="Views.kidsSpeak('${t[0]}',${i})">🔊 ${ur?"سنو":"Listen"}</button></article>`}).join("")}
    <button type="button" class="kw-wide purple" onclick="Views.kidsStopSpeak()">⏹ ${ur?"آواز بند کریں":"Stop voice"}</button></section>`}
   return `<main class="kids-home kw">${this.kidsHead(t[2],t[1],"kidsMore")}${body}
@@ -706,7 +709,7 @@ ibadaat(){const ur=S.lang==="ur";const items=[["prayer",ur?"نمازیں":"Praye
  <div class="grid2 ibgrid">${items.map(([k,l,sub])=>`<button class="card ib ib-${k}" onclick="go('ibadaat','${k}')"><img class="ibcardimg" src="assets/art/card-${k}.webp?v=92" width="480" height="570" alt="" loading="eager" decoding="async"><span class="ibtext"><b>${l}</b><span class="sub">${sub}</span></span></button>`).join("")}<button class="card ib ib-calendar5" onclick="go('ibadaat','calendar')"><img class="ibcardimg" src="assets/art/card-calendar.webp?v=92" width="480" height="570" alt="" loading="eager" decoding="async"><span class="ibtext"><b>${ur?"اسلامی کیلنڈر":"Calendar"}</b><span class="sub">${hijri()}</span></span></button></div>
  <h3 class="verse-title">${t("verse")}</h3>
  <div class="card verse verse-hero" id="verseBox2"><p class="mut">${t("loading")}</p></div>
- <div class="card row teacherstrip ib-teacher"><div class="grow"><b>${ur?"تصدیق شدہ استاد":"Verified teacher"}</b><div class="mut small">${ur?"بالکل مفت — اشتہار نہیں":"Completely free — no ads"}</div></div><button class="btn sm" onclick="go('settings','teachers')">${ur?"دیکھیں":"See"}</button></div>
+ <div class="card row teacherstrip ib-teacher"><div class="grow"><b>${ur?"تصدیق شدہ استاد":"Verified teacher"}</b><div class="mut small">${ur?"تصدیق شدہ استاد — درخواست منتظم سے منظور ہو کر استاد تک جاتی ہے":"Verified teachers — requests go via admin approval"}</div></div><button class="btn sm" onclick="go('settings','teachers')">${ur?"دیکھیں":"See"}</button></div>
  <div class="evhead"><h3>${ur?"اسلامی واقعات":"Islamic Events"}</h3><button class="evviewall" onclick="go('ibadaat','calendar','events')">${ur?"تمام دیکھیں":"View all"}</button></div>
  <div class="evscroll">${evUpcoming().slice(0,10).map(({e,i})=>`<button class="card evcard" onclick="go('ibadaat','event',${i})"><img class="evround" src="assets/art/${e.img}${(e.img==='duas'||e.img==='mosque')?'.jpg':'.webp'}" alt="" loading="lazy"><span class="evcardtxt"><b>${evTitle(e)}</b><span class="evdate num" dir="ltr">${evDateLine(e)}</span></span><span class="evarrow">↗</span></button>`).join("")}</div></main>`},
 async loadPrayerStrip(){const box=document.getElementById("psRow");if(!box)return;try{const tm=await prayerTimes();const st=this.prayerState(tm);const mins=k=>{const[h,m]=(String(tm[k]).match(/\d+/g)||[0,0]).map(Number);return h*60+m};const order=["Fajr","Dhuhr","Asr","Maghrib","Isha"];const nowD=new Date(),now=nowD.getHours()*60+nowD.getMinutes()+nowD.getSeconds()/60;const starts=order.map(mins);const fill=i=>{let a=starts[i],b=i<4?starts[i+1]:starts[0]+1440,n=now;if(n<starts[0])n+=1440;if(i===4&&now<starts[0])a-=1440;return Math.max(0,Math.min(100,Math.round((n-a)/(b-a)*100)))};box.innerHTML=st.names.filter(([k])=>k!=="Sunrise").map(([k,u],i)=>`<div class="${k===st.cur?"cur":k===st.next.k?"next":""}" style="--fill:${fill(i)}%"><i class="psfill"></i><b>${S.lang==="ur"?u:k}</b><span class="num">${tm[k]}</span></div>`).join("");const pn=document.getElementById("psNext");if(pn)pn.textContent=`${t("nextPrayer")}: ${S.lang==="ur"?st.next.u:st.next.k} · ${t("remaining")} ${st.left} · ${+S.prayerSchool===1?(S.lang==="ur"?"حنفی":"Hanafi"):(S.lang==="ur"?"شافعی":"Shafi")}`}catch(e){box.innerHTML=`<div><b>${t("offline")}</b></div>`}},
@@ -863,8 +866,8 @@ settings(){return `<main>${S.audience==="kids"?`<div class="kw-navrow">${kidsNav
  <h3>${S.lang==="ur"?"نماز کا حساب":"Prayer calculation"}</h3><select onchange="S.prayerMethod=+this.value;save();render()">${[[1,S.lang==="ur"?"کراچی":"Karachi"],[2,"ISNA"],[3,S.lang==="ur"?"مسلم ورلڈ لیگ":"Muslim World League"],[4,S.lang==="ur"?"مکہ":"Makkah"],[5,S.lang==="ur"?"مصر":"Egypt"]].map(([v,l])=>`<option value="${v}" ${S.prayerMethod===v?"selected":""}>${l}</option>`).join("")}</select></div>
  <div class="card"><h3>${S.lang==="ur"?"اطلاعات":"Notifications"}</h3>${[["daily",S.lang==="ur"?"روزانہ یاد دہانی":"Daily reminder"],["prayer",S.lang==="ur"?"نماز":"Prayer"],["streak",S.lang==="ur"?"سلسلہ":"Streak"]].map(([k,l])=>`<div class="row"><span class="grow">${l}</span><button class="chip ${S.notif[k]?"on":""}" onclick="S.notif.${k}=!S.notif.${k};save();render()">${S.notif[k]?(S.lang==="ur"?"چالو":"On"):(S.lang==="ur"?"بند":"Off")}</button></div>`).join("")}
  <label>${S.lang==="ur"?"یاد دہانی کا وقت":"Reminder time"}</label><input type="time" value="${S.reminder}" onchange="S.reminder=this.value;save()"></div>
- <div class="card row teacherstrip settingsteacher"><span class="iconchip">${artTile("teacher")}</span><div class="grow"><b>${t("teachers")}</b><div class="mut small">${t("free")}</div></div><button class="btn sm" onclick="go('settings','teachers')">${S.lang==="ur"?"دیکھیں":"View"}</button></div>
- <div class="card"> ${S.user&&S.user.role==="admin"?`<button class="btn ghost" onclick="go('settings','admin')">${S.lang==="ur"?"منتظم":"Admin"}</button>`:""}
+ <div class="chips"><button class="chip" onclick="go('settings','myRequests')">${S.lang==="ur"?"میری درخواستیں":"My requests"}</button>${S.user&&S.user.role==="teacher"?`<button class="chip" onclick="go('settings','teacherDash')">${S.lang==="ur"?"استاد ڈیش بورڈ":"Teacher dashboard"}</button>`:""}${S.user&&S.user.isAdmin?`<button class="chip" onclick="go('settings','admin')">${S.lang==="ur"?"منتظم":"Admin"}</button>`:""}</div><div class="card row teacherstrip settingsteacher"><span class="iconchip">${artTile("teacher")}</span><div class="grow"><b>${t("teachers")}</b><div class="mut small">${t("free")}</div></div><button class="btn sm" onclick="go('settings','teachers')">${S.lang==="ur"?"دیکھیں":"View"}</button></div>
+ <div class="card"> ${S.user&&S.user.isAdmin?`<button class="btn ghost" onclick="go('settings','admin')">${S.lang==="ur"?"منتظم":"Admin"}</button>`:""}
  <p><button class="btn ghost" style="color:#D64545" onclick="if(confirm('${S.lang==="ur"?"پیش رفت مٹا دیں؟":"Delete progress?"}')){localStorage.removeItem('qpdu-v7');location.reload()}">${S.lang==="ur"?"پیش رفت مٹائیں":"Delete Progress"}</button></p>
  <p class="mut small">${t("title")} · ${t("free")}</p></div></main>`},
 teachers(){const list=Verify.teachers();return `<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow" style="text-align:center">${S.lang==="ur"?"استاد پروفائل":"Teacher Profile"}</h2></div>
@@ -878,7 +881,7 @@ teachers(){const list=Verify.teachers();return `<main><div class="row"><button c
  <button class="btn big" onclick="Views.reqTeacher('${x.id}')">${S.lang==="ur"?(x.gender==="female"?"استانی سے رابطہ کریں":"استاد سے رابطہ کریں"):"Contact teacher"}</button></div>`).join(""):`<div class="card">${S.lang==="ur"?"کوئی استاد دستیاب نہیں":"No teacher available"}</div>`}</main>`},
 async reqTeacher(id){const x=Verify.teachers().find(y=>y.id===id);const r=await Verify.request(x);toast(r.err||(S.lang==="ur"?"درخواست بھیج دی گئی":"Request sent"))},
 account(){return `<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"حساب":"Account"}</h2></div>
- ${S.user?`<div class="card"><b>${esc(S.user.name)}</b><p class="mut">${S.user.role}</p><button class="btn" onclick="Verify.logout();render()">${S.lang==="ur"?"باہر نکلیں":"Sign out"}</button></div>`:""}
+ ${S.user?`<div class="card"><b>${esc(S.user.name)}</b><p class="mut">${S.user.role}</p><button class="btn" onclick="Profiles.logout().then(()=>render())">${S.lang==="ur"?"باہر نکلیں":"Sign out"}</button></div>`:""}
  <div class="card"><h3>${S.lang==="ur"?"داخل ہوں":"Sign in"}</h3><label>${S.lang==="ur"?"ای میل یا موبائل":"Email or mobile"}</label><input id="liId"><label>${S.lang==="ur"?"خفیہ لفظ":"Password"}</label><input id="liPass" type="password"><p><button class="btn big" onclick="Views.doLogin()">${S.lang==="ur"?"داخل ہوں":"Sign in"}</button></p></div>
  <div class="card"><h3>${S.lang==="ur"?"نیا حساب":"Create account"}</h3>
  <label>${S.lang==="ur"?"نام":"Name"}</label><input id="rName"><label>${S.lang==="ur"?"ای میل":"Email"}</label><input id="rEmail" type="email">
@@ -887,15 +890,15 @@ account(){return `<main><div class="row"><button class="btn ghost sm" onclick="g
  <label>${S.lang==="ur"?"قسم":"Role"}</label><select id="rRole"><option value="student">${S.lang==="ur"?"طالب علم / سرپرست":"Student / Guardian"}</option><option value="teacher">${S.lang==="ur"?"استاد":"Teacher"}</option></select>
  <label>${S.lang==="ur"?"جنس (استاد کے لیے)":"Gender (teacher)"}</label><select id="rGender"><option value="male">${S.lang==="ur"?"مرد":"Male"}</option><option value="female">${S.lang==="ur"?"خاتون":"Female"}</option></select>
  <label>${S.lang==="ur"?"تعلیم (استاد)":"Education"}</label><input id="rEdu"><label>${S.lang==="ur"?"تجربہ":"Experience"}</label><input id="rExp">
- <label>${S.lang==="ur"?"بچے کا نام":"Child name"}</label><input id="rChild"><label>${S.lang==="ur"?"بچے کی تاریخ پیدائش":"Child date of birth"}</label><input id="rDob" type="date">
+ <label>${S.lang==="ur"?"شہر":"City"}</label><input id="rCity"><label>${S.lang==="ur"?"ملک":"Country"}</label><input id="rCountry" value="Pakistan"><label>${S.lang==="ur"?"مضامین (استاد)":"Subjects (teacher)"}</label><input id="rSubj" placeholder="نورانی قاعدہ، ناظرہ قرآن"><label>${S.lang==="ur"?"کلاس کا وقت (استاد)":"Class timing (teacher)"}</label><input id="rTime"><label>${S.lang==="ur"?"بچے کا نام":"Child name"}</label><input id="rChild"><label>${S.lang==="ur"?"بچے کی تاریخ پیدائش":"Child date of birth"}</label><input id="rDob" type="date">
  <label>${S.lang==="ur"?"بچہ":"Child"}</label><select id="rChildGender"><option value="boy">${S.lang==="ur"?"لڑکا":"Boy"}</option><option value="girl">${S.lang==="ur"?"لڑکی":"Girl"}</option></select>
  <label>${S.lang==="ur"?"تصویر (استاد)":"Photo (teacher)"}</label><input id="rPhoto" type="file" accept="image/*" onchange="compressPhoto(this.files[0],d=>window._photo=d)">
  <label class="row"><input type="checkbox" id="rPerm" style="width:auto"> ${S.lang==="ur"?"میری تصویر دکھانے کی اجازت ہے":"Allow showing my photo"}</label>
  <p><button class="btn big" onclick="Views.doRegister()">${S.lang==="ur"?"حساب بنائیں":"Create account"}</button></p>
- <p class="mut small">${S.lang==="ur"?"ایک موبائل، ایک ای میل، ایک شناختی کارڈ پر ایک ہی حساب۔ پانچ غلط کوششوں پر بارہ گھنٹے بند۔":"One account per mobile/email/CNIC. Five failed attempts lock for 12 hours."}</p></div></main>`},
-async doLogin(){const r=await Verify.login(document.getElementById("liId").value,document.getElementById("liPass").value);if(r.err)toast(r.err);else{toast(S.lang==="ur"?"خوش آمدید":"Welcome");go("learn")}},
+ <p class="mut small">${S.lang==="ur"?"استاد کے لیے رجسٹریشن 300 روپے (پہلا مہینہ شامل)، پھر 500 روپے ماہانہ؛ مدت ختم ہو تو پروفائل نظر نہیں آتا۔ طالب علم کے لیے مفت۔ ایک موبائل، ایک ای میل، ایک شناختی کارڈ پر ایک ہی حساب۔ پانچ غلط کوششوں پر بارہ گھنٹے بند۔":"One account per mobile/email/CNIC. Five failed attempts lock for 12 hours."}</p></div></main>`},
+async doLogin(){const r=await Profiles.login(document.getElementById("liId").value,document.getElementById("liPass").value);if(r.err)toast(r.err);else{toast(S.lang==="ur"?"خوش آمدید":"Welcome");go("learn")}},
 async doRegister(){const v=id=>document.getElementById(id).value.trim();const child=v("rChild")&&v("rDob")?[{name:v("rChild"),dob:v("rDob"),gender:v("rChildGender")}]:[];
- const r=await Verify.register({name:v("rName"),email:v("rEmail"),phone:v("rPhone"),cnic:v("rCnic"),password:v("rPass"),role:v("rRole"),gender:v("rGender"),edu:v("rEdu"),exp:v("rExp"),children:child,photo:window._photo||"",photoPerm:document.getElementById("rPerm").checked});
+ const r=await Profiles.register({name:v("rName"),email:v("rEmail"),phone:v("rPhone"),cnic:v("rCnic"),password:v("rPass"),role:v("rRole"),gender:v("rGender"),edu:v("rEdu"),exp:v("rExp"),city:v("rCity"),country:v("rCountry"),subj:v("rSubj"),time:v("rTime"),children:child,photo:window._photo||"",photoPerm:document.getElementById("rPerm").checked});
  if(r.err)toast(r.err);else{toast(S.lang==="ur"?"حساب بن گیا":"Account created");go("learn")}},
 admin(){if(!S.user||S.user.role!=="admin")return `<main><div class="card">${S.lang==="ur"?"یہ حصہ صرف منتظم کے لیے ہے":"Admins only"}</div></main>`;const db=Verify.db();return `<main><div class="row"><button class="btn ghost sm" onclick="go('settings')">${icon("back")}</button><h2 class="grow">${S.lang==="ur"?"منتظم":"Admin"}</h2></div>
  <div class="card"><h3>${S.lang==="ur"?"درخواستیں":"Requests"} (<span class="num">${Pay.requests().length}</span>)</h3>${Pay.requests().map(r=>`<div class="row"><span class="grow">${esc(r.from)} ← ${esc(r.teacher)}</span></div>`).join("")||`<p class="mut">—</p>`}</div>

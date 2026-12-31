@@ -18,9 +18,8 @@ async register(f){
  if(db.some(a=>a.phone===phone))return{err:S.lang==="ur"?"یہ موبائل نمبر پہلے سے موجود ہے":"Mobile number already exists"};
  if(db.some(a=>a.email===id))return{err:S.lang==="ur"?"یہ ای میل پہلے سے موجود ہے":"Email already exists"};
  if(db.some(a=>a.cnicHash===cnicHash))return{err:S.lang==="ur"?"یہ شناختی کارڈ پہلے سے موجود ہے":"CNIC already exists"};
- const acc={id:Date.now()+"",name:f.name,email:id,phone,cnicHash,passHash,role:f.role,gender:f.gender||"",dob:f.dob||"",city:f.city||"",photo:f.photo||"",photoPerm:!!f.photoPerm,verified:false,member:false,blocked:false,children:f.children||[],edu:f.edu||"",exp:f.exp||"",cls:f.cls||"آن لائن قرآن"};
+ const acc={id:Date.now()+"",name:f.name,email:id,phone,cnicHash,passHash,role:f.role,gender:f.gender||"",dob:f.dob||"",city:f.city||"",country:f.country||"Pakistan",subj:f.subj||"",time:f.time||"",photo:f.photo||"",photoPerm:!!f.photoPerm,verified:false,member:false,blocked:false,children:f.children||[],edu:f.edu||"",exp:f.exp||"",cls:f.cls||"آن لائن قرآن"};
  db.push(acc);this.saveDb(db);this.clear(id);
- if(SB){try{await SB.from("accounts").insert({name:acc.name,email:acc.email,phone:acc.phone,cnic_hash:cnicHash,role:acc.role})}catch(e){}}
  S.user={id:acc.id,name:acc.name,role:acc.role};if(acc.children[0])S.child=acc.children[0];save();return{ok:true,acc}},
 async login(idRaw,password){
  const id=String(idRaw).trim().toLowerCase();const left=this.lockLeft(id);if(left)return{err:this.fmtLock(left)};
@@ -30,11 +29,11 @@ async login(idRaw,password){
  if(acc.blocked)return{err:S.lang==="ur"?"حساب بند ہے، منتظم سے رابطہ کریں":"Account blocked"};
  this.clear(id);S.user={id:acc.id,name:acc.name,role:acc.role};if(acc.children&&acc.children[0])S.child=acc.children[0];save();return{ok:true,acc}},
 logout(){S.user=null;S.child=null;save()},
-teachers(){const real=this.db().filter(a=>a.role==="teacher"&&a.verified&&a.member&&!a.blocked).map(a=>({id:a.id,name:a.name,gender:a.gender,edu:a.edu||"حافظِ قرآن",exp:a.exp||"",cls:a.cls,photo:a.photoPerm?a.photo:"",verified:true}));
- const sample=[{id:"s1",name:"استاد احمد رضا",gender:"male",edu:"حافظِ قرآن",exp:"5 سال",cls:"آن لائن قرآن",photo:"",verified:true},{id:"s2",name:"استانی فاطمہ زہرا",gender:"female",edu:"عالمہ، حافظہ",exp:"4 سال",cls:"آن لائن قرآن",photo:"",verified:true}];
+teachers(){const real=this.db().filter(a=>a.role==="teacher"&&a.verified&&a.member&&!a.blocked).map(a=>({id:a.id,name:a.name,gender:a.gender,edu:a.edu||"حافظِ قرآن",exp:a.exp||"",cls:a.cls,city:a.city||"",country:a.country||"Pakistan",subj:a.subj||"",time:a.time||"",photo:a.photoPerm?a.photo:"",verified:true}));
+ const sample=[{id:"s1",name:"استاد احمد رضا",gender:"male",edu:"حافظِ قرآن",exp:"5 سال",cls:"آن لائن قرآن",photo:"",city:"",country:"Pakistan",verified:true},{id:"s2",name:"استانی فاطمہ زہرا",gender:"female",edu:"عالمہ، حافظہ",exp:"4 سال",cls:"آن لائن قرآن",photo:"",city:"",country:"Pakistan",verified:true}];
  return this.visibleTeachers([...real,...sample])},
 async request(teacher){const list=this.teachers();if(!list.some(x=>x.id===teacher.id))return{err:S.lang==="ur"?"یہ استاد اس بچے کے لیے دستیاب نہیں":"Not available for this child"};
- const reqs=JSON.parse(localStorage.getItem("qpdu-requests")||"[]");reqs.push({id:Date.now(),from:S.user?S.user.name:t("guest"),teacher:teacher.name,at:new Date().toISOString()});localStorage.setItem("qpdu-requests",JSON.stringify(reqs));
- if(SB){try{await SB.from("requests").insert({message:"request to "+teacher.name})}catch(e){}}return{ok:true}}
+ const reqs=JSON.parse(localStorage.getItem("qpdu-requests")||"[]");reqs.push({id:Date.now(),from:S.user?S.user.name:t("guest"),teacher:teacher.name,status:"pending_admin",at:new Date().toISOString()});localStorage.setItem("qpdu-requests",JSON.stringify(reqs));
+return{ok:true}}
 };
 function compressPhoto(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,512/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};img.src=r.result};r.readAsDataURL(file)}
