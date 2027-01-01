@@ -3701,3 +3701,20 @@ body.dark #mushafBox .mpage.cleanpage{background:#fffef2;color:#111}
 /* v233: uthmani lines inherit the fitted page font size (old fixed
    24px on .mline made lines overflow the clean page). */
 .cleanpage .mline{font-size:1em}
+
+/* v234: Ali - mushaf page fills the screen (no empty space below),
+   simple/tajweed tabs beside surah/para, translation ayah cards. */
+main.readscreen{padding-bottom:8px!important}
+#mushafBox{display:flex;flex-direction:column;min-height:calc(100dvh - 54px)}
+#mushafBox .mpage.cleanpage{flex:1 1 auto;display:flex;flex-direction:column}
+.cleanpage .mpage-lines{flex:1;height:auto;justify-content:space-between}
+.readtabs{flex-wrap:wrap}
+.readtabs .rtab{padding:10px 16px}
+.ayatcard{background:#fff;border-radius:22px;padding:14px 18px 18px;box-shadow:0 2px 10px rgba(20,60,50,.07)}
+body.dark .ayatcard{background:var(--card)}
+.ayatno{color:#7a4fa3;font-weight:600;font-size:1.05rem}
+.ayatdots{border:0;background:#fff;width:52px;height:52px;border-radius:50%;box-shadow:0 3px 12px rgba(20,60,50,.16);color:#0f7a72;font-size:20px;letter-spacing:2px;cursor:pointer;line-height:1}
+body.dark .ayatdots{background:var(--card)}
+.ayatcard .ayatline{text-align:right;line-height:2.1}
+.ayatcard .ayattrans{color:#666;font-size:1.12rem;line-height:2.1;text-align:right}
+body.dark .ayatcard .ayattrans{color:var(--mut)}

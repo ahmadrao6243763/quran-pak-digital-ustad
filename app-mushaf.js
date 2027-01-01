@@ -1,4 +1,4 @@
-/* v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -215,7 +215,7 @@ const MushafPage={
   ${this.navHTML(p,548)}
   <div id="mpageTrans"></div>`},
  availH(){const bar=document.querySelector(".readscreen .readbar"),nav=document.querySelector(".cleanav");
-  return Math.max(300,innerHeight-(bar?bar.offsetHeight:36)-(nav?nav.offsetHeight:44)-44-(S.transOn?110:0))},
+  return Math.max(300,innerHeight-(bar?bar.offsetHeight:36)-(nav?nav.offsetHeight:44)-26)},
  fit16(){
   const box=document.getElementById("m16lines");if(!box)return;
   const lines=[...box.querySelectorAll(".m16line")];if(!lines.length)return;
