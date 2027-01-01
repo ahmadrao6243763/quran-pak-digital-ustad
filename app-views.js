@@ -634,7 +634,7 @@ readSettings(n){const ur=S.lang==="ur";const tog=(on,fn)=>`<button class="rtoggl
  <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
  <div class="mut small">${ur?"قرآن کا ترجمہ":"Quran Translation"}</div>
  <div class="card row setrow"><span class="grow"><b>${ur?"ترجمہ":"Translations"}</b></span>${tog(!!S.transOn,`S.transOn=!S.transOn;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
- <div class="card row setrow"><span class="grow"><b>${ur?"تجوید رنگ":"Tajweed colours"}</b></span>${tog(S.tajweed!==false,`S.tajweed=S.tajweed===false?true:false;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
+ <div class="card row setrow"><span class="grow"><b>${ur?"تجوید رنگ":"Tajweed colours"}</b></span>${tog(S.tajweed===true,`S.tajweed=S.tajweed!==true;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
  <button class="card row setrow" style="width:100%;text-align:start" onclick="Views.transLangSheet(${n})"><span class="grow"><b>${S.transLang==="en"?"English":(ur?"اردو":"Urdu")}</b></span><span class="chev">›</span></button>
  <div class="card row setrow"><span class="grow"><b>${ur?"اسکرین آن رکھیں":"Keep Screen On"}</b><div class="mut small">${ur?"اسکرین فعال رہے گی":"The screen will remain active"}</div></span>${tog(!!S.keepScreen,`Views.toggleKeep(${n})`)}</div>
  <div class="mut small">${ur?"قرآن دیکھیں":"View Quran"}</div>

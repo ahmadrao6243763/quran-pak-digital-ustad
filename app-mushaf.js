@@ -1,4 +1,4 @@
-/* v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -31,9 +31,12 @@ const MushafPage={
   const[s,a]=d.meta[wid];
   if(d.wI[wid-1].startsWith("۝")){
    const mark=d.wI[wid-1].replace(/^۝[٠-٩]*/,"");
-   return `<span class="mword mend mend-d${String(a).length}" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}</span>`}
+   const side=(d.side[wid]||"").split(",");
+   const rk=side.find(c=>c[0]==="R"), sj=side.includes("S");
+   const extra=(rk?`<span class="mruku-inline" title="رکوع">ع<small>${arabicNum(rk.slice(1))}</small></span>`:"")+(sj?`<span class="mruku-inline sajdah" title="سجدہ">۩</span>`:"");
+   return `<span class="mword mend mend-d${String(a).length}" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}${extra}</span>`}
   let inner=esc(w);
-  if(S.tajweed!==false){
+  if(S.tajweed===true){
    const code=(uth?d.tjU:d.tjI)[wid-1];
    if(code){const map={};code.replace(/(\d+)([rpgb])/g,(m,i,c)=>map[+i]=c);
     inner=this.seg(w).map((sg,i,arr)=>{const pre=i?"\u200d":"",post=i<arr.length-1?"\u200d":"";return map[i]?`${pre}<span class="tj-${map[i]}">${esc(sg)}</span>${post}`:pre+esc(sg)+post}).join("")}}
@@ -42,8 +45,7 @@ const MushafPage={
   const d=this.D,out=[];
   for(let wid=a;wid<=b;wid++){const v=d.side[wid];if(!v)continue;
    v.split(",").forEach(c=>{
-    if(c==="S")out.push(`<span class="mside sajdah" title="سجدہ">۩<small>سجدہ</small></span>`);
-    else if(c[0]==="R")out.push(`<span class="mside ruku" title="رکوع">ع<small>${arabicNum(c.slice(1))}</small></span>`);
+    if(c==="S"||c[0]==="R")return; /* v224: ruku/sajdah inline after ayah end */
     else if(c[0]==="J")out.push(`<span class="mside juz" title="جزء">جزء<small>${arabicNum(c.slice(1))}</small></span>`);
     else if(c[0]==="H")out.push(`<span class="mside hizb" title="حزب">حزب<small>${arabicNum(c.slice(1))}</small></span>`);
     else if(c[0]==="Q")out.push(`<span class="mside rub" title="ربع الحزب">ربع<small>${arabicNum(c.slice(1))}</small></span>`);
@@ -64,18 +66,12 @@ const MushafPage={
    for(let wid=a;wid<=b;wid++)words+=this.wordHTML(wid);
    body+=`<div class="mline-row"><div class="msiderail">${this.sideHTML(a,b)}</div><div class="mline">${words}</div></div>`});
   const read=!!(S.mushafRead&&S.mushafRead[p]);
-  return `<div class="mushaf mushafpage mpage" id="mpage">
+  return `${this.modeTabs()}<div class="mushaf mushafpage mpage" id="mpage">
    <div class="frame-juz"><small>جزء</small><span>${juzNames[d.juzOfPage[p]-1]}</span></div>
    <div class="frame-page">${ur?"صفحہ":"Page"} ${urNum(p)}</div>
    <div class="frame-surah">${esc(sName)}</div>
    <div class="mpage-lines ${qScript()==="uthmani"?"script-uthmani":"script-indopak"}">${body}</div>
   </div>
-  ${S.tajweed!==false?`<div class="mlegend">
-   <span><i class="tj-r"></i>${ur?"اخفاء":"Ikhfa"}</span>
-   <span><i class="tj-p"></i>${ur?"غنہ":"Ghunnah"}</span>
-   <span><i class="tj-b"></i>${ur?"قلقلہ":"Qalqalah"}</span>
-   <span><i class="tj-g"></i>${ur?"تفخیم":"Tafkhim"}</span>
-   <span class="mlegend-waqf">${ur?"وقف کے نشان متن میں ہیں":"Waqf signs are in the text"}</span></div>`:""}
   <div class="mnav">
    <button class="btn ghost sm" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا صفحہ":"Previous page"}</button>
    <button class="mreadbtn ${read?"on":""}" onclick="MushafPage.toggleRead(${p})"><span class="mcircle">${read?"✓":""}</span>${ur?"میں نے یہ صفحہ پڑھ لیا ہے":"I have read this page"}</button>
@@ -84,10 +80,7 @@ const MushafPage={
   <div class="mpageslider"><span>${ur?"صفحہ":"Page"} <b class="num">${p}</b> ${ur?"میں سے":"of"} <b class="num">610</b></span>
    <input type="range" min="1" max="610" value="${p}" dir="ltr" onchange="MushafPage.go(+this.value)" aria-label="${ur?"صفحہ":"Page"}"></div>
   <div id="mpageTrans"></div>
-  <div class="row" style="justify-content:space-between;margin-top:10px">
-   <button class="btn ghost sm" ${this.surah<=1?"disabled":""} onclick="go('read','mushaf',${this.surah-1})">${ur?"پچھلی سورت":"Previous surah"}</button>
-   <button class="btn ghost sm" onclick="MushafPage.toggleTajweed()">${ur?(S.tajweed!==false?"تجوید رنگ بند کریں":"تجوید رنگ آن کریں"):(S.tajweed!==false?"Tajweed colours off":"Tajweed colours on")}</button>
-   <button class="btn sm" ${this.surah>=114?"disabled":""} onclick="go('read','mushaf',${this.surah+1})">${ur?"اگلی سورت":"Next surah"}</button></div>`},
+`},
  fit(){
   /* v220: printed-page sizing. Font stays LARGE (about 6.2% of page width,
      ~24px on a 390px phone, was ~17px) and every line is stretched/squeezed
@@ -112,9 +105,11 @@ const MushafPage={
    let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>this.fit(),150)})}},
  async trans(p){
   const box=document.getElementById("mpageTrans");if(!box||!S.transOn)return;
-  const d=this.D,lines=d.pages[p-1],pairs=new Map();
+  const pairs=new Map();
+  if(this.mode16){(this.D16.pagePairs[p-1]||[]).forEach(([s,a])=>pairs.set(s+":"+a,[s,a]))}
+  else{const d=this.D,lines=d.pages[p-1];
   lines.forEach(l=>{if(typeof l[0]==="number")for(let w=l[0];w<=l[1];w++){
-   const[s,a]=d.meta[w];pairs.set(s+":"+a,[s,a])}});
+   const[s,a]=d.meta[w];pairs.set(s+":"+a,[s,a])}})}
   try{
    const bySurah={};
    for(const s of [...new Set([...pairs.values()].map(x=>x[0]))]){
@@ -127,6 +122,11 @@ const MushafPage={
     .map(([s,a])=>bySurah[s]&&bySurah[s][a]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}">${ayahEnd(a)} ${esc(bySurah[s][a])}</p>`:"").join("")}</div>`;
   }catch(e){}},
  show(box,n,startA){
+  if(qScript()!=="uthmani"&&window.MUSHAF16&&this.init16()){
+   this.mode16=true;this.surah=n;
+   this.page=this.D16.ayahPage[n][Math.min(startA||1,SURAHS[n-1][3])-1]||this.D16.starts[n-1]||1;
+   this.render(box);return true}
+  this.mode16=false;
   if(!this.init())return false;
   this.surah=n;
   this.page=this.D.ayahStartPage[n][Math.min(startA||1,SURAHS[n-1][3])-1]||1;
@@ -134,8 +134,8 @@ const MushafPage={
   return true},
  render(box){
   box=box||document.getElementById("mushafBox");if(!box)return;
-  box.innerHTML=this.pageHTML(this.page);
-  this.fit();this.trans(this.page);
+  box.innerHTML=this.mode16?this.page16HTML(this.page):this.pageHTML(this.page);
+  if(this.mode16)this.fit16();else this.fit();this.trans(this.page);
   if(Player.surah===this.surah)Views.highlight(Player.ayah,false);
   const pg=document.getElementById("mpage");
   if(pg&&!pg._swipe){pg._swipe=1;let x0=null;
@@ -143,11 +143,95 @@ const MushafPage={
    pg.addEventListener("touchend",e=>{if(x0==null)return;
     const dx=e.changedTouches[0].clientX-x0;x0=null;
     if(dx>60)this.go(this.page+1);else if(dx<-60)this.go(this.page-1)},{passive:true})}},
- go(p){p=Math.max(1,Math.min(610,p));if(p===this.page)return;this.page=p;
-  const d=this.D,first=d.pages[p-1].find(l=>typeof l[0]==="number");
-  if(first)this.surah=d.meta[first[0]][0];
+ go(p){const total=this.mode16?548:610;p=Math.max(1,Math.min(total,p));if(p===this.page)return;this.page=p;
+  if(this.mode16){const m=this.D16.pageMeta[p-1];if(m)this.surah=m[0]}
+  else{const d=this.D,first=d.pages[p-1].find(l=>typeof l[0]==="number");
+  if(first)this.surah=d.meta[first[0]][0]}
   this.render();
   const pg=document.getElementById("mpage");if(pg)pg.scrollIntoView({block:"start"})},
- toggleRead(p){S.mushafRead=S.mushafRead||{};S.mushafRead[p]=!S.mushafRead[p];save();this.render()},
- toggleTajweed(){S.tajweed=S.tajweed===false?true:false;save();this.render()}
+ toggleRead(p){const k=this.mode16?"mushafRead16":"mushafRead";S[k]=S[k]||{};S[k][p]=!S[k][p];save();this.render()},
+ setTajweed(on){S.tajweed=!!on;save();this.render()},
+ modeTabs(){const ur=S.lang==="ur";return `<div class="mmode" role="tablist"><button class="${S.tajweed===true?"":"on"}" onclick="MushafPage.setTajweed(false)">${ur?"سادہ":"Simple"}</button><button class="${S.tajweed===true?"on":""}" onclick="MushafPage.setTajweed(true)">${ur?"تجوید":"Tajweed"}</button></div>`},
+ /* ---- v225: Ali 16-line Indo-Pak (548 pages) ---- */
+ D16:null,mode16:false,
+ init16(){if(this.D16)return this.D16;const raw=window.MUSHAF16;if(!raw)return null;
+  const[P,N,starts]=raw;
+  const isEnd=x=>{for(const ch of x){const cp=ch.codePointAt(0);
+   if(cp>=0xf500&&cp<=0xf61d)return true;
+   if((cp>=0xf631&&cp<=0xf63d)||(cp>=0xf681&&cp<=0xf693&&cp!==0xf68f))return true}return false};
+  // token meta + ayah start pages + page pairs
+  const meta=P.map(()=>null),ayahPage={},pagePairs=[],pageMeta=[];
+  let cur=1,ayah=1;
+  P.forEach((pg,pi)=>{meta[pi]=[];const pairs=new Map();let first=null;
+   pg.forEach((row,ri)=>{const[t,v]=row;meta[pi][ri]=null;
+    if(t==="s"){cur=v;ayah=1;return}
+    if(t==="b")return;
+    meta[pi][ri]=v.map(x=>{const m=[cur,ayah];if(!first)first=m;
+     pairs.set(cur+":"+ayah,m);
+     if(!ayahPage[cur])ayahPage[cur]=[];
+     if(!ayahPage[cur][ayah-1])ayahPage[cur][ayah-1]=pi+1;
+     if(isEnd(x)&&ayah<SURAHS[cur-1][3])ayah++;
+     return m})});
+   pagePairs[pi]=[...pairs.values()];pageMeta[pi]=first});
+  // ruku/sajdah + juz starts from the existing checked side data
+  const sideByAyah={},juzStarts=[];
+  if(this.init()){const d=this.D;
+   Object.entries(d.side).forEach(([w,v])=>{const m=d.meta[+w];if(!m)return;
+    v.split(",").forEach(c=>{if(c[0]==="R"||c==="S")sideByAyah[m[0]+":"+m[1]]=(sideByAyah[m[0]+":"+m[1]]||[]).concat(c);
+     if(c[0]==="J")juzStarts.push([m[0],m[1],+c.slice(1)])})})}
+  const juzOfPage=new Array(549).fill(1);let juz=1;
+  const juzPage={};juzStarts.forEach(([s,a,j])=>{const pg=ayahPage[s]&&ayahPage[s][a-1];if(pg)juzPage[pg]=j});
+  for(let p=1;p<=548;p++){if(juzPage[p])juz=juzPage[p];juzOfPage[p]=juz}
+  this.D16={P,N,starts,meta,ayahPage,pagePairs,pageMeta,sideByAyah,juzOfPage,isEnd};
+  return this.D16},
+ paint16(x){
+  if(S.tajweed!==true)return esc(x);
+  return esc(x).replace(/([نم])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0651")?`\u200d<span class="tj-r">${m}</span>\u200d`:m)
+   .replace(/([قطبجد])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0652")?`\u200d<span class="tj-b">${m}</span>\u200d`:m)},
+ page16HTML(p){
+  const d=this.D16,ur=S.lang==="ur",lines=d.P[p-1];
+  const juzNames=["الْأَوَّلُ","الثَّانِي","الثَّالِثُ","الرَّابِعُ","الْخَامِسُ","السَّادِسُ","السَّابِعُ","الثَّامِنُ","التَّاسِعُ","الْعَاشِرُ","الْحَادِي عَشَرَ","الثَّانِي عَشَرَ","الثَّالِثَ عَشَرَ","الرَّابِعَ عَشَرَ","الْخَامِسَ عَشَرَ","السَّادِسَ عَشَرَ","السَّابِعَ عَشَرَ","الثَّامِنَ عَشَرَ","التَّاسِعَ عَشَرَ","الْعِشْرُونَ","الْحَادِي وَالْعِشْرُونَ","الثَّانِي وَالْعِشْرُونَ","الثَّالِثُ وَالْعِشْرُونَ","الرَّابِعُ وَالْعِشْرُونَ","الْخَامِسُ وَالْعِشْرُونَ","السَّادِسُ وَالْعِشْرُونَ","السَّابِعُ وَالْعِشْرُونَ","الثَّامِنُ وَالْعِشْرُونَ","التَّاسِعُ وَالْعِشْرُونَ","الْثَّلَاثُونَ".replace("الْث","الث")];
+  const urNum=x=>String(x).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c]);
+  const surahsOnPage=[...new Set((d.pagePairs[p-1]||[]).map(x=>x[0]))];
+  const sName=(surahsOnPage.length>2?[surahsOnPage[0],surahsOnPage[surahsOnPage.length-1]]:surahsOnPage).map(n=>SURAHS[n-1][2]).join(" • ");
+  let body="";
+  lines.forEach((row,ri)=>{const[t,v]=row;
+   if(t==="s"){body+=`<div class="msurahbanner m16banner"><span>سورۃ ${esc(d.N[v-1])}</span></div>`;return}
+   if(t==="b"){body+=`<div class="mbasmala m16basmala">${this.paint16(v)}</div>`;return}
+   const metas=d.meta[p-1][ri]||[];
+   const words=v.map((x,i)=>{const[s,a]=metas[i]||[this.surah,1];
+    let extra="";
+    if(d.isEnd(x)){const side=d.sideByAyah[s+":"+a]||[];
+     const rk=side.find(c=>c[0]==="R");
+     if(rk)extra=`<span class="mruku-inline" title="رکوع">ع<small>${arabicNum(rk.slice(1))}</small></span>`}
+    return `<span class="mword" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${this.paint16(x)}${extra}</span>`}).join("");
+   body+=`<div class="m16line ${t==="c"?"center":""}">${words}</div>`});
+  const read=!!(S.mushafRead16&&S.mushafRead16[p]);
+  return `${this.modeTabs()}<div class="mushaf mushafpage mpage mpage16" id="mpage">
+   <div class="frame-juz"><small>جزء</small><span>${juzNames[d.juzOfPage[p]-1]}</span></div>
+   <div class="frame-page">${ur?"صفحہ":"Page"} ${urNum(p)}</div>
+   <div class="frame-surah">${esc(sName)}</div>
+   <div class="mpage-lines m16lines" id="m16lines">${body}</div>
+  </div>
+  <div class="mnav">
+   <button class="btn ghost sm" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا صفحہ":"Previous page"}</button>
+   <button class="mreadbtn ${read?"on":""}" onclick="MushafPage.toggleRead(${p})"><span class="mcircle">${read?"✓":""}</span>${ur?"میں نے یہ صفحہ پڑھ لیا ہے":"I have read this page"}</button>
+   <button class="btn sm" ${p>=548?"disabled":""} onclick="MushafPage.go(${p+1})">${ur?"اگلا صفحہ":"Next page"}</button>
+  </div>
+  <div class="mpageslider"><span>${ur?"صفحہ":"Page"} <b class="num">${p}</b> ${ur?"میں سے":"of"} <b class="num">548</b></span>
+   <input type="range" min="1" max="548" value="${p}" dir="ltr" onchange="MushafPage.go(+this.value)" aria-label="${ur?"صفحہ":"Page"}"></div>
+  <div id="mpageTrans"></div>`},
+ fit16(){
+  const box=document.getElementById("m16lines");if(!box)return;
+  const lines=[...box.querySelectorAll(".m16line")];if(!lines.length)return;
+  box.style.fontSize="30px";
+  let max=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+3);max=Math.max(max,w+4)});
+  const avail=box.clientWidth;if(!max||!avail)return;
+  let size=Math.min(36,30*avail/max)*(S.font||100)/100;
+  const rows=box.children.length;if(rows>16)size*=Math.pow(16/rows,0.7);
+  box.style.fontSize=size+"px";
+  if(!this._refit16){this._refit16=1;
+   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(this.mode16)this.fit16()});
+   let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>{if(this.mode16)this.fit16()},150)})}}
+
 };
