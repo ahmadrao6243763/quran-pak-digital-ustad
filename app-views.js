@@ -633,7 +633,8 @@ mushaf(arg){const n=Array.isArray(arg)?arg[0]:arg;const s=SURAHS[n-1];S.readLast
  <button class="scriptsel" onclick="Views.scriptSheet(${n})">${icon("read")}<span>${scr}</span></button>
  <button class="ricon" onclick="Views.readSettings(${n})" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button></div>
  <div id="mushafBox"><div class="card">${t("loading")}</div></div></main>`},
-scriptSheet(n){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet" dir="ltr"><div class="row"><h3 class="grow">Quran Script</h3><button class="mvclose" onclick="closeSheet()" aria-label="close">×</button></div>${scriptSheetHTML("S.script='KEY';save();closeSheet();applyTheme();const _l=document.querySelector('.scriptsel span:not(.icon)');if(_l)_l.textContent='KEY'==='uthmani'?'Uthmani':'Indo-Pak';Views.reloadMushaf(${n})")}</div></div>`},
+setScript(k,n){S.script=k==="uthmani"?"uthmani":"indopak";save();closeSheet();applyTheme();const _l=document.querySelector('.scriptsel span:not(.icon)');if(_l)_l.textContent=S.script==="uthmani"?"Uthmani":"Indo-Pak";this.reloadMushaf(n)},
+scriptSheet(n){document.getElementById("sheet").innerHTML=`<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet" dir="ltr"><div class="row"><h3 class="grow">Quran Script</h3><button class="mvclose" onclick="closeSheet()" aria-label="close">×</button></div>${scriptSheetHTML(`Views.setScript('KEY',${n})`)}</div></div>`},
 readSettings(n){const ur=S.lang==="ur";const tog=(on,fn)=>`<button class="rtoggle ${on?"on":""}" onclick="${fn}" aria-label="toggle"><i></i></button>`;
  document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet readsettings">
  <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
