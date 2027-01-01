@@ -1,0 +1,138 @@
+/* v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+   large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
+   sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
+const MushafPage={
+ D:null,page:1,surah:1,
+ init(){if(this.D)return this.D;const d=window.MUSHAF_DATA;if(!d)return null;
+  d.wI=d.wordsI.split("\n");d.wU=d.wordsU.split("\n");
+  d.tjI=d.tjI.split("|");d.tjU=d.tjU.split("|");
+  d.pages=d.pages.split(";").map(p=>p.split(",").map(l=>{
+   if(l[0]==="s"||l[0]==="b")return[l[0],+l.slice(1)];
+   const[a,b]=l.split("-");return[+a,+b]}));
+  // word -> surah/ayah from ayah-end markers + SURAHS counts
+  d.meta=new Array(d.wI.length+1);let s=1,a=1;
+  for(let wid=1;wid<=d.wI.length;wid++){
+   d.meta[wid]=[s,a];
+   if(d.wI[wid-1].startsWith("۝")){a++;if(a>SURAHS[s-1][3]){s++;a=1}}}
+  // juz per page from side J markers
+  d.juzOfPage=new Array(611).fill(1);let juz=1;
+  const widPage={};
+  d.pages.forEach((p,pi)=>p.forEach(l=>{if(typeof l[0]==="number")for(let w=l[0];w<=l[1];w++)widPage[w]=pi+1}));
+  const jstarts=Object.entries(d.side).filter(([,v])=>/(^|,)J\d+/.test(v))
+   .map(([w,v])=>[+w,+v.match(/J(\d+)/)[1]]).sort((x,y)=>x[0]-y[0]);
+  for(let p=1;p<=610;p++){jstarts.forEach(([w,j])=>{if(widPage[w]===p)juz=j});d.juzOfPage[p]=juz}
+  this.D=d;return d},
+ seg(w){const out=[];for(const ch of w){
+   const cp=ch.codePointAt(0);
+   const mark=(cp>=0x64b&&cp<=0x65f)||cp===0x670||(cp>=0x6d6&&cp<=0x6ed)||cp===0x640;
+   if(!mark||!out.length)out.push(ch);else out[out.length-1]+=ch}return out},
+ wordHTML(wid){
+  const d=this.D,uth=qScript()==="uthmani",w=uth?d.wU[wid-1]:d.wI[wid-1];
+  const[s,a]=d.meta[wid];
+  if(d.wI[wid-1].startsWith("۝")){
+   const mark=d.wI[wid-1].replace(/^۝[٠-٩]*/,"");
+   return `<span class="mword mend" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}</span>`}
+  let inner=esc(w);
+  if(S.tajweed!==false){
+   const code=(uth?d.tjU:d.tjI)[wid-1];
+   if(code){const map={};code.replace(/(\d+)([rpgb])/g,(m,i,c)=>map[+i]=c);
+    inner=this.seg(w).map((sg,i)=>map[i]?`<span class="tj-${map[i]}">${esc(sg)}</span>`:esc(sg)).join("")}}
+  return `<span class="mword" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${inner}</span>`},
+ sideHTML(a,b){
+  const d=this.D,out=[];
+  for(let wid=a;wid<=b;wid++){const v=d.side[wid];if(!v)continue;
+   v.split(",").forEach(c=>{
+    if(c==="S")out.push(`<span class="mside sajdah" title="سجدہ">۩<small>سجدہ</small></span>`);
+    else if(c[0]==="R")out.push(`<span class="mside ruku" title="رکوع">ع<small>${arabicNum(c.slice(1))}</small></span>`);
+    else if(c[0]==="J")out.push(`<span class="mside juz" title="جزء">جزء<small>${arabicNum(c.slice(1))}</small></span>`);
+    else if(c[0]==="H")out.push(`<span class="mside hizb" title="حزب">حزب<small>${arabicNum(c.slice(1))}</small></span>`);
+    else if(c[0]==="Q")out.push(`<span class="mside rub" title="ربع الحزب">ربع<small>${arabicNum(c.slice(1))}</small></span>`);
+    else if(c[0]==="M")out.push(`<span class="mside manzil" title="منزل">منزل<small>${arabicNum(c.slice(1))}</small></span>`)})}
+  return out.join("")},
+ pageHTML(p){
+  const d=this.D,ur=S.lang==="ur",lines=d.pages[p-1];
+  const surahsOnPage=[...new Set(lines.filter(l=>typeof l[0]==="number")
+   .flatMap(l=>[d.meta[l[0]][0],d.meta[l[1]][0]]))];
+  const sName=surahsOnPage.map(n=>SURAHS[n-1][2]).join(" • ");
+  const juzNames=["الْأَوَّلُ","الثَّانِي","الثَّالِثُ","الرَّابِعُ","الْخَامِسُ","السَّادِسُ","السَّابِعُ","الثَّامِنُ","التَّاسِعُ","الْعَاشِرُ","الْحَادِي عَشَرَ","الثَّانِي عَشَرَ","الثَّالِثَ عَشَرَ","الرَّابِعَ عَشَرَ","الْخَامِسَ عَشَرَ","السَّادِسَ عَشَرَ","السَّابِعَ عَشَرَ","الثَّامِنَ عَشَرَ","التَّاسِعَ عَشَرَ","الْعِشْرُونَ","الْحَادِي وَالْعِشْرُونَ","الثَّانِي وَالْعِشْرُونَ","الثَّالِثُ وَالْعِشْرُونَ","الرَّابِعُ وَالْعِشْرُونَ","الْخَامِسُ وَالْعِشْرُونَ","السَّادِسُ وَالْعِشْرُونَ","السَّابِعُ وَالْعِشْرُونَ","الثَّامِنُ وَالْعِشْرُونَ","التَّاسِعُ وَالْعِشْرُونَ","الثَّلَاثُونَ"];
+  const urNum=x=>String(x).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c]);
+  let body="";
+  lines.forEach(l=>{
+   if(l[0]==="s"){body+=`<div class="msurahbanner"><span>${esc(d.titles[l[1]-1])}</span></div>`;return}
+   if(l[0]==="b"){body+=`<div class="mbasmala">${esc(qScript()==="uthmani"?d.basmalaU:d.basmalaI)}</div>`;return}
+   const[a,b]=l;let words="";
+   for(let wid=a;wid<=b;wid++)words+=this.wordHTML(wid);
+   body+=`<div class="mline-row"><div class="msiderail">${this.sideHTML(a,b)}</div><div class="mline">${words}</div></div>`});
+  const read=!!(S.mushafRead&&S.mushafRead[p]);
+  return `<div class="mushaf mushafpage mpage" id="mpage">
+   <div class="frame-juz"><small>جزء</small><span>${juzNames[d.juzOfPage[p]-1]}</span></div>
+   <div class="frame-page">${ur?"صفحہ":"Page"} ${urNum(p)}</div>
+   <div class="frame-surah">${esc(sName)}</div>
+   <div class="mpage-lines ${qScript()==="uthmani"?"script-uthmani":"script-indopak"}">${body}</div>
+  </div>
+  ${S.tajweed!==false?`<div class="mlegend">
+   <span><i class="tj-r"></i>${ur?"اخفاء":"Ikhfa"}</span>
+   <span><i class="tj-p"></i>${ur?"غنہ":"Ghunnah"}</span>
+   <span><i class="tj-b"></i>${ur?"قلقلہ":"Qalqalah"}</span>
+   <span><i class="tj-g"></i>${ur?"تفخیم":"Tafkhim"}</span>
+   <span class="mlegend-waqf">${ur?"وقف کے نشان متن میں ہیں":"Waqf signs are in the text"}</span></div>`:""}
+  <div class="mnav">
+   <button class="btn ghost sm" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا صفحہ":"Previous page"}</button>
+   <button class="mreadbtn ${read?"on":""}" onclick="MushafPage.toggleRead(${p})"><span class="mcircle">${read?"✓":""}</span>${ur?"میں نے یہ صفحہ پڑھ لیا ہے":"I have read this page"}</button>
+   <button class="btn sm" ${p>=610?"disabled":""} onclick="MushafPage.go(${p+1})">${ur?"اگلا صفحہ":"Next page"}</button>
+  </div>
+  <div class="mpageslider"><span>${ur?"صفحہ":"Page"} <b class="num">${p}</b> ${ur?"میں سے":"of"} <b class="num">610</b></span>
+   <input type="range" min="1" max="610" value="${p}" dir="ltr" onchange="MushafPage.go(+this.value)" aria-label="${ur?"صفحہ":"Page"}"></div>
+  <div id="mpageTrans"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px">
+   <button class="btn ghost sm" ${this.surah<=1?"disabled":""} onclick="go('read','mushaf',${this.surah-1})">${ur?"پچھلی سورت":"Previous surah"}</button>
+   <button class="btn ghost sm" onclick="MushafPage.toggleTajweed()">${ur?(S.tajweed!==false?"تجوید رنگ بند کریں":"تجوید رنگ آن کریں"):(S.tajweed!==false?"Tajweed colours off":"Tajweed colours on")}</button>
+   <button class="btn sm" ${this.surah>=114?"disabled":""} onclick="go('read','mushaf',${this.surah+1})">${ur?"اگلی سورت":"Next surah"}</button></div>`},
+ fit(){
+  const lines=[...document.querySelectorAll("#mpage .mline")];if(!lines.length)return;
+  let size=27*(S.font||100)/100;
+  const apply=()=>lines.forEach(l=>l.style.fontSize=size+"px");
+  apply();
+  let guard=0;
+  while(size>13&&guard++<60&&lines.some(l=>l.scrollWidth>l.clientWidth+1)){size-=0.5;apply()}},
+ async trans(p){
+  const box=document.getElementById("mpageTrans");if(!box||!S.transOn)return;
+  const d=this.D,lines=d.pages[p-1],pairs=new Map();
+  lines.forEach(l=>{if(typeof l[0]==="number")for(let w=l[0];w<=l[1];w++){
+   const[s,a]=d.meta[w];pairs.set(s+":"+a,[s,a])}});
+  try{
+   const bySurah={};
+   for(const s of [...new Set([...pairs.values()].map(x=>x[0]))]){
+    let tr;
+    if(S.transLang==="en"){const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${s}?translations=84&per_page=300`);
+     const j=await r.json();tr=j.verses.map(v=>({verse:v.verse_number,text:(v.translations?.[0]?.text||"").replace(/<[^>]+>/g,"")}))}
+    else tr=await translation(s);
+    bySurah[s]={};tr.forEach(x=>bySurah[s][x.verse]=x.text)}
+   box.innerHTML=`<div class="card translines pagetrans">${[...pairs.values()]
+    .map(([s,a])=>bySurah[s]&&bySurah[s][a]?`<p dir="${S.transLang==="en"?"ltr":"rtl"}">${ayahEnd(a)} ${esc(bySurah[s][a])}</p>`:"").join("")}</div>`;
+  }catch(e){}},
+ show(box,n,startA){
+  if(!this.init())return false;
+  this.surah=n;
+  this.page=this.D.ayahStartPage[n][Math.min(startA||1,SURAHS[n-1][3])-1]||1;
+  this.render(box);
+  return true},
+ render(box){
+  box=box||document.getElementById("mushafBox");if(!box)return;
+  box.innerHTML=this.pageHTML(this.page);
+  this.fit();this.trans(this.page);
+  if(Player.surah===this.surah)Views.highlight(Player.ayah,false);
+  const pg=document.getElementById("mpage");
+  if(pg&&!pg._swipe){pg._swipe=1;let x0=null;
+   pg.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+   pg.addEventListener("touchend",e=>{if(x0==null)return;
+    const dx=e.changedTouches[0].clientX-x0;x0=null;
+    if(dx>60)this.go(this.page+1);else if(dx<-60)this.go(this.page-1)},{passive:true})}},
+ go(p){p=Math.max(1,Math.min(610,p));if(p===this.page)return;this.page=p;
+  const d=this.D,first=d.pages[p-1].find(l=>typeof l[0]==="number");
+  if(first)this.surah=d.meta[first[0]][0];
+  this.render();
+  const pg=document.getElementById("mpage");if(pg)pg.scrollIntoView({block:"start"})},
+ toggleRead(p){S.mushafRead=S.mushafRead||{};S.mushafRead[p]=!S.mushafRead[p];save();this.render()},
+ toggleTajweed(){S.tajweed=S.tajweed===false?true:false;save();this.render()}
+};

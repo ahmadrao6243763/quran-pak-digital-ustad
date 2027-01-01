@@ -634,6 +634,7 @@ readSettings(n){const ur=S.lang==="ur";const tog=(on,fn)=>`<button class="rtoggl
  <div class="row"><h3 class="grow">${ur?"ترتیبات":"Settings"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">${icon("x")}</button></div>
  <div class="mut small">${ur?"قرآن کا ترجمہ":"Quran Translation"}</div>
  <div class="card row setrow"><span class="grow"><b>${ur?"ترجمہ":"Translations"}</b></span>${tog(!!S.transOn,`S.transOn=!S.transOn;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
+ <div class="card row setrow"><span class="grow"><b>${ur?"تجوید رنگ":"Tajweed colours"}</b></span>${tog(S.tajweed!==false,`S.tajweed=S.tajweed===false?true:false;save();Views.readSettings(${n});Views.loadMushaf(${n},Views._readStart||1)`)}</div>
  <button class="card row setrow" style="width:100%;text-align:start" onclick="Views.transLangSheet(${n})"><span class="grow"><b>${S.transLang==="en"?"English":(ur?"اردو":"Urdu")}</b></span><span class="chev">›</span></button>
  <div class="card row setrow"><span class="grow"><b>${ur?"اسکرین آن رکھیں":"Keep Screen On"}</b><div class="mut small">${ur?"اسکرین فعال رہے گی":"The screen will remain active"}</div></span>${tog(!!S.keepScreen,`Views.toggleKeep(${n})`)}</div>
  <div class="mut small">${ur?"قرآن دیکھیں":"View Quran"}</div>
@@ -655,6 +656,7 @@ async transFor(n){if(!S.transOn)return[];
  return translation(n)},
 ayahText(x){return ayahHTML(qText(x),x.verse_number)},
 async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!box)return;this._readStart=startA;Player.show(n,startA);
+  if(S.readView!=="list"&&window.MushafPage&&MushafPage.show(box,n,startA)){window.onAyah=(sn,a)=>{if(sn===n)this.highlight(a)};return}
  try{const v=await surahText(n);const s=SURAHS[n-1];let tr=[];try{tr=await this.transFor(n)}catch(e){}
   const trMap={};tr.forEach(x=>trMap[x.verse]=x.text);
   const juzNames=["الْجُزْءُ الْأَوَّلُ","الْجُزْءُ الثَّانِي","الْجُزْءُ الثَّالِثُ","الْجُزْءُ الرَّابِعُ","الْجُزْءُ الْخَامِسُ","الْجُزْءُ السَّادِسُ","الْجُزْءُ السَّابِعُ","الْجُزْءُ الثَّامِنُ","الْجُزْءُ التَّاسِعُ","الْجُزْءُ الْعَاشِرُ","الْجُزْءُ الْحَادِي عَشَرَ","الْجُزْءُ الثَّانِي عَشَرَ","الْجُزْءُ الثَّالِثَ عَشَرَ","الْجُزْءُ الرَّابِعَ عَشَرَ","الْجُزْءُ الْخَامِسَ عَشَرَ","الْجُزْءُ السَّادِسَ عَشَرَ","الْجُزْءُ السَّابِعَ عَشَرَ","الْجُزْءُ الثَّامِنَ عَشَرَ","الْجُزْءُ التَّاسِعَ عَشَرَ","الْجُزْءُ الْعِشْرُونَ","الْجُزْءُ الْحَادِي وَالْعِشْرُونَ","الْجُزْءُ الثَّانِي وَالْعِشْرُونَ","الْجُزْءُ الثَّالِثُ وَالْعِشْرُونَ","الْجُزْءُ الرَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الْخَامِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّادِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّامِنُ وَالْعِشْرُونَ","الْجُزْءُ التَّاسِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّلَاثُونَ"];
@@ -697,7 +699,8 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
   if(startA>1)setTimeout(()=>this.highlight(startA),60);
   else if(Player.surah===n)this.highlight(Player.ayah,false);
  }catch(e){box.innerHTML=`<div class="card">${t("offline")} <button class="btn sm" onclick="Views.loadMushaf(${n},${startA})">${S.lang==="ur"?"دوبارہ":"Retry"}</button></div>`}},
-highlight(a,scroll=true){document.querySelectorAll(".ayah.cur,.ayatcard.cur").forEach(e=>e.classList.remove("cur"));
+highlight(a,scroll=true){document.querySelectorAll(".ayah.cur,.ayatcard.cur,.mword.cur").forEach(e=>e.classList.remove("cur"));
+ document.querySelectorAll(`.mword[data-a="${a}"]`).forEach(e=>{if(+e.dataset.s===(window.MushafPage?MushafPage.surah:0))e.classList.add("cur")});
  const e=document.getElementById("ay-"+a);if(e)e.classList.add("cur");
  const c=document.getElementById("aycard-"+a);if(c)c.classList.add("cur");
  const tgt=c||e;if(tgt&&scroll)tgt.scrollIntoView({block:"center",behavior:"smooth"})},
