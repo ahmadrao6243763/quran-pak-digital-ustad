@@ -3790,3 +3790,13 @@ main.readscreen:has(.cleanpage){padding-left:0!important;padding-right:0!importa
 .aliframe.afstart .mpage-lines{padding:22px 2px 14px}
 #mushafBox .mnav.cleanav{margin:6px 2px 0}
 .readscreen .readbar{margin-inline:4px}
+
+/* v243: Ali - bottom line cut on some pages. Flex items may not
+   shrink below content by default, so the page box could grow past
+   the screen and push the last line under the frame; allow shrink.
+   A little more bottom padding so the page-number pill never sits
+   on the last line. */
+#mushafBox .mpage.cleanpage{min-height:0}
+.cleanpage .mpage-lines{min-height:0}
+.aliframe.afcont .mpage-lines{padding-bottom:16px}
+.aliframe.afstart .mpage-lines{padding-bottom:18px}

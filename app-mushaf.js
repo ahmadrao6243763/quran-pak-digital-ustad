@@ -1,3 +1,4 @@
+/* v243: Ali - bottom line cut on some pages only. Height cap used rows*2.15 but each row also has a 1px rule, so on some viewport ratios the 16 rows overflowed the frame by those pixels and the last line sat under the golden border. Cap now subtracts the rules, and after sizing the last line is measured against the frame and shrunk until fully inside (both scripts, zoom>100% untouched). */
 /* v242: Ali - coloured ghunnah/qalqalah letters were disconnecting from the word (e.g. inna, an-naas, aamannaa, marrad) on the website while his own 16-line file was correct. Cause: website paint added U+200D joiners around the colour span; this Indo-Pak font shapes wrongly with them. Removed all joiners - colour span now exactly as in Ali file. Text/data unchanged. */
 /* v241: page full width, no side empty space (outer margins/padding removed, fit uses inner width). v240: Ali approved frame installed - full ornate design only where a surah starts (surah name in plaque in Quran Arabic font, para centred in top box), continuation pages only golden lines all four sides + page number bottom centre, seamless corners. Outer page box keeps the same size as the clean page (flex fills same area); writing fits inside frame, nothing cut. v237: Ali - tajweed colour legend in top middle, qari picture in player strip opens reciter list, play circle fixed inside strip with site colours. v236: Ali - font-size slider had no visible effect: fit() capped size to page width*1.02 + height and the final shrink-back cancelled any increase, while page-stretch hid decreases. Now base fit is at 100% and slider % multiplies it for real: >100% zooms (lines wrap naturally, page taller, scrolls, nothing cut), <100% shrinks glyphs and page height. 100% unchanged. v235: Ali - green highlight follows the audio ayah across pages/surahs (was stuck on the previous ayah: onAyah closure only accepted the surah first opened, page never turned with audio, settings reload reset Player.ayah). v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
@@ -88,14 +89,15 @@ const MushafPage={
   const rows=box.children.length;let availH=this.availH();
   {const cs=getComputedStyle(box),inner=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
    if(inner>0)availH=Math.min(availH,inner)}
-  if(availH&&rows)size=Math.min(size,availH/(rows*2.15));
+  if(availH&&rows)size=Math.min(size,(availH-rows)/(rows*2.15));
   size*=z;pg.classList.toggle("fontzoom",z>1.001);pg.style.flex=z<0.999?"0 0 auto":"";
   box.style.flex=z<0.999?"0 0 auto":"";box.style.height=z<0.999&&availH?(availH*z)+"px":"";
   lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);
    l.classList.toggle("shortc",!l.classList.contains("mbasmala")&&!l.classList.contains("msurahbanner")&&w<avail*0.88)});
   box.style.fontSize=size+"px";
   if(z<=1.001){let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24+(l.classList.contains('framein')?48:0))});
-  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}}
+  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}
+  size=this.shrinkToFit(box,lines,size)}
   if(document.fonts&&document.fonts.load&&!this._uthFont){this._uthFont=1;
    document.fonts.load('30px "KFGQPC Uthmanic Script HAFS"').then(()=>{if(!this.mode16)this.fit()}).catch(()=>{})}
   if(!this._refit){this._refit=1;
@@ -230,6 +232,18 @@ const MushafPage={
   </div>
   ${this.navHTML(p,548)}
   <div id="mpageTrans"></div>`},
+ shrinkToFit(box,lines,size){
+  /* v243: measure the real last line against the frame inner bottom;
+     shrink until nothing is under the border. */
+  for(let i=0;i<4;i++){
+   const br=box.getBoundingClientRect(),cs=getComputedStyle(box);
+   const target=br.bottom-parseFloat(cs.paddingBottom);
+   const first=lines[0].getBoundingClientRect(),last=lines[lines.length-1].getBoundingClientRect();
+   if(last.bottom<=target+0.5)break;
+   const avail=target-first.top,used=last.bottom-first.top;
+   if(avail<=0||used<=0)break;
+   size*=avail/used*0.995;box.style.fontSize=size+"px"}
+  return size},
  availH(){const bar=document.querySelector(".readscreen .readbar"),nav=document.querySelector(".cleanav");
   return Math.max(300,innerHeight-(bar?bar.offsetHeight:36)-(nav?nav.offsetHeight:44)-26)},
  fit16(){
@@ -244,14 +258,15 @@ const MushafPage={
   let availH=this.availH();
   {const cs=getComputedStyle(box),inner=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
    if(inner>0)availH=Math.min(availH,inner)}
-  if(availH&&rows)size=Math.min(size,availH/(rows*2.15));
+  if(availH&&rows)size=Math.min(size,(availH-rows)/(rows*2.15));
   size*=z;if(pg){pg.classList.toggle("fontzoom",z>1.001);pg.style.flex=z<0.999?"0 0 auto":""}
   box.style.flex=z<0.999?"0 0 auto":"";box.style.height=z<0.999&&availH?(availH*z)+"px":"";
   lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);
    l.classList.toggle("shortc",!l.classList.contains("center")&&w<avail*0.88)});
   box.style.fontSize=size+"px";
   if(z<=1.001){let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24+(l.classList.contains('framein')?48:0))});
-  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}}
+  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}
+  size=this.shrinkToFit(box,lines,size)}
   if(document.fonts&&document.fonts.load&&!this._ipFont){this._ipFont=1;
    document.fonts.load('30px IP16').then(()=>{if(this.mode16)this.fit16()}).catch(()=>{})}
   if(!this._refit16){this._refit16=1;
