@@ -1,3 +1,4 @@
+/* v242: Ali - coloured ghunnah/qalqalah letters were disconnecting from the word (e.g. inna, an-naas, aamannaa, marrad) on the website while his own 16-line file was correct. Cause: website paint added U+200D joiners around the colour span; this Indo-Pak font shapes wrongly with them. Removed all joiners - colour span now exactly as in Ali file. Text/data unchanged. */
 /* v241: page full width, no side empty space (outer margins/padding removed, fit uses inner width). v240: Ali approved frame installed - full ornate design only where a surah starts (surah name in plaque in Quran Arabic font, para centred in top box), continuation pages only golden lines all four sides + page number bottom centre, seamless corners. Outer page box keeps the same size as the clean page (flex fills same area); writing fits inside frame, nothing cut. v237: Ali - tajweed colour legend in top middle, qari picture in player strip opens reciter list, play circle fixed inside strip with site colours. v236: Ali - font-size slider had no visible effect: fit() capped size to page width*1.02 + height and the final shrink-back cancelled any increase, while page-stretch hid decreases. Now base fit is at 100% and slider % multiplies it for real: >100% zooms (lines wrap naturally, page taller, scrolls, nothing cut), <100% shrinks glyphs and page height. 100% unchanged. v235: Ali - green highlight follows the audio ayah across pages/surahs (was stuck on the previous ayah: onAyah closure only accepted the surah first opened, page never turned with audio, settings reload reset Player.ayah). v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
@@ -39,7 +40,7 @@ const MushafPage={
   if(S.tajweed===true){
    const code=(uth?d.tjU:d.tjI)[wid-1];
    if(code){const map={};code.replace(/(\d+)([rpgb])/g,(m,i,c)=>map[+i]=c);
-    inner=this.seg(w).map((sg,i,arr)=>{const pre=i?"\u200d":"",post=i<arr.length-1?"\u200d":"";return map[i]?`${pre}<span class="tj-${map[i]}">${esc(sg)}</span>${post}`:pre+esc(sg)+post}).join("")}}
+    inner=this.seg(w).map((sg,i)=>map[i]?`<span class="tj-${map[i]}">${esc(sg)}</span>`:esc(sg)).join("")}}
   return `<span class="mword" data-s="${s}" data-a="${a}" onclick="MushafPage.tap(${s},${a})">${inner}</span>`},
  sideHTML(a,b){
   const d=this.D,out=[];
@@ -203,8 +204,8 @@ const MushafPage={
   return this.D16},
  paint16(x){
   if(S.tajweed!==true)return esc(x);
-  return esc(x).replace(/([نم])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0651")?`\u200d<span class="tj-r">${m}</span>\u200d`:m)
-   .replace(/([قطبجد])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0652")?`\u200d<span class="tj-b">${m}</span>\u200d`:m)},
+  return esc(x).replace(/([نم])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0651")?`<span class="tj-r">${m}</span>`:m)
+   .replace(/([قطبجد])([\u064b-\u065f\u0670\u06d6-\u06ed\u0615]*)/g,(m,l,k)=>k.includes("\u0652")?`<span class="tj-b">${m}</span>`:m)},
  page16HTML(p){
   const d=this.D16,ur=S.lang==="ur",lines=d.P[p-1];
   const juzNames=["الْأَوَّلُ","الثَّانِي","الثَّالِثُ","الرَّابِعُ","الْخَامِسُ","السَّادِسُ","السَّابِعُ","الثَّامِنُ","التَّاسِعُ","الْعَاشِرُ","الْحَادِي عَشَرَ","الثَّانِي عَشَرَ","الثَّالِثَ عَشَرَ","الرَّابِعَ عَشَرَ","الْخَامِسَ عَشَرَ","السَّادِسَ عَشَرَ","السَّابِعَ عَشَرَ","الثَّامِنَ عَشَرَ","التَّاسِعَ عَشَرَ","الْعِشْرُونَ","الْحَادِي وَالْعِشْرُونَ","الثَّانِي وَالْعِشْرُونَ","الثَّالِثُ وَالْعِشْرُونَ","الرَّابِعُ وَالْعِشْرُونَ","الْخَامِسُ وَالْعِشْرُونَ","السَّادِسُ وَالْعِشْرُونَ","السَّابِعُ وَالْعِشْرُونَ","الثَّامِنُ وَالْعِشْرُونَ","التَّاسِعُ وَالْعِشْرُونَ","الْثَّلَاثُونَ".replace("الْث","الث")];
