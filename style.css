@@ -3660,3 +3660,44 @@ main.readscreen{padding:2px 4px 4px}
 #mushafBox .mnav{margin:4px 2px 0;gap:8px}
 #mushafBox .mnav .btn{min-height:30px;padding:2px 8px;font-size:.85rem;line-height:1.35;border-radius:10px}
 .mpage16,.mpage{padding-bottom:5.5cqw}
+
+/* v233: Ali - reading page exactly like his preview file. Our ornate
+   frame/plaques and the simple/tajweed strip are gone from the page;
+   cream printed page, double brown border, green outline, ruled lines.
+   Settings (gear: translation, tajweed colours, script, font size,
+   keep-screen, page/list) stay as they were. Bottom: small prev/next
+   with the recitation player strip between them. */
+#mushafBox .mpage.cleanpage{background:#fffef2;color:#111;border:6px double #8a3b1c;outline:3px solid #2f7d4f;outline-offset:0;border-radius:0;box-shadow:none;padding:0;margin:8px 3px 0;overflow:hidden;color-scheme:only light}
+body.dark #mushafBox .mpage.cleanpage{background:#fffef2;color:#111}
+#mushafBox .mpage.cleanpage::after{content:none}
+.cleanpage .mpage-lines{height:100%;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.cleanpage .m16line,.cleanpage .mline{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:2.15;padding:0 6px;border-bottom:1px solid #ddd8c0;transform:none}
+.cleanpage .m16line.center,.cleanpage .mbasmala{justify-content:center;gap:.25em}
+.cleanpage .msurahbanner{justify-content:center;gap:.25em;background:#e4efe0;font-size:1em;line-height:2.15;margin:0;padding:0 6px}
+.cleanpage .mbasmala{font-size:1em;line-height:2.15;margin:0}
+.cleanpage .mword{cursor:pointer;border-radius:6px;padding:0 1px}
+.cleanpage .mword.cur{background:rgba(27,158,87,.25);box-shadow:0 0 0 2px rgba(27,158,87,.35)}
+.cleanpage .tj-r{color:#d00!important;-webkit-text-fill-color:#d00}
+.cleanpage .tj-b{color:#1457d9!important;-webkit-text-fill-color:#1457d9}
+.cleanpage .mline .ayah-end-ring{width:1.3em;height:1.3em;min-width:0;min-height:0;font-size:.62em}
+.cleanpage .mruku-inline{font-size:.5em;padding:.02em .22em;border-width:1.5px}
+#mushafBox .mnav.cleanav{display:flex;align-items:center;gap:6px;padding:2px;margin:6px 3px 0;width:auto;box-sizing:border-box}
+#mushafBox .mnav.cleanav .mnavbtn{flex:0 0 54px;width:54px;min-width:0;min-height:0;margin:0;padding:4px 2px;font:inherit;font-size:12px;line-height:1.5;border:1px solid #0f6b60;background:#fff;color:#0f6b60;border-radius:8px;cursor:pointer}
+#mushafBox .mnav.cleanav .mnavbtn.mnext{background:#0f6b60;color:#fff}
+#mushafBox .mnav.cleanav .mnavbtn:disabled{opacity:.35}
+.mplayerstrip{flex:1 1 auto;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;gap:14px;background:#0f6b60;color:#fff;border-radius:999px;font-size:15px}
+.mplayerstrip button{border:0;background:transparent;color:#fff;font:inherit;cursor:pointer;padding:2px 6px;line-height:1}
+.mplayerstrip .mplaybtn{width:26px;height:26px;border-radius:50%;background:#fff;color:#0f6b60;display:flex;align-items:center;justify-content:center;font-size:12px;padding:0}
+/* v233 fix from own screenshot: surah row text dark like preview (was
+   pale on green), page wraps its content like the preview instead of
+   stretching few lines over the whole screen, short lines centred so
+   words never scatter, nav labels not clipped. */
+.cleanpage .msurahbanner{color:#111;border-radius:0;text-shadow:none}
+#mushafBox .mpage.cleanpage{flex:0 1 auto}
+.cleanpage .mpage-lines{height:auto;justify-content:flex-start}
+.cleanpage .m16line.shortc,.cleanpage .mline.shortc{justify-content:center;gap:.25em}
+#mushafBox .mnav.cleanav .mnavbtn{padding:6px 2px;line-height:1.7}
+.cleanpage .mline .ayah-end-ring{width:1.15em;height:1.15em;font-size:.58em}
+/* v233: uthmani lines inherit the fitted page font size (old fixed
+   24px on .mline made lines overflow the clean page). */
+.cleanpage .mline{font-size:1em}

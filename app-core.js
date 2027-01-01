@@ -94,7 +94,7 @@ close(){this.full=false;this._token++;this.audio.pause();this.playing=false;this
 fmt(s){if(!isFinite(s)||s<0)s=0;return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")},
 seek(v){if(isFinite(this.audio.duration)&&this.audio.duration)this.audio.currentTime=this.audio.duration*v/1000},
 sync(){const bar=document.getElementById("pProg"),tm=document.getElementById("pTime"),c=document.getElementById("fpCur"),d=document.getElementById("fpDur");if(bar&&isFinite(this.audio.duration)&&this.audio.duration)bar.value=Math.round(this.audio.currentTime/this.audio.duration*1000);if(tm)tm.textContent=this.fmt(this.audio.currentTime)+" / "+this.fmt(this.audio.duration);if(c)c.textContent=this.fmt(this.audio.currentTime);if(d)d.textContent=this.fmt(this.audio.duration)},
-render(){if(!this.surah)return;const ur=S.lang==="ur",s=SURAHS[this.surah-1],q=QARIS[S.qari]||QARIS[0],fav=S.favs.includes(this.surah);
+render(){const _pb=document.querySelector(".mplayerstrip .mplaybtn");if(_pb)_pb.textContent=this.playing?"⏸":"▶";if(!this.surah)return;const ur=S.lang==="ur",s=SURAHS[this.surah-1],q=QARIS[S.qari]||QARIS[0],fav=S.favs.includes(this.surah);
  if(this.full){document.getElementById("player").innerHTML=`<div class="fullplayer" role="dialog" aria-label="${ur?"تلاوت":"Recitation"}">
  <div class="fp-top fp-topbar"><button class="fp-iconbtn" onclick="Player.minimize()" aria-label="${ur?"نیچے کریں":"Minimize"}">⌄</button><button class="fp-index" onclick="Views.surahIndex()">${icon("list")} ${ur?"سورتوں کی فہرست":"Surah Index"}</button></div>
  <div class="fp-titlestrip"><span>${ur?"قرآن پاک ڈیجیٹل استاد":"Quran Pak Digital Ustad"}</span></div>
