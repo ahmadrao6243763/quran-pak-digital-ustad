@@ -3640,3 +3640,12 @@ body:has(main.readscreen) #player{display:none}
 #mushafBox .mpageslider{flex:0 0 auto;margin:0 2px;line-height:1.25;font-size:.95rem}
 #mushafBox .mpageslider input{height:22px}
 #mpageTrans{flex:0 1 auto;max-height:16dvh;overflow:auto}
+
+/* v231: Ali - only Previous/Next below page, page bigger, nothing cut */
+main.readscreen{padding:4px 4px 6px}
+#mushafBox .mmode{margin:0 2px 4px}
+.mpage16,.mpage{padding-bottom:4.5cqw}
+.mpage{display:flex;flex-direction:column}
+.mpage .mpage-lines{flex:1;min-height:0;height:auto;display:flex;flex-direction:column;justify-content:space-between}
+#mushafBox .mnav{width:100%;box-sizing:border-box;margin:6px 0 0;gap:10px;flex-wrap:nowrap}
+#mushafBox .mnav .btn{flex:1 1 0;min-width:0;box-sizing:border-box;white-space:normal;text-align:center}

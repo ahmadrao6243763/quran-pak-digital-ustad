@@ -1,4 +1,4 @@
-/* v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -65,7 +65,6 @@ const MushafPage={
    const[a,b]=l;let words="";
    for(let wid=a;wid<=b;wid++)words+=this.wordHTML(wid);
    body+=`<div class="mline-row"><div class="msiderail">${this.sideHTML(a,b)}</div><div class="mline">${words}</div></div>`});
-  const read=!!(S.mushafRead&&S.mushafRead[p]);
   return `${this.modeTabs()}<div class="mushaf mushafpage mpage" id="mpage">
    <div class="frame-juz"><small>جزء</small><span>${juzNames[d.juzOfPage[p]-1]}</span></div>
    <div class="frame-page">${ur?"صفحہ":"Page"} ${urNum(p)}</div>
@@ -74,11 +73,8 @@ const MushafPage={
   </div>
   <div class="mnav">
    <button class="btn ghost sm" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا صفحہ":"Previous page"}</button>
-   <button class="mreadbtn ${read?"on":""}" onclick="MushafPage.toggleRead(${p})"><span class="mcircle">${read?"✓":""}</span>${ur?"میں نے یہ صفحہ پڑھ لیا ہے":"I have read this page"}</button>
    <button class="btn sm" ${p>=610?"disabled":""} onclick="MushafPage.go(${p+1})">${ur?"اگلا صفحہ":"Next page"}</button>
   </div>
-  <div class="mpageslider"><span>${ur?"صفحہ":"Page"} <b class="num">${p}</b> ${ur?"میں سے":"of"} <b class="num">610</b></span>
-   <input type="range" min="1" max="610" value="${p}" dir="ltr" onchange="MushafPage.go(+this.value)" aria-label="${ur?"صفحہ":"Page"}"></div>
   <div id="mpageTrans"></div>
 `},
  fit(){
@@ -89,7 +85,9 @@ const MushafPage={
      little and stay at the right, like the print. */
   const pg=document.getElementById("mpage");if(!pg)return;
   const lines=[...pg.querySelectorAll(".mline")];if(!lines.length)return;
-  const size=Math.max(19,pg.clientWidth*0.0615)*(S.font||100)/100;
+  let size=Math.max(19,pg.clientWidth*0.0615)*(S.font||100)/100;
+  const linesBox=pg.querySelector(".mpage-lines"),rows=linesBox?linesBox.children.length:0;
+  if(linesBox&&rows&&linesBox.clientHeight)size=Math.min(size,linesBox.clientHeight/(rows*2.04));
   lines.forEach(l=>{
    l.style.fontSize=size+"px";l.style.transform="";l.classList.remove("shortline");
    let natural=0;[...l.children].forEach(c=>{const cs=getComputedStyle(c);
@@ -207,7 +205,6 @@ const MushafPage={
      if(rk)extra=`<span class="mruku-inline" title="رکوع">ع<small>${arabicNum(rk.slice(1))}</small></span>`}
     return `<span class="mword" data-s="${s}" data-a="${a}" onclick="MushafPage.tap(${s},${a})">${this.paint16(x)}${extra}</span>`}).join("");
    body+=`<div class="m16line ${t==="c"?"center":""}">${words}</div>`});
-  const read=!!(S.mushafRead16&&S.mushafRead16[p]);
   return `${this.modeTabs()}<div class="mushaf mushafpage mpage mpage16" id="mpage">
    <div class="frame-juz"><small>جزء</small><span>${juzNames[d.juzOfPage[p]-1]}</span></div>
    <div class="frame-page">${ur?"صفحہ":"Page"} ${urNum(p)}</div>
@@ -216,11 +213,8 @@ const MushafPage={
   </div>
   <div class="mnav">
    <button class="btn ghost sm" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا صفحہ":"Previous page"}</button>
-   <button class="mreadbtn ${read?"on":""}" onclick="MushafPage.toggleRead(${p})"><span class="mcircle">${read?"✓":""}</span>${ur?"میں نے یہ صفحہ پڑھ لیا ہے":"I have read this page"}</button>
    <button class="btn sm" ${p>=548?"disabled":""} onclick="MushafPage.go(${p+1})">${ur?"اگلا صفحہ":"Next page"}</button>
   </div>
-  <div class="mpageslider"><span>${ur?"صفحہ":"Page"} <b class="num">${p}</b> ${ur?"میں سے":"of"} <b class="num">548</b></span>
-   <input type="range" min="1" max="548" value="${p}" dir="ltr" onchange="MushafPage.go(+this.value)" aria-label="${ur?"صفحہ":"Page"}"></div>
   <div id="mpageTrans"></div>`},
  fit16(){
   const box=document.getElementById("m16lines");if(!box)return;
