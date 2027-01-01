@@ -3535,3 +3535,39 @@ body.dark .mside.sajdah{background:linear-gradient(180deg,#A83CC4,#5E1373);color
 body.dark .mside.juz{background:linear-gradient(180deg,#1E7FE0,#0B3D75);color:#fff}
 body.dark .mside.hizb,body.dark .mside.rub,body.dark .mside.manzil{background:linear-gradient(180deg,#A8700A,#5C3B00);color:#FFF3D6}
 .msiderail{inset-inline-end:-6.55cqw}
+
+/* v222: live check fix — ayah number BIG filling its circle, ruku/margin
+   marker fully inside the page (was half-clipped under the frame edge),
+   tajweed colours thick and unmistakable. */
+.mline .ayah-end-ring{width:9cqw;height:9cqw;min-width:30px;min-height:30px;
+ border:2.5px solid #8A5A00;outline:1.5px dotted #8A5A00;outline-offset:2px;
+ background:radial-gradient(circle,#FFFDF2 55%,#F6E3AC);color:#5C3B00;font-weight:800}
+.mline .mend-d1 .ayah-end-ring{font-size:7.6cqw}
+.mline .mend-d2 .ayah-end-ring{font-size:6.4cqw}
+.mline .mend-d3 .ayah-end-ring{font-size:5cqw;letter-spacing:-.05em}
+body.dark .mline .ayah-end-ring{background:radial-gradient(circle,#FFF3C4 55%,#E9C96A);color:#4A2E00;border-color:#FFE3A3;outline-color:#FFE3A3}
+.msiderail{inset-inline-end:-6.1cqw;width:7.6cqw;z-index:6}
+.mside{width:7.3cqw;min-width:25px;padding:3px 1px;font-size:1rem;line-height:1.25;border-width:2.5px}
+.mside small{font-size:.85rem}
+.tj-r{color:#D40000}.tj-p{color:#E0006E}.tj-b{color:#0057D9}.tj-g{color:#007A1F}
+.mline .tj-r,.mline .tj-p,.mline .tj-b,.mline .tj-g{font-weight:700;
+ -webkit-text-stroke:.45px currentColor;text-shadow:0 0 .9px currentColor}
+body.dark .tj-r{color:#FF5252}body.dark .tj-p{color:#FF4FA3}
+body.dark .tj-b{color:#40C4FF}body.dark .tj-g{color:#00E676}
+.mlegend .tj-r{background:#D40000}.mlegend .tj-p{background:#E0006E}
+.mlegend .tj-b{background:#0057D9}.mlegend .tj-g{background:#007A1F}
+
+/* v223: original writing, original colours. Taj method studied again:
+   whole page scaled as one unit, text at its natural weight, colour only
+   changes (fill), never bold/stroke/shadow on coloured letters - that
+   thickened harakat until they collided with letters above/below.
+   Line spacing opened so harakat of one line never touch the next. */
+.mline{line-height:2.02}
+.mpage .mpage-lines{min-height:172cqw}
+.mline .tj-r,.mline .tj-p,.mline .tj-b,.mline .tj-g{font-weight:400;
+ -webkit-text-stroke:0;text-shadow:none}
+.tj-r{color:#C40000}.tj-p{color:#D6006D}.tj-b{color:#0057C8}.tj-g{color:#00701F}
+body.dark .tj-r{color:#FF6B6B}body.dark .tj-p{color:#FF5FA8}
+body.dark .tj-b{color:#4FC3F7}body.dark .tj-g{color:#4ADE80}
+.mlegend .tj-r{background:#C40000}.mlegend .tj-p{background:#D6006D}
+.mlegend .tj-b{background:#0057C8}.mlegend .tj-g{background:#00701F}

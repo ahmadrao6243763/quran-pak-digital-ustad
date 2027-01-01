@@ -36,7 +36,7 @@ const MushafPage={
   if(S.tajweed!==false){
    const code=(uth?d.tjU:d.tjI)[wid-1];
    if(code){const map={};code.replace(/(\d+)([rpgb])/g,(m,i,c)=>map[+i]=c);
-    inner=this.seg(w).map((sg,i)=>map[i]?`<span class="tj-${map[i]}">${esc(sg)}</span>`:esc(sg)).join("")}}
+    inner=this.seg(w).map((sg,i,arr)=>{const pre=i?"\u200d":"",post=i<arr.length-1?"\u200d":"";return map[i]?`${pre}<span class="tj-${map[i]}">${esc(sg)}</span>${post}`:pre+esc(sg)+post}).join("")}}
   return `<span class="mword" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${inner}</span>`},
  sideHTML(a,b){
   const d=this.D,out=[];
