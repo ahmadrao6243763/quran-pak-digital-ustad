@@ -3612,3 +3612,9 @@ body.dark .mmode button.on{background:linear-gradient(180deg,#12939B,#07525B);co
 #mushafBox .mnav{flex-wrap:nowrap}
 #mushafBox .mnav .btn{white-space:nowrap;padding-inline:10px}
 #mushafBox .mreadbtn{flex:1;justify-content:center;white-space:nowrap;padding-inline:8px;font-size:.92rem}
+
+/* v227: page exactly like screenshot - full open page, options on top */
+#mushafBox .mmode{position:sticky;top:6px;z-index:20;margin:8px 2px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.mpage16{min-height:calc(100dvh - 215px);display:flex;flex-direction:column}
+.mpage16 .m16lines{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:150cqw}
+.mpage .mpage-lines{min-height:150cqw}

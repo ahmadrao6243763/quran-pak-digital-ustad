@@ -1,4 +1,4 @@
-/* v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
