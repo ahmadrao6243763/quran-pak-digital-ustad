@@ -3718,3 +3718,11 @@ body.dark .ayatdots{background:var(--card)}
 .ayatcard .ayatline{text-align:right;line-height:2.1}
 .ayatcard .ayattrans{color:#666;font-size:1.12rem;line-height:2.1;text-align:right}
 body.dark .ayatcard .ayattrans{color:var(--mut)}
+
+/* v235: Ali - list/translation view must scroll and show the player
+   (readscreen was fixed 100dvh overflow:hidden, so ayat cards were
+   stuck on the first screen and #player was hidden). Page view
+   keeps the one-screen fit. */
+main.readscreen:not(:has(.cleanpage)){height:auto;max-height:none;overflow:visible;padding-bottom:88px!important}
+#mushafBox:not(:has(.cleanpage)){min-height:0}
+body:has(main.readscreen):not(:has(.cleanpage)) #player{display:block}

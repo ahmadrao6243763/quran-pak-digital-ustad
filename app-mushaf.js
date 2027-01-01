@@ -1,4 +1,4 @@
-/* v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v235: Ali - green highlight follows the audio ayah across pages/surahs (was stuck on the previous ayah: onAyah closure only accepted the surah first opened, page never turned with audio, settings reload reset Player.ayah). v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -128,7 +128,7 @@ const MushafPage={
   box=box||document.getElementById("mushafBox");if(!box)return;
   box.innerHTML=this.mode16?this.page16HTML(this.page):this.pageHTML(this.page);
   if(this.mode16)this.fit16();else this.fit();this.trans(this.page);
-  if(Player.surah===this.surah)Views.highlight(Player.ayah,false);
+  if(Player.surah&&this.contains(Player.surah,Player.ayah))Views.highlight(Player.ayah,false,Player.surah);
   const pg=document.getElementById("mpage");
   if(pg&&!pg._swipe){pg._swipe=1;let x0=null;
    pg.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
@@ -142,7 +142,12 @@ const MushafPage={
   this.render();
   window.scrollTo(0,0)},
  toggleRead(p){const k=this.mode16?"mushafRead16":"mushafRead";S[k]=S[k]||{};S[k][p]=!S[k][p];save();this.render()},
- tap(s,a){if(Player.surah===s&&Player.ayah===a&&Player.playing){Player.audio.pause()}else{Player.play(s,a);Views.highlight(a)}},
+ contains(s,a){if(this.mode16){return (this.D16.pagePairs[this.page-1]||[]).some(x=>x[0]===s&&x[1]===a)}
+  if(!this.D)return false;return this.D.pages[this.page-1].some(l=>typeof l[0]==="number"&&(()=>{for(let w=l[0];w<=l[1];w++){const m=this.D.meta[w];if(m[0]===s&&m[1]===a)return true}return false})())},
+ follow(s,a){if(this.contains(s,a))return false;
+  const p=this.mode16?(this.D16.ayahPage[s]&&this.D16.ayahPage[s][a-1]):(this.D&&this.D.ayahStartPage[s]&&this.D.ayahStartPage[s][a-1]);
+  if(p&&p!==this.page){this.page=p;this.surah=s;this.render();window.scrollTo(0,0);return true}return false},
+ tap(s,a){if(Player.surah===s&&Player.ayah===a&&Player.playing){Player.audio.pause()}else if(Player.surah===s&&Player.ayah===a&&Player.audio.src&&!Player.audio.ended&&Player.audio.currentTime>0){Player.toggle();Views.highlight(a,false,s)}else{Player.play(s,a);Views.highlight(a,false,s)}},
  setTajweed(on){S.tajweed=!!on;save();this.render()},
  modeTabs(){const ur=S.lang==="ur";return `<div class="mmode" role="tablist"><button class="${S.tajweed===true?"":"on"}" onclick="MushafPage.setTajweed(false)">${ur?"سادہ":"Simple"}</button><button class="${S.tajweed===true?"on":""}" onclick="MushafPage.setTajweed(true)">${ur?"تجوید":"Tajweed"}</button></div>`},
  navHTML(p,total){const ur=S.lang==="ur";
