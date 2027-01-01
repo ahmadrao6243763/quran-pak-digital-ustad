@@ -1,4 +1,4 @@
-/* v235: Ali - green highlight follows the audio ayah across pages/surahs (was stuck on the previous ayah: onAyah closure only accepted the surah first opened, page never turned with audio, settings reload reset Player.ayah). v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v237: Ali - tajweed colour legend in top middle, qari picture in player strip opens reciter list, play circle fixed inside strip with site colours. v236: Ali - font-size slider had no visible effect: fit() capped size to page width*1.02 + height and the final shrink-back cancelled any increase, while page-stretch hid decreases. Now base fit is at 100% and slider % multiplies it for real: >100% zooms (lines wrap naturally, page taller, scrolls, nothing cut), <100% shrinks glyphs and page height. 100% unchanged. v235: Ali - green highlight follows the audio ayah across pages/surahs (was stuck on the previous ayah: onAyah closure only accepted the surah first opened, page never turned with audio, settings reload reset Player.ayah). v234: Ali - page fills screen height (no empty bottom), translation shows ayah cards (in app-views), simple/tajweed buttons beside surah/para. v233: Ali - preview clean page in reading (cream page, double border, line rules, no frame/plaques/simple-tajweed tabs on page; settings stay in gear), small prev/next + player strip between. v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -81,15 +81,17 @@ const MushafPage={
   box.style.fontSize="30px";
   let max=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max=Math.max(max,w+24)});
   const avail=box.clientWidth;if(!max||!avail)return;
-  let size=Math.min(34,30*avail/max)*(S.font||100)/100;
-  size=Math.min(size,30*avail/max*1.02);
+  const z=(S.font||100)/100;
+  let size=Math.min(34,30*avail/max);
   const rows=box.children.length,availH=this.availH();
   if(availH&&rows)size=Math.min(size,availH/(rows*2.15));
+  size*=z;pg.classList.toggle("fontzoom",z>1.001);pg.style.flex=z<0.999?"0 0 auto":"";
+  box.style.flex=z<0.999?"0 0 auto":"";box.style.height=z<0.999&&availH?(availH*z)+"px":"";
   lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);
    l.classList.toggle("shortc",!l.classList.contains("mbasmala")&&!l.classList.contains("msurahbanner")&&w<avail*0.88)});
   box.style.fontSize=size+"px";
-  let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24)});
-  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}
+  if(z<=1.001){let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24)});
+  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}}
   if(document.fonts&&document.fonts.load&&!this._uthFont){this._uthFont=1;
    document.fonts.load('30px "KFGQPC Uthmanic Script HAFS"').then(()=>{if(!this.mode16)this.fit()}).catch(()=>{})}
   if(!this._refit){this._refit=1;
@@ -154,6 +156,7 @@ const MushafPage={
   return `<div class="mnav cleanav">
    <button class="mnavbtn" ${p<=1?"disabled":""} onclick="MushafPage.go(${p-1})">${ur?"پچھلا":"Prev"}</button>
    <div class="mplayerstrip" aria-label="${ur?"ریکارڈنگ پلیئر":"Recitation player"}">
+    <button class="mqari" onclick="Views.qariSheet()" aria-label="${ur?"قاری منتخب کریں":"Select reciter"}"><img src="${Player.qariImg()}" alt=""></button>
     <button onclick="Player.step(-1)" aria-label="${ur?"پچھلی آیت":"Previous ayah"}">⏮</button>
     <button class="mplaybtn" onclick="Player.toggle()" aria-label="${Player.playing?(ur?"روکیں":"Pause"):(ur?"چلائیں":"Play")}">${Player.playing?"⏸":"▶"}</button>
     <button onclick="Player.step(1)" aria-label="${ur?"اگلی آیت":"Next ayah"}">⏭</button>
@@ -227,14 +230,17 @@ const MushafPage={
   box.style.fontSize="30px";
   let max=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max=Math.max(max,w+24)});
   const avail=box.clientWidth;if(!max||!avail)return;
-  let size=Math.min(36,30*avail/max)*(S.font||100)/100;
+  const z=(S.font||100)/100,pg=document.getElementById("mpage");
+  let size=Math.min(36,30*avail/max);
   const rows=box.children.length;if(rows>16)size*=Math.pow(16/rows,0.7);
   const availH=this.availH();if(availH&&rows)size=Math.min(size,availH/(rows*2.15));
+  size*=z;if(pg){pg.classList.toggle("fontzoom",z>1.001);pg.style.flex=z<0.999?"0 0 auto":""}
+  box.style.flex=z<0.999?"0 0 auto":"";box.style.height=z<0.999&&availH?(availH*z)+"px":"";
   lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);
    l.classList.toggle("shortc",!l.classList.contains("center")&&w<avail*0.88)});
   box.style.fontSize=size+"px";
-  let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24)});
-  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}
+  if(z<=1.001){let max2=0;lines.forEach(l=>{let w=0;[...l.children].forEach(c=>w+=c.offsetWidth+5);max2=Math.max(max2,w+24)});
+  if(max2>avail+2){size*=avail/max2;box.style.fontSize=size+"px"}}
   if(document.fonts&&document.fonts.load&&!this._ipFont){this._ipFont=1;
    document.fonts.load('30px IP16').then(()=>{if(this.mode16)this.fit16()}).catch(()=>{})}
   if(!this._refit16){this._refit16=1;

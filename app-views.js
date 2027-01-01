@@ -618,13 +618,18 @@ filterSurahs(q){const box=document.getElementById("surahList");if(!box)return;
 downloadSurah(n){const ur=S.lang==="ur";toast(ur?"تلاوت کھل رہی ہے، وہاں سے محفوظ کر لیں":"Opening recitation, save it from there");
  const a=document.createElement("a");a.href=`https://cdn.islamic.network/quran/audio-surah/128/${QARIS[S.qari][0]}/${n}.mp3`;a.target="_blank";a.rel="noopener";a.download=`surah-${n}.mp3`;document.body.appendChild(a);a.click();a.remove()},
 qariSheet(){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet recitersheet"><div class="row"><h3 class="grow">${ur?"قاری منتخب کریں":"Select Reciter"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">✕</button></div>${QARIS.map((q,i)=>`<button class="card row ${i===S.qari?"sel":""}" style="width:100%;text-align:start" onclick="Views.setQari(${i})"><span class="avatar" style="overflow:hidden;padding:0"><img src="assets/art/qari-${q[4]}.webp" alt="${ur?q[1]:q[2]}" style="width:100%;height:100%;object-fit:cover;display:block"></span><span class="grow"><b>${ur?q[1]:q[2]}</b></span>${i===S.qari?icon("check"):""}</button>`).join("")}</div></div>`},
-setQari(i){S.qari=i;save();closeSheet();if(Player.surah&&(Player.playing||Player.full)){Player.play(Player.surah,Player.ayah)}if(route.tab==='read'&&route.view==='home')render()},
+setQari(i){S.qari=i;save();closeSheet();document.querySelectorAll('.mqari img').forEach(im=>im.src=`assets/art/qari-${QARIS[i][4]}.webp`);if(Player.surah&&(Player.playing||Player.full)){Player.play(Player.surah,Player.ayah)}if(route.tab==='read'&&route.view==='home')render()},
 surahIndex(){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet recitersheet"><div class="row"><h3 class="grow">${ur?"سورتوں کی فہرست":"Surah Index"}</h3><button class="ricon" onclick="closeSheet()" aria-label="${ur?"بند کریں":"Close"}">✕</button></div>${SURAHS.map(s=>`<button class="card row" style="width:100%;text-align:start" onclick="closeSheet();Player.openFull(${s[0]},1)"><span class="med num">${s[0]}</span><span class="grow"><b>${ur?"سورۃ "+s[2]:s[1]}</b><div class="mut small"><span class="num">${s[3]}</span> ${t("ayahs")}</div></span><span class="rcard-ar">${s[2]}</span></button>`).join("")}</div></div>`},
+tjLegend(){if(S.tajweed!==true)return"";const ur=S.lang==="ur";
+ const it=(c,u,e)=>`<span class="tjleg tjleg-${c}">${ur?u:e}</span>`;
+ return qScript()==="uthmani"
+  ?it("r","اخفاء","Ikhfa")+it("p","غنہ","Ghunnah")+it("b","قلقلہ","Qalqalah")+it("g","تفخیم","Tafkheem")
+  :it("r","غنہ","Ghunnah")+it("b","قلقلہ","Qalqalah")},
 mushaf(arg){const n=Array.isArray(arg)?arg[0]:arg;const s=SURAHS[n-1];S.readLast=n;save();const ur=S.lang==="ur";
  const scr={indopak:"Indo-Pak",uthmani:"Uthmani"}[qScript()];
  return `<main class="immersive readscreen"><div class="row readbar">
  <button class="ricon" onclick="Player.close();go('read')" aria-label="${t("back")}">${icon("back")}</button>
- <span class="grow"></span>
+ <span class="grow tjlegend" id="tjLegend">${this.tjLegend()}</span>
  <button class="scriptsel" onclick="Views.scriptSheet(${n})">${icon("read")}<span>${scr}</span></button>
  <button class="ricon" onclick="Views.readSettings(${n})" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button></div>
  <div id="mushafBox"><div class="card">${t("loading")}</div></div></main>`},
@@ -641,7 +646,7 @@ readSettings(n){const ur=S.lang==="ur";const tog=(on,fn)=>`<button class="rtoggl
  <div class="row viewtabs"><button class="rtab ${S.readView!=="list"?"on":""}" onclick="S.readView='page';save();Views.readSettings(${n});Views.reloadMushaf(${n})">${icon("read")} ${ur?"صفحہ":"Page View"}</button>
  <button class="rtab ${S.readView==="list"?"on":""}" onclick="S.readView='list';save();Views.readSettings(${n});Views.reloadMushaf(${n})">${icon("chart")} ${ur?"فہرست":"List View"}</button></div>
  <div class="mut small">${ur?"حروف کا سائز":"Font size"} <span class="num" id="fontPct">${S.font}%</span></div>
- <input class="fontslider" type="range" min="90" max="130" step="5" value="${S.font}" dir="ltr" oninput="S.font=+this.value;save();const _f=document.getElementById('fontPct');if(_f)_f.textContent=S.font+'%';Views.reloadMushaf(${n})" aria-label="${ur?"حروف کا سائز":"Font size"}">
+ <input class="fontslider" type="range" min="70" max="160" step="5" value="${S.font}" dir="ltr" oninput="S.font=+this.value;save();const _f=document.getElementById('fontPct');if(_f)_f.textContent=S.font+'%';Views.reloadMushaf(${n})" aria-label="${ur?"حروف کا سائز":"Font size"}">
  </div></div>`},
 transLangSheet(n){const ur=S.lang==="ur";document.getElementById("sheet").innerHTML=`<div class="sheetbg"><div class="sheet"><h3>${ur?"قرآن کا ترجمہ":"Quran Translation"}</h3>
  ${[["en","English"],["ur","اردو"]].map(([k,l])=>`<button class="card row" style="width:100%;text-align:start" onclick="S.transLang='${k}';S.transOn=true;save();Views.readSettings(${n});Views.reloadMushaf(${n})"><span class="grow"><b>${l}</b></span>${(S.transLang||"ur")===k?icon("check"):""}</button>`).join("")}</div></div>`},
@@ -655,7 +660,7 @@ async transFor(n){if(!S.transOn)return[];
   cache["te"+n]=d.verses.map(v=>({verse:v.verse_number,text:(v.translations?.[0]?.text||"").replace(/<[^>]+>/g,"")}));return cache["te"+n]}
  return translation(n)},
 ayahText(x){return ayahHTML(qText(x),x.verse_number)},
-reloadMushaf(n){let a=this._readStart||1;
+reloadMushaf(n){const _lg=document.getElementById('tjLegend');if(_lg)_lg.innerHTML=this.tjLegend();let a=this._readStart||1;
   try{if(typeof MushafPage!=="undefined"&&MushafPage.surah===n){
    if(MushafPage.mode16&&MushafPage.D16){const pr=(MushafPage.D16.pagePairs[MushafPage.page-1]||[]).find(x=>x[0]===n);if(pr)a=pr[1]}
    else if(MushafPage.D){const l=MushafPage.D.pages[MushafPage.page-1].find(x=>typeof x[0]==="number");if(l&&MushafPage.D.meta[l[0]][0]===n)a=MushafPage.D.meta[l[0]][1]}}}catch(e){}
@@ -675,7 +680,7 @@ async loadMushaf(n,startA=1,keepPlayer=false){const box=document.getElementById(
     <div class="row ayatcard-head" dir="ltr"><span class="ayatno">Ayat# <span class="num">${x.verse_number}</span></span><span class="grow"></span>
     <button class="ayatdots" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})" aria-label="${t("play")}">•••</button></div>
     <div class="quran ayatline" id="ay-${x.verse_number}" style="font-size:${1.7*S.font/100}rem" onclick="Player.play(${n},${x.verse_number});Views.highlight(${x.verse_number})">${this.ayahText(x)}</div>
-    ${trMap[x.verse_number]?`<p class="ayattrans" dir="${S.transLang==="en"?"ltr":"rtl"}">${esc(trMap[x.verse_number])}</p>`:""}</div>`).join("");
+    ${trMap[x.verse_number]?`<p class="ayattrans" style="font-size:${1.12*S.font/100}rem" dir="${S.transLang==="en"?"ltr":"rtl"}">${esc(trMap[x.verse_number])}</p>`:""}</div>`).join("");
   }else{
    let all=v.map(x=>({...x,_sn:n}));
    const pages={};all.forEach(x=>{(pages[x.page_number]=pages[x.page_number]||[]).push(x)});

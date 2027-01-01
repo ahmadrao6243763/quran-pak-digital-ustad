@@ -3726,3 +3726,23 @@ body.dark .ayatcard .ayattrans{color:var(--mut)}
 main.readscreen:not(:has(.cleanpage)){height:auto;max-height:none;overflow:visible;padding-bottom:88px!important}
 #mushafBox:not(:has(.cleanpage)){min-height:0}
 body:has(main.readscreen):not(:has(.cleanpage)) #player{display:block}
+
+/* v236: font-size zoom >100% - lines wrap naturally (words keep
+   natural spacing, nothing cut or scattered), page grows taller and
+   scrolls; banner/basmala/short lines stay centred. */
+.cleanpage.fontzoom .m16line,.cleanpage.fontzoom .mline{flex-wrap:wrap;justify-content:flex-start;column-gap:.25em}
+.cleanpage.fontzoom .msurahbanner,.cleanpage.fontzoom .mbasmala,.cleanpage.fontzoom .m16line.center,.cleanpage.fontzoom .m16line.shortc,.cleanpage.fontzoom .mline.shortc{justify-content:center}
+#mushafBox .mpage.cleanpage.fontzoom{flex:0 0 auto}
+.cleanpage.fontzoom .mpage-lines{flex:0 0 auto;height:auto;justify-content:flex-start}
+
+/* v237: Ali - tajweed legend top middle (same colours as page),
+   qari picture in player strip, play circle inside strip, site colours */
+.tjlegend{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;overflow:hidden;font-size:13px;font-weight:700;line-height:1.4}
+.tjleg{white-space:nowrap}
+.tjleg-r{color:#d00}.tjleg-p{color:#D6006D}.tjleg-b{color:#1457d9}.tjleg-g{color:#00701F}
+body.dark .tjleg-r{color:#FF6B6B}body.dark .tjleg-p{color:#FF5FA8}body.dark .tjleg-b{color:#4FC3F7}body.dark .tjleg-g{color:#4ADE80}
+.mplayerstrip{height:44px;gap:10px;background:#0f6b60;border:1.5px solid #c9a227;box-sizing:border-box}
+.mplayerstrip button{color:#f5c542;font-size:16px}
+.mplayerstrip .mqari{width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;padding:0;border:2px solid #c9a227;background:#fff}
+.mplayerstrip .mqari img{width:100%;height:100%;object-fit:cover;display:block}
+.mplayerstrip .mplaybtn{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#fff;color:#0f6b60;border:2px solid #c9a227;font-size:13px;line-height:1;box-sizing:border-box}
