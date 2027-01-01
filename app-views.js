@@ -656,7 +656,7 @@ async transFor(n){if(!S.transOn)return[];
  return translation(n)},
 ayahText(x){return ayahHTML(qText(x),x.verse_number)},
 async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!box)return;this._readStart=startA;Player.show(n,startA);
-  if(window.MushafPage&&MushafPage.show(box,n,startA)){window.onAyah=(sn,a)=>{if(sn===n)this.highlight(a)};return}
+  if(typeof MushafPage!=="undefined"&&MushafPage.show(box,n,startA)){window.onAyah=(sn,a)=>{if(sn===n)this.highlight(a)};return}
  try{const v=await surahText(n);const s=SURAHS[n-1];let tr=[];try{tr=await this.transFor(n)}catch(e){}
   const trMap={};tr.forEach(x=>trMap[x.verse]=x.text);
   const juzNames=["الْجُزْءُ الْأَوَّلُ","الْجُزْءُ الثَّانِي","الْجُزْءُ الثَّالِثُ","الْجُزْءُ الرَّابِعُ","الْجُزْءُ الْخَامِسُ","الْجُزْءُ السَّادِسُ","الْجُزْءُ السَّابِعُ","الْجُزْءُ الثَّامِنُ","الْجُزْءُ التَّاسِعُ","الْجُزْءُ الْعَاشِرُ","الْجُزْءُ الْحَادِي عَشَرَ","الْجُزْءُ الثَّانِي عَشَرَ","الْجُزْءُ الثَّالِثَ عَشَرَ","الْجُزْءُ الرَّابِعَ عَشَرَ","الْجُزْءُ الْخَامِسَ عَشَرَ","الْجُزْءُ السَّادِسَ عَشَرَ","الْجُزْءُ السَّابِعَ عَشَرَ","الْجُزْءُ الثَّامِنَ عَشَرَ","الْجُزْءُ التَّاسِعَ عَشَرَ","الْجُزْءُ الْعِشْرُونَ","الْجُزْءُ الْحَادِي وَالْعِشْرُونَ","الْجُزْءُ الثَّانِي وَالْعِشْرُونَ","الْجُزْءُ الثَّالِثُ وَالْعِشْرُونَ","الْجُزْءُ الرَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الْخَامِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّادِسُ وَالْعِشْرُونَ","الْجُزْءُ السَّابِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّامِنُ وَالْعِشْرُونَ","الْجُزْءُ التَّاسِعُ وَالْعِشْرُونَ","الْجُزْءُ الثَّلَاثُونَ"];
@@ -700,7 +700,7 @@ async loadMushaf(n,startA=1){const box=document.getElementById("mushafBox");if(!
   else if(Player.surah===n)this.highlight(Player.ayah,false);
  }catch(e){box.innerHTML=`<div class="card">${t("offline")} <button class="btn sm" onclick="Views.loadMushaf(${n},${startA})">${S.lang==="ur"?"دوبارہ":"Retry"}</button></div>`}},
 highlight(a,scroll=true){document.querySelectorAll(".ayah.cur,.ayatcard.cur,.mword.cur").forEach(e=>e.classList.remove("cur"));
- document.querySelectorAll(`.mword[data-a="${a}"]`).forEach(e=>{if(+e.dataset.s===(window.MushafPage?MushafPage.surah:0))e.classList.add("cur")});
+ document.querySelectorAll(`.mword[data-a="${a}"]`).forEach(e=>{if(+e.dataset.s===(typeof MushafPage!=="undefined"?MushafPage.surah:0))e.classList.add("cur")});
  const e=document.getElementById("ay-"+a);if(e)e.classList.add("cur");
  const c=document.getElementById("aycard-"+a);if(c)c.classList.add("cur");
  const tgt=c||e;if(tgt&&scroll)tgt.scrollIntoView({block:"center",behavior:"smooth"})},

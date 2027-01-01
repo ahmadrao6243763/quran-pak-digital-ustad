@@ -1,4 +1,4 @@
-/* v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -34,13 +34,13 @@ const MushafPage={
    const side=(d.side[wid]||"").split(",");
    const rk=side.find(c=>c[0]==="R"), sj=side.includes("S");
    const extra=(rk?`<span class="mruku-inline" title="رکوع">ع<small>${arabicNum(rk.slice(1))}</small></span>`:"")+(sj?`<span class="mruku-inline sajdah" title="سجدہ">۩</span>`:"");
-   return `<span class="mword mend mend-d${String(a).length}" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}${extra}</span>`}
+   return `<span class="mword mend mend-d${String(a).length}" data-s="${s}" data-a="${a}" onclick="MushafPage.tap(${s},${a})">${ayahEnd(a,mark)}${extra}</span>`}
   let inner=esc(w);
   if(S.tajweed===true){
    const code=(uth?d.tjU:d.tjI)[wid-1];
    if(code){const map={};code.replace(/(\d+)([rpgb])/g,(m,i,c)=>map[+i]=c);
     inner=this.seg(w).map((sg,i,arr)=>{const pre=i?"\u200d":"",post=i<arr.length-1?"\u200d":"";return map[i]?`${pre}<span class="tj-${map[i]}">${esc(sg)}</span>${post}`:pre+esc(sg)+post}).join("")}}
-  return `<span class="mword" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${inner}</span>`},
+  return `<span class="mword" data-s="${s}" data-a="${a}" onclick="MushafPage.tap(${s},${a})">${inner}</span>`},
  sideHTML(a,b){
   const d=this.D,out=[];
   for(let wid=a;wid<=b;wid++){const v=d.side[wid];if(!v)continue;
@@ -150,6 +150,7 @@ const MushafPage={
   this.render();
   const pg=document.getElementById("mpage");if(pg)pg.scrollIntoView({block:"start"})},
  toggleRead(p){const k=this.mode16?"mushafRead16":"mushafRead";S[k]=S[k]||{};S[k][p]=!S[k][p];save();this.render()},
+ tap(s,a){if(Player.surah===s&&Player.ayah===a&&Player.playing){Player.audio.pause()}else{Player.play(s,a);Views.highlight(a)}},
  setTajweed(on){S.tajweed=!!on;save();this.render()},
  modeTabs(){const ur=S.lang==="ur";return `<div class="mmode" role="tablist"><button class="${S.tajweed===true?"":"on"}" onclick="MushafPage.setTajweed(false)">${ur?"سادہ":"Simple"}</button><button class="${S.tajweed===true?"on":""}" onclick="MushafPage.setTajweed(true)">${ur?"تجوید":"Tajweed"}</button></div>`},
  /* ---- v225: Ali 16-line Indo-Pak (548 pages) ---- */
@@ -204,7 +205,7 @@ const MushafPage={
     if(d.isEnd(x)){const side=d.sideByAyah[s+":"+a]||[];
      const rk=side.find(c=>c[0]==="R");
      if(rk)extra=`<span class="mruku-inline" title="رکوع">ع<small>${arabicNum(rk.slice(1))}</small></span>`}
-    return `<span class="mword" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${this.paint16(x)}${extra}</span>`}).join("");
+    return `<span class="mword" data-s="${s}" data-a="${a}" onclick="MushafPage.tap(${s},${a})">${this.paint16(x)}${extra}</span>`}).join("");
    body+=`<div class="m16line ${t==="c"?"center":""}">${words}</div>`});
   const read=!!(S.mushafRead16&&S.mushafRead16[p]);
   return `${this.modeTabs()}<div class="mushaf mushafpage mpage mpage16" id="mpage">
@@ -229,6 +230,7 @@ const MushafPage={
   const avail=box.clientWidth;if(!max||!avail)return;
   let size=Math.min(36,30*avail/max)*(S.font||100)/100;
   const rows=box.children.length;if(rows>16)size*=Math.pow(16/rows,0.7);
+  const availH=box.clientHeight;if(availH&&rows)size=Math.min(size,availH/(rows*1.88));
   box.style.fontSize=size+"px";
   if(!this._refit16){this._refit16=1;
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(this.mode16)this.fit16()});
