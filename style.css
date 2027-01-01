@@ -3484,3 +3484,54 @@ body.dark .tj-r{color:#FF8A80}body.dark .tj-p{color:#FF80AB}body.dark .tj-b{colo
 .mreadbtn.on .mcircle{background:#1B9E57;border-color:#1B9E57}
 .mpageslider{display:flex;align-items:center;gap:10px;margin:6px 0}
 .mpageslider input{flex:1;accent-color:var(--teal);height:34px}
+
+/* v220 mushaf page fills the screen: full-bleed page, text large like the
+   printed page (each line stretched to the full inner width in app-mushaf.js),
+   tajweed colours strong and clear. Frame/design unchanged. */
+#mushafBox:has(.mpage){width:min(100vw,520px);margin-inline:calc((100% - min(100vw,520px))/2)}
+#mushafBox:has(.mpage) .mlegend,#mushafBox:has(.mpage) .mnav,
+#mushafBox:has(.mpage) .mpageslider,#mushafBox:has(.mpage) #mpageTrans{margin-inline:var(--bp-pad,16px)}
+.mpage{padding:31.5cqw 7.2cqw 6.5cqw}
+.mpage .mpage-lines{display:flex;flex-direction:column;justify-content:space-evenly;min-height:156cqw}
+.mline{line-height:1.78;padding:0;transform-origin:right center;justify-content:flex-start;column-gap:.18em}
+
+.mline .mword{padding:0}
+.msurahbanner{font-size:1.35rem}
+.mbasmala{font-size:1.7rem}
+.msiderail{inset-inline-end:-7.1cqw;width:6.9cqw}
+.mside{min-width:24px;padding:1px 2px;font-size:.64rem}
+.mside small{font-size:.56rem}
+.tj-r{color:#E01B22}.tj-p{color:#E6007E}.tj-b{color:#0077C8}.tj-g{color:#009444}
+.mline .tj-r,.mline .tj-p,.mline .tj-b,.mline .tj-g{text-shadow:0 0 .4px currentColor}
+body.dark .tj-r{color:#FF6B6B}body.dark .tj-p{color:#FF5FA8}
+body.dark .tj-b{color:#4FC3F7}body.dark .tj-g{color:#4ADE80}
+.mlegend i{width:13px;height:13px}
+.mlegend .tj-r{background:#E01B22}.mlegend .tj-p{background:#E6007E}
+.mlegend .tj-b{background:#0077C8}.mlegend .tj-g{background:#009444}
+
+/* v221: ayah number fills its circle (was tiny with empty space around it),
+   sized by digit count so 1, 2 and 3 digit numbers all sit big inside the
+   same circle; side markers (ruku etc.) filled strong colours, bold white
+   writing, clearly visible day and night. */
+.mline .ayah-end{margin:0 .06em}
+.mline .ayah-end-ring{width:5.6cqw;height:5.6cqw;min-width:20px;min-height:20px;
+ border:2px solid currentColor;outline-offset:1.5px;font-weight:700;
+ font-family:"Noto Naskh Arabic",serif;line-height:1}
+.mline .mend-d1 .ayah-end-ring{font-size:4.7cqw}
+.mline .mend-d2 .ayah-end-ring{font-size:3.9cqw}
+.mline .mend-d3 .ayah-end-ring{font-size:3.05cqw;letter-spacing:-.04em}
+.mline .ayah-end-ring span{transform:translateY(-.02em)}
+.mside{min-width:29px;padding:2px 3px;border:2px solid #B98A2E;
+ background:#0E7C86;color:#fff;font-weight:700;font-size:.82rem;line-height:1.3;
+ box-shadow:0 2px 6px rgba(0,40,45,.4);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.mside small{font-size:.74rem;font-weight:700;line-height:1.2}
+.mside.ruku{background:linear-gradient(180deg,#0E7C86,#07525B);color:#fff;border-color:#D4A94E}
+.mside.sajdah{background:linear-gradient(180deg,#8E24AA,#5E1373);color:#fff;border-color:#D4A94E}
+.mside.juz{background:linear-gradient(180deg,#1565C0,#0B3D75);color:#fff;border-color:#D4A94E}
+.mside.hizb,.mside.rub,.mside.manzil{background:linear-gradient(180deg,#8A5A00,#5C3B00);color:#FFF3D6;border-color:#D4A94E}
+body.dark .mside{background:#0E7C86;color:#fff}
+body.dark .mside.ruku{background:linear-gradient(180deg,#12939B,#07525B);color:#fff}
+body.dark .mside.sajdah{background:linear-gradient(180deg,#A83CC4,#5E1373);color:#fff}
+body.dark .mside.juz{background:linear-gradient(180deg,#1E7FE0,#0B3D75);color:#fff}
+body.dark .mside.hizb,body.dark .mside.rub,body.dark .mside.manzil{background:linear-gradient(180deg,#A8700A,#5C3B00);color:#FFF3D6}
+.msiderail{inset-inline-end:-6.55cqw}

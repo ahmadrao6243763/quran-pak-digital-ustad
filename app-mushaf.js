@@ -31,7 +31,7 @@ const MushafPage={
   const[s,a]=d.meta[wid];
   if(d.wI[wid-1].startsWith("۝")){
    const mark=d.wI[wid-1].replace(/^۝[٠-٩]*/,"");
-   return `<span class="mword mend" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}</span>`}
+   return `<span class="mword mend mend-d${String(a).length}" data-s="${s}" data-a="${a}" onclick="Player.play(${s},${a});Views.highlight(${a})">${ayahEnd(a,mark)}</span>`}
   let inner=esc(w);
   if(S.tajweed!==false){
    const code=(uth?d.tjU:d.tjI)[wid-1];
@@ -89,12 +89,27 @@ const MushafPage={
    <button class="btn ghost sm" onclick="MushafPage.toggleTajweed()">${ur?(S.tajweed!==false?"تجوید رنگ بند کریں":"تجوید رنگ آن کریں"):(S.tajweed!==false?"Tajweed colours off":"Tajweed colours on")}</button>
    <button class="btn sm" ${this.surah>=114?"disabled":""} onclick="go('read','mushaf',${this.surah+1})">${ur?"اگلی سورت":"Next surah"}</button></div>`},
  fit(){
-  const lines=[...document.querySelectorAll("#mpage .mline")];if(!lines.length)return;
-  let size=27*(S.font||100)/100;
-  const apply=()=>lines.forEach(l=>l.style.fontSize=size+"px");
-  apply();
-  let guard=0;
-  while(size>13&&guard++<60&&lines.some(l=>l.scrollWidth>l.clientWidth+1)){size-=0.5;apply()}},
+  /* v220: printed-page sizing. Font stays LARGE (about 6.2% of page width,
+     ~24px on a 390px phone, was ~17px) and every line is stretched/squeezed
+     horizontally to fill the full inner width exactly, the way a printed
+     mushaf justifies its lines. Short lines (end of a surah) stretch only a
+     little and stay at the right, like the print. */
+  const pg=document.getElementById("mpage");if(!pg)return;
+  const lines=[...pg.querySelectorAll(".mline")];if(!lines.length)return;
+  const size=Math.max(19,pg.clientWidth*0.0615)*(S.font||100)/100;
+  lines.forEach(l=>{
+   l.style.fontSize=size+"px";l.style.transform="";l.classList.remove("shortline");
+   let natural=0;[...l.children].forEach(c=>{const cs=getComputedStyle(c);
+    natural+=c.offsetWidth+parseFloat(cs.marginLeft)+parseFloat(cs.marginRight)});
+   if(l.children.length>1)natural+=0.18*size*(l.children.length-1);
+   if(!natural||!l.clientWidth)return;
+   let sx=l.clientWidth/natural;
+   if(sx>1.14){sx=1.14;l.classList.add("shortline")}
+   if(sx<0.7){l.style.fontSize=(size*sx/0.7)+"px";sx=0.7}
+   l.style.transform="scaleX("+sx.toFixed(3)+")"});
+  if(!this._refit){this._refit=1;
+   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>this.fit());
+   let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>this.fit(),150)})}},
  async trans(p){
   const box=document.getElementById("mpageTrans");if(!box||!S.transOn)return;
   const d=this.D,lines=d.pages[p-1],pairs=new Map();
