@@ -1,4 +1,4 @@
-/* v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
+/* v232: Ali - thin top strip, small nav, duplicate surah name removed, page fits no cut. v231: Ali - only Previous/Next, read button + slider removed, page bigger, nothing cut. v230: live fix - MushafPage is const (not on window) so live never opened mushaf; one-screen fit. v227: live fix - full-height frame, simple/tajweed always on top, SW auto-reload. v225: Ali 16-line Indo-Pak page inside Ali frame, simple/tajweed two options, extra buttons removed. v224: tajweed colours forced visible (fill colour + no auto-dark), ruku/sajdah marker also inline after ayah end so frame can never hide it. v219 Mushaf page reading: existing Ali frame/design, one full 15-line page,
    large inner text, tajweed colours toggle, side markers (ruku/waqf in text,
    sajdah, juz, hizb, rub, manzil in margin). Data: app-mushaf-data.js */
 const MushafPage={
@@ -87,7 +87,7 @@ const MushafPage={
   const lines=[...pg.querySelectorAll(".mline")];if(!lines.length)return;
   let size=Math.max(19,pg.clientWidth*0.0615)*(S.font||100)/100;
   const linesBox=pg.querySelector(".mpage-lines"),rows=linesBox?linesBox.children.length:0;
-  if(linesBox&&rows&&linesBox.clientHeight)size=Math.min(size,linesBox.clientHeight/(rows*2.04));
+  if(linesBox&&rows&&linesBox.clientHeight)size=Math.min(size,linesBox.clientHeight/(rows*2.16));
   lines.forEach(l=>{
    l.style.fontSize=size+"px";l.style.transform="";l.classList.remove("shortline");
    let natural=0;[...l.children].forEach(c=>{const cs=getComputedStyle(c);
@@ -146,7 +146,7 @@ const MushafPage={
   else{const d=this.D,first=d.pages[p-1].find(l=>typeof l[0]==="number");
   if(first)this.surah=d.meta[first[0]][0]}
   this.render();
-  const pg=document.getElementById("mpage");if(pg)pg.scrollIntoView({block:"start"})},
+  window.scrollTo(0,0)},
  toggleRead(p){const k=this.mode16?"mushafRead16":"mushafRead";S[k]=S[k]||{};S[k][p]=!S[k][p];save();this.render()},
  tap(s,a){if(Player.surah===s&&Player.ayah===a&&Player.playing){Player.audio.pause()}else{Player.play(s,a);Views.highlight(a)}},
  setTajweed(on){S.tajweed=!!on;save();this.render()},
@@ -224,7 +224,7 @@ const MushafPage={
   const avail=box.clientWidth;if(!max||!avail)return;
   let size=Math.min(36,30*avail/max)*(S.font||100)/100;
   const rows=box.children.length;if(rows>16)size*=Math.pow(16/rows,0.7);
-  const availH=box.clientHeight;if(availH&&rows)size=Math.min(size,availH/(rows*1.88));
+  const availH=box.clientHeight;if(availH&&rows)size=Math.min(size,availH/(rows*2.02));
   box.style.fontSize=size+"px";
   if(!this._refit16){this._refit16=1;
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(this.mode16)this.fit16()});

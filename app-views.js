@@ -624,7 +624,7 @@ mushaf(arg){const n=Array.isArray(arg)?arg[0]:arg;const s=SURAHS[n-1];S.readLast
  const scr={indopak:"Indo-Pak",uthmani:"Uthmani"}[qScript()];
  return `<main class="immersive readscreen"><div class="row readbar">
  <button class="ricon" onclick="Player.close();go('read')" aria-label="${t("back")}">${icon("back")}</button>
- <b class="grow readtitle">${ur?"سورۃ "+s[2]:s[1]}</b>
+ <span class="grow"></span>
  <button class="scriptsel" onclick="Views.scriptSheet(${n})">${icon("read")}<span>${scr}</span></button>
  <button class="ricon" onclick="Views.readSettings(${n})" aria-label="${ur?"ترتیبات":"Settings"}">${icon("gear")}</button></div>
  <div id="mushafBox"><div class="card">${t("loading")}</div></div></main>`},
