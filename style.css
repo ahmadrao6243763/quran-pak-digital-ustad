@@ -3755,3 +3755,27 @@ body.dark .tjleg-r{color:#FF6B6B}body.dark .tjleg-p{color:#FF5FA8}body.dark .tjl
 main.readscreen:has(.cleanpage.fontzoom){height:auto;max-height:none;overflow:visible;padding-bottom:76px!important}
 #mushafBox:has(.cleanpage.fontzoom){min-height:0}
 #mushafBox:has(.cleanpage.fontzoom) .mnav.cleanav{position:sticky;bottom:6px;z-index:30;background:var(--cream,#fff8e7);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+
+/* v240: Ali approved frame in Reading. Outer page box = same size as
+   before (flex fills the same area, margin unchanged); frame is
+   border-image inside that box so page does not shrink. Surah-start
+   page: full ornate design, surah name in plaque (Quran font), para
+   centred in top box. Continuation: only golden lines four sides
+   (one seamless image, no corner joints) + page number bottom. */
+#mushafBox{container-type:inline-size}
+#mushafBox .mpage.cleanpage.aliframe{position:relative;overflow:visible;background:#fffef2;border-style:solid;border-color:transparent;outline:none;box-shadow:0 10px 26px rgba(60,50,10,.25)}
+#mushafBox .mpage.cleanpage.aliframe.afstart{border-width:27cqw 5.8cqw 4.4cqw;border-image-source:url("assets/art/mushaf-ali-frame.webp?v=240");border-image-slice:20.4% 5.9% 3.3% 5.9% fill;border-image-repeat:stretch}
+#mushafBox .mpage.cleanpage.aliframe.afcont{border-width:22px;border-image-source:url("assets/art/mushaf-ali-border.webp?v=240");border-image-slice:64;border-image-repeat:stretch}
+.aliframe .af-surah{position:absolute;top:-5.9cqw;left:50%;transform:translate(-50%,-50%);z-index:5;font-family:"IP16","Noorehuda",serif;color:#ffe9b0;font-size:6.4cqw;line-height:1.6;white-space:nowrap;pointer-events:none}
+.aliframe .af-juz{position:absolute;top:-15.35cqw;left:50%;transform:translate(-50%,-50%);z-index:5;font-family:serif;font-weight:700;color:#ffe9b0;font-size:3.1cqw;line-height:1.3;white-space:nowrap;pointer-events:none;text-align:center}
+.aliframe .af-page{position:absolute;bottom:-4.1cqw;left:50%;transform:translateX(-50%);z-index:5;color:#ffe9b0;background:#064e5a;border:1px solid #d4a94e;border-radius:999px;padding:0 10px;font-size:3.4cqw;line-height:1.5;white-space:nowrap;pointer-events:none}
+.aliframe.afcont .af-page{bottom:-20px}
+.aliframe.afstart .mpage-lines{padding:28px 6px 20px}
+.aliframe.afcont .mpage-lines{padding:14px 10px 16px}
+.aliframe.afstart .framein{padding-inline:24px}
+body.dark #mushafBox .mpage.cleanpage.aliframe{background:#fffef2;color:#111}
+/* nav buttons site colour + golden arrows, golden play like preview */
+#mushafBox .mnav.cleanav .mnavbtn{background:#0e7c86;color:#ffe9b0;border:1.5px solid #d4a94e;font-weight:700}
+#mushafBox .mnav.cleanav .mnavbtn.mnext{background:#0e7c86;color:#ffe9b0}
+#mushafBox .mnav.cleanav .marr{color:#f2c94c;font-size:16px;font-weight:900;vertical-align:-1px}
+.mplayerstrip .mplaybtn{background:linear-gradient(180deg,#f2c94c,#d4a94e);color:#07334a;border:2px solid #ffe9b0}
